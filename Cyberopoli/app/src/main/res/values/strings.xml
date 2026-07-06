@@ -174,80 +174,476 @@
     <string name="english">English</string>
     <string name="load_all">Load All</string>
 
-    <string name="hacker_statement_title_1">Weak password</string>
-    <string name="hacker_statement_content_1">Your password \'123456\' was discovered. Lose 4 security points.</string>
-    <string name="hacker_statement_title_2">Unsecured public Wi-Fi</string>
-    <string name="hacker_statement_content_2">A hacker injected malware while you were on public Wi-Fi without a VPN. Lose 5 points.</string>
-    <string name="hacker_statement_title_3">Successful phishing</string>
-    <string name="hacker_statement_content_3">You clicked a suspicious link in an email. Your bank data was stolen! Lose 7 points.</string>
-    <string name="hacker_statement_title_4">Ransomware</string>
-    <string name="hacker_statement_content_4">Your files were encrypted by ransomware. You pay a 5-point ransom to recover them.</string>
-    <string name="hacker_statement_title_5">Social engineering</string>
-    <string name="hacker_statement_content_5">You answered a call from a fake technician and shared your credentials. Lose 3 points.</string>
-    <string name="hacker_statement_title_6">Compromised account</string>
-    <string name="hacker_statement_content_6">Your social account was hacked and used for scams. Lose 5 points and your profile.</string>
-    <string name="hacker_statement_title_7">Malware</string>
-    <string name="hacker_statement_content_7">Malware infected your computer. Lose 6 points and you need to reinstall the system.</string>
-    <string name="chance_question_title_1">Secure password</string>
-    <string name="chance_question_prompt_1">Which of these is the best practice for creating a secure password?</string>
-    <string name="chance_question_option_1_1">Use common words separated by hyphens</string>
-    <string name="chance_question_option_1_2">Use a long random string with letters, numbers, and symbols</string>
-    <string name="chance_question_option_1_3">Always use the same password for every account</string>
-    <string name="chance_question_option_1_4">Change your password every 2 years</string>
-    <string name="chance_question_title_2">What is phishing?</string>
-    <string name="chance_question_prompt_2">What is the correct definition of phishing?</string>
-    <string name="chance_question_option_2_1">Sending fraudulent emails to obtain sensitive data</string>
-    <string name="chance_question_option_2_2">Physical attack on a company server</string>
-    <string name="chance_question_option_2_3">Using ransomware to encrypt files</string>
-    <string name="chance_question_option_2_4">Intercepting satellite communications</string>
-    <string name="chance_question_title_3">Brute Force</string>
-    <string name="chance_question_prompt_3">In a brute-force attack, what does the attacker do?</string>
-    <string name="chance_question_option_3_1">Intercept emails</string>
-    <string name="chance_question_option_3_2">Systematically try all password combinations</string>
-    <string name="chance_question_option_3_3">Install a hardware keylogger</string>
-    <string name="chance_question_option_3_4">Use a virus to encrypt files</string>
-    <string name="chance_question_title_4">Public Wi-Fi</string>
-    <string name="chance_question_prompt_4">What is the main risk when connecting to an unsecured public Wi-Fi network?</string>
-    <string name="chance_question_option_4_1">Excessive battery drain</string>
-    <string name="chance_question_option_4_2">Traffic interception by malicious actors</string>
-    <string name="chance_question_option_4_3">Too high connection speed</string>
-    <string name="chance_question_option_4_4">Forced automatic updates</string>
-    <string name="chance_question_title_5">Two-factor authentication</string>
-    <string name="chance_question_prompt_5">What is the main benefit of two-factor authentication (2FA)?</string>
-    <string name="chance_question_option_5_1">Faster access to services</string>
-    <string name="chance_question_option_5_2">Greater security by requiring two different credentials</string>
-    <string name="chance_question_option_5_3">Reduces the space taken by passwords</string>
-    <string name="chance_question_option_5_4">Increases connection speed</string>
-    <string name="chance_question_title_6">Data backup</string>
-    <string name="chance_question_prompt_6">What is the most reliable method to protect data from accidental loss?</string>
-    <string name="chance_question_option_6_1">Save everything on the desktop</string>
-    <string name="chance_question_option_6_2">Regularly back up to an external device and the cloud</string>
-    <string name="chance_question_option_6_3">Leave data on the original device</string>
-    <string name="chance_question_option_6_4">Use only public USB drives</string>
-    <string name="chance_question_title_7">Social engineering</string>
-    <string name="chance_question_prompt_7">What is the main technique used in social engineering?</string>
-    <string name="chance_question_option_7_1">Exploiting network vulnerabilities</string>
-    <string name="chance_question_option_7_2">Psychologically manipulating the victim</string>
-    <string name="chance_question_option_7_3">Encrypting data with ransomware</string>
-    <string name="chance_question_option_7_4">Intercepting network packets</string>
-    <string name="chance_question_title_8">Security patch</string>
-    <string name="chance_question_prompt_8">Why is it important to promptly install security patches?</string>
-    <string name="chance_question_option_8_1">To improve system performance</string>
-    <string name="chance_question_option_8_2">To fix known vulnerabilities before they are exploited</string>
-    <string name="chance_question_option_8_3">To increase free disk space</string>
-    <string name="chance_question_option_8_4">To change the user interface</string>
-    <string name="chance_question_title_9">DDoS attack</string>
-    <string name="chance_question_prompt_9">What characterizes a DDoS attack?</string>
-    <string name="chance_question_option_9_1">Compromising a single host</string>
-    <string name="chance_question_option_9_2">Spreading spyware via email</string>
-    <string name="chance_question_option_9_3">Saturating bandwidth with numerous requests</string>
-    <string name="chance_question_option_9_4">Encrypting the user’s files</string>
-    <string name="chance_question_title_10">VPN and privacy</string>
-    <string name="chance_question_prompt_10">A VPN (Virtual Private Network) is mainly used to:</string>
-    <string name="chance_question_option_10_1">Speed up the internet connection</string>
-    <string name="chance_question_option_10_2">Create an encrypted tunnel to protect traffic</string>
-    <string name="chance_question_option_10_3">Automatically block all ads</string>
-    <string name="chance_question_option_10_4">Increase the device’s RAM</string>
+    <string name="hacker_statement_title_1">Constant Notifications</string>
+    <string name="hacker_statement_content_1">Notifications keep distracting you while studying. Lose 3 focus points.</string>
+
+    <string name="hacker_statement_title_2">Endless Scrolling</string>
+    <string name="hacker_statement_content_2">You spent an hour on social media without noticing. Lose 4 points.</string>
+
+    <string name="hacker_statement_title_3">Sleepless Night</string>
+    <string name="hacker_statement_content_3">You used your smartphone late into the night and didn\'t get enough sleep. Lose 5 points.</string>
+
+    <string name="hacker_statement_title_4">Interrupted Study Session</string>
+    <string name="hacker_statement_content_4">You check your phone every few minutes. Lose 3 points.</string>
+
+    <string name="hacker_statement_title_5">Late Morning</string>
+    <string name="hacker_statement_content_5">You kept hitting snooze because you stayed online too late. Lose 4 points.</string>
+
+    <string name="hacker_statement_title_6">Notification Anxiety</string>
+    <string name="hacker_statement_content_6">You keep checking whether someone has messaged you. Lose 3 points.</string>
+
+    <string name="hacker_statement_title_7">Social Comparison</string>
+    <string name="hacker_statement_content_7">You compare yourself to the perfect lives you see online. Lose 4 well-being points.</string>
+
+    <string name="hacker_statement_title_8">Phone at the Dinner Table</string>
+    <string name="hacker_statement_content_8">You spend the whole meal looking at your smartphone instead of talking. Lose 3 points.</string>
+
+    <string name="hacker_statement_title_9">Autoplay Videos</string>
+    <string name="hacker_statement_content_9">One video leads to another and you lose track of time. Lose 4 points.</string>
+
+    <string name="hacker_statement_title_10">FOMO</string>
+    <string name="hacker_statement_content_10">Fear of missing out keeps you constantly connected. Lose 5 points.</string>
+
+    <string name="hacker_statement_title_11">Message While Studying</string>
+    <string name="hacker_statement_content_11">You reply to a chat message and lose your train of thought. Lose 2 points.</string>
+
+    <string name="hacker_statement_title_12">Break Too Long</string>
+    <string name="hacker_statement_content_12">A five-minute break turns into thirty minutes on social media. Lose 3 points.</string>
+
+    <string name="hacker_statement_title_13">Dead Battery</string>
+    <string name="hacker_statement_content_13">You used your phone so much that the battery dies at the worst moment. Lose 2 points.</string>
+
+    <string name="hacker_statement_title_14">Distracted Walking</string>
+    <string name="hacker_statement_content_14">You walk while looking at your screen and almost have an accident. Lose 5 points.</string>
+
+    <string name="hacker_statement_title_15">Ineffective Multitasking</string>
+    <string name="hacker_statement_content_15">You try to follow a lesson while checking social media. Lose 4 points.</string>
+
+    <string name="hacker_statement_title_16">Digital Stress</string>
+    <string name="hacker_statement_content_16">Too many notifications interrupt your day. Lose 3 points.</string>
+
+    <string name="hacker_statement_title_17">Missed Study Session</string>
+    <string name="hacker_statement_content_17">Your phone distracts you and you postpone studying. Lose 5 points.</string>
+
+    <string name="hacker_statement_title_18">Negative Comment</string>
+    <string name="hacker_statement_content_18">A hurtful online comment ruins your mood. Lose 3 points.</string>
+
+    <string name="hacker_statement_title_19">Doomscrolling</string>
+    <string name="hacker_statement_content_19">You keep reading negative news without stopping. Lose 4 points.</string>
+
+    <string name="hacker_statement_title_20">Lost Focus</string>
+    <string name="hacker_statement_content_20">Every vibration interrupts what you\'re doing. Lose 3 points.</string>
+
+    <string name="hacker_statement_title_21">Time Lost</string>
+    <string name="hacker_statement_content_21">Your daily screen time exceeds your goal. Lose 4 points.</string>
+
+    <string name="hacker_statement_title_22">Nomophobia</string>
+    <string name="hacker_statement_content_22">You feel uncomfortable whenever your phone is out of reach. Lose 3 points.</string>
+
+    <string name="hacker_statement_title_23">Endless Chat</string>
+    <string name="hacker_statement_content_23">An online conversation makes you lose track of time. Lose 3 points.</string>
+
+    <string name="hacker_statement_title_24">No Breaks</string>
+    <string name="hacker_statement_content_24">You spend too much time in front of the screen without taking breaks. Lose 4 points.</string>
+
+    <string name="hacker_statement_title_25">Eye Strain</string>
+    <string name="hacker_statement_content_25">Too many hours in front of a screen tire your eyes. Lose 3 points.</string>
+
+    <string name="hacker_statement_title_26">Impulsive Post</string>
+    <string name="hacker_statement_content_26">You post something you later regret. Lose 4 points.</string>
+
+    <string name="hacker_statement_title_27">Autoplay</string>
+    <string name="hacker_statement_content_27">Autoplay keeps you glued to the screen. Lose 3 points.</string>
+
+    <string name="hacker_statement_title_28">Too Little Exercise</string>
+    <string name="hacker_statement_content_28">You spent the afternoon sitting with your phone. Lose 3 points.</string>
+
+    <string name="hacker_statement_title_29">Late-Night Notifications</string>
+    <string name="hacker_statement_content_29">Notifications interrupt your sleep. Lose 4 points.</string>
+
+    <string name="hacker_statement_title_30">Reply Pressure</string>
+    <string name="hacker_statement_content_30">You feel pressured to reply to everyone immediately. Lose 3 points.</string>
+
+    <string name="hacker_statement_title_31">Distracted Conversation</string>
+    <string name="hacker_statement_content_31">You check your phone while someone is talking to you. Lose 3 points.</string>
+
+    <string name="hacker_statement_title_32">Procrastination</string>
+    <string name="hacker_statement_content_32">You procrastinated by using your smartphone. Lose 5 points.</string>
+
+    <string name="hacker_statement_title_33">Videos Before Bed</string>
+    <string name="hacker_statement_content_33">You keep watching videos instead of going to sleep. Lose 5 points.</string>
+
+    <string name="hacker_statement_title_34">Hard to Disconnect</string>
+    <string name="hacker_statement_content_34">Even during a break you keep checking your phone. Lose 3 points.</string>
+
+    <string name="hacker_statement_title_35">Viral Challenge</string>
+    <string name="hacker_statement_content_35">You follow an online trend that wastes your valuable time. Lose 4 points.</string>
+
+    <string name="hacker_statement_title_36">Too Many Group Chats</string>
+    <string name="hacker_statement_content_36">Group chats flood you with notifications. Lose 3 points.</string>
+
+    <string name="hacker_statement_title_37">Filtered Reality</string>
+    <string name="hacker_statement_content_37">You spend too much time editing a photo before posting it. Lose 2 points.</string>
+
+    <string name="hacker_statement_title_38">Weekend Online</string>
+    <string name="hacker_statement_content_38">You spent almost the entire weekend in front of a screen. Lose 5 points.</string>
+
+    <string name="hacker_statement_title_39">No Screen Time Limits</string>
+    <string name="hacker_statement_content_39">You ignored your screen time reminder. Lose 4 points.</string>
+
+    <string name="hacker_statement_title_40">Always Available</string>
+    <string name="hacker_statement_content_40">You never manage to disconnect from your chats. Lose 3 points.</string>
+
+    <string name="chance_question_title_1">Screen time</string>
+    <string name="chance_question_prompt_1">What is a good practice to maintain balanced smartphone use?</string>
+    <string name="chance_question_option_1_1">Setting daily usage limits</string>
+    <string name="chance_question_option_1_2">Using it without limits all day</string>
+    <string name="chance_question_option_1_3">Using it only at night</string>
+    <string name="chance_question_option_1_4">Turning it off only on weekends</string>
+
+    <string name="chance_question_title_2">Constant notifications</string>
+    <string name="chance_question_prompt_2">Why can it be useful to reduce smartphone notifications?</string>
+    <string name="chance_question_option_2_1">To increase battery consumption</string>
+    <string name="chance_question_option_2_2">To reduce distractions and improve focus</string>
+    <string name="chance_question_option_2_3">To receive more useless messages</string>
+    <string name="chance_question_option_2_4">To make the phone noisier</string>
+
+    <string name="chance_question_title_3">Before sleep usage</string>
+    <string name="chance_question_prompt_3">What is a consequence of using a smartphone before sleeping?</string>
+    <string name="chance_question_option_3_1">It immediately improves sleep</string>
+    <string name="chance_question_option_3_2">It increases long-term memory</string>
+    <string name="chance_question_option_3_3">It can reduce sleep quality</string>
+    <string name="chance_question_option_3_4">It removes mental fatigue</string>
+
+    <string name="chance_question_title_4">Social networks and comparison</string>
+    <string name="chance_question_prompt_4">What is a possible effect of excessive social media use?</string>
+    <string name="chance_question_option_4_1">Increase in physical strength</string>
+    <string name="chance_question_option_4_2">Reduction in sleep needs</string>
+    <string name="chance_question_option_4_3">Automatic boost in self-esteem</string>
+    <string name="chance_question_option_4_4">Negative social comparison and dissatisfaction</string>
+
+    <string name="chance_question_title_5">Digital addiction</string>
+    <string name="chance_question_prompt_5">Which behavior may indicate problematic smartphone use?</string>
+    <string name="chance_question_option_5_1">Feeling the constant need to check it</string>
+    <string name="chance_question_option_5_2">Checking it occasionally</string>
+    <string name="chance_question_option_5_3">Using it only for important calls</string>
+    <string name="chance_question_option_5_4">Turning it off every night</string>
+
+    <string name="chance_question_title_6">Study and distractions</string>
+    <string name="chance_question_prompt_6">What helps improve studying by avoiding digital distractions?</string>
+    <string name="chance_question_option_6_1">Keeping the phone on and nearby</string>
+    <string name="chance_question_option_6_2">Putting the phone in airplane mode while studying</string>
+    <string name="chance_question_option_6_3">Using it to check social media every 5 minutes</string>
+    <string name="chance_question_option_6_4">Watching videos while studying</string>
+
+    <string name="chance_question_title_7">FOMO</string>
+    <string name="chance_question_prompt_7">What does FOMO mean in a digital context?</string>
+    <string name="chance_question_option_7_1">Function for modem optimization</string>
+    <string name="chance_question_option_7_2">Filter for spam messages</string>
+    <string name="chance_question_option_7_3">Fear Of Missing Out, fear of missing something online</string>
+    <string name="chance_question_option_7_4">Multimedia file format</string>
+
+    <string name="chance_question_title_8">Digital breaks</string>
+    <string name="chance_question_prompt_8">What is the purpose of taking breaks from the smartphone during the day?</string>
+    <string name="chance_question_option_8_1">To worsen concentration</string>
+    <string name="chance_question_option_8_2">To increase notifications</string>
+    <string name="chance_question_option_8_3">To slow down thinking</string>
+    <string name="chance_question_option_8_4">To reduce mental fatigue and improve well-being</string>
+
+    <string name="chance_question_title_9">Digital multitasking</string>
+    <string name="chance_question_prompt_9">Why can multitasking on a smartphone be ineffective?</string>
+    <string name="chance_question_option_9_1">Because it reduces focus on a single task</string>
+    <string name="chance_question_option_9_2">Because it always improves productivity</string>
+    <string name="chance_question_option_9_3">Because it automatically increases memory</string>
+    <string name="chance_question_option_9_4">Because it eliminates distractions</string>
+
+    <string name="chance_question_title_10">Mindful use</string>
+    <string name="chance_question_prompt_10">What does mindful smartphone use mean?</string>
+    <string name="chance_question_option_10_1">Using it only for games</string>
+    <string name="chance_question_option_10_2">Using it intentionally and in a balanced way</string>
+    <string name="chance_question_option_10_3">Using it without limits</string>
+    <string name="chance_question_option_10_4">Using it only at night</string>
+
+    <string name="chance_question_title_11">Mental well-being</string>
+    <string name="chance_question_prompt_11">What is the relationship between social media and mental well-being?</string>
+    <string name="chance_question_option_11_1">No possible relationship</string>
+    <string name="chance_question_option_11_2">It always improves happiness</string>
+    <string name="chance_question_option_11_3">Excessive use can affect mood</string>
+    <string name="chance_question_option_11_4">It completely removes stress</string>
+
+    <string name="chance_question_title_12">Screen and posture</string>
+    <string name="chance_question_prompt_12">What is a possible physical effect of prolonged smartphone use?</string>
+    <string name="chance_question_option_12_1">Immediate improvement of posture</string>
+    <string name="chance_question_option_12_2">Perfect eyesight improvement</string>
+    <string name="chance_question_option_12_3">Automatic muscle growth</string>
+    <string name="chance_question_option_12_4">Neck and back pain</string>
+
+    <string name="chance_question_title_13">Free time</string>
+    <string name="chance_question_prompt_13">How can digital free time be better balanced?</string>
+    <string name="chance_question_option_13_1">Alternating online and offline activities</string>
+    <string name="chance_question_option_13_2">Using the smartphone without interruptions</string>
+    <string name="chance_question_option_13_3">Using only social media</string>
+    <string name="chance_question_option_13_4">Avoiding it completely at all times</string>
+
+    <string name="chance_question_title_14">Notification dependency</string>
+    <string name="chance_question_prompt_14">Why can frequent notifications be problematic?</string>
+    <string name="chance_question_option_14_1">Because they always help concentration</string>
+    <string name="chance_question_option_14_2">Because they constantly interrupt attention</string>
+    <string name="chance_question_option_14_3">Because they improve sleep</string>
+    <string name="chance_question_option_14_4">Because they automatically reduce phone usage</string>
+
+    <string name="chance_question_title_15">Digital detox</string>
+    <string name="chance_question_prompt_15">What is a digital detox?</string>
+    <string name="chance_question_option_15_1">Using more social media than usual</string>
+    <string name="chance_question_option_15_2">Installing new apps</string>
+    <string name="chance_question_option_15_3">Voluntarily reducing the use of digital devices</string>
+    <string name="chance_question_option_15_4">Updating the phone</string>
+
+    <string name="chance_question_title_16">Concentration</string>
+    <string name="chance_question_prompt_16">What helps improve concentration while studying?</string>
+    <string name="chance_question_option_16_1">Keeping multiple social apps open at once</string>
+    <string name="chance_question_option_16_2">Watching videos while studying</string>
+    <string name="chance_question_option_16_3">Keeping notifications active</string>
+    <string name="chance_question_option_16_4">Removing digital distractions while studying</string>
+
+    <string name="chance_question_title_17">Night use</string>
+    <string name="chance_question_prompt_17">Why is it recommended to avoid smartphones at night?</string>
+    <string name="chance_question_option_17_1">To promote better sleep</string>
+    <string name="chance_question_option_17_2">To increase room brightness</string>
+    <string name="chance_question_option_17_3">To receive more notifications</string>
+    <string name="chance_question_option_17_4">To improve battery life</string>
+
+    <string name="chance_question_title_18">Self-regulation</string>
+    <string name="chance_question_prompt_18">What does self-regulating smartphone use mean?</string>
+    <string name="chance_question_option_18_1">Using it without thinking</string>
+    <string name="chance_question_option_18_2">Consciously controlling time and usage habits</string>
+    <string name="chance_question_option_18_3">Using it only for games</string>
+    <string name="chance_question_option_18_4">Never using it</string>
+
+    <string name="chance_question_title_19">Scrolling addiction</string>
+    <string name="chance_question_prompt_19">What is a risk of infinite social media scrolling?</string>
+    <string name="chance_question_option_19_1">Improved memory</string>
+    <string name="chance_question_option_19_2">Increased concentration</string>
+    <string name="chance_question_option_19_3">Time loss and reduced productivity</string>
+    <string name="chance_question_option_19_4">Always reduced stress</string>
+
+    <string name="chance_question_title_20">Balanced use</string>
+    <string name="chance_question_prompt_20">What is an example of balanced technology use?</string>
+    <string name="chance_question_option_20_1">Using it continuously without breaks</string>
+    <string name="chance_question_option_20_2">Using it only for social media</string>
+    <string name="chance_question_option_20_3">Using it only at night</string>
+    <string name="chance_question_option_20_4">Alternating digital and real-life activities</string>
+
+    <string name="chance_question_title_21">Attention span</string>
+    <string name="chance_question_prompt_21">What can reduce attention span?</string>
+    <string name="chance_question_option_21_1">Excessive use of short-form online content</string>
+    <string name="chance_question_option_21_2">Reading books</string>
+    <string name="chance_question_option_21_3">Sports activities</string>
+    <string name="chance_question_option_21_4">Regular sleep</string>
+
+    <string name="chance_question_title_22">Digital stress</string>
+    <string name="chance_question_prompt_22">What can contribute to digital stress?</string>
+    <string name="chance_question_option_22_1">Regular screen breaks</string>
+    <string name="chance_question_option_22_2">Constant notifications and information overload</string>
+    <string name="chance_question_option_22_3">Offline activities</string>
+    <string name="chance_question_option_22_4">Good sleep</string>
+
+    <string name="chance_question_title_23">App usage</string>
+    <string name="chance_question_prompt_23">What helps reduce excessive app use?</string>
+    <string name="chance_question_option_23_1">Constantly opening all apps</string>
+    <string name="chance_question_option_23_2">Installing as many apps as possible</string>
+    <string name="chance_question_option_23_3">Limiting usage time per app</string>
+    <string name="chance_question_option_23_4">Using them only at night</string>
+
+    <string name="chance_question_title_24">Digital well-being</string>
+    <string name="chance_question_prompt_24">What does digital well-being mean?</string>
+    <string name="chance_question_option_24_1">Using the phone as much as possible</string>
+    <string name="chance_question_option_24_2">Never using digital devices</string>
+    <string name="chance_question_option_24_3">Using only social media</string>
+    <string name="chance_question_option_24_4">Using technology in a healthy and balanced way</string>
+
+    <string name="chance_question_title_25">Time awareness</string>
+    <string name="chance_question_prompt_25">Why is it useful to track time spent on a smartphone?</string>
+    <string name="chance_question_option_25_1">To become more aware of habits</string>
+    <string name="chance_question_option_25_2">To increase unconscious usage</string>
+    <string name="chance_question_option_25_3">To receive more notifications</string>
+    <string name="chance_question_option_25_4">To download more apps</string>
+
+    <string name="chance_question_title_26">Social media and sleep</string>
+    <string name="chance_question_prompt_26">What is an effect of evening social media use?</string>
+    <string name="chance_question_option_26_1">It improves sleep rhythm</string>
+    <string name="chance_question_option_26_2">It may delay falling asleep</string>
+    <string name="chance_question_option_26_3">It always improves sleep quality</string>
+    <string name="chance_question_option_26_4">It eliminates tiredness</string>
+
+    <string name="chance_question_title_27">Digital concentration</string>
+    <string name="chance_question_prompt_27">What can interrupt concentration while studying?</string>
+    <string name="chance_question_option_27_1">Silence and calm</string>
+    <string name="chance_question_option_27_2">Regular breaks</string>
+    <string name="chance_question_option_27_3">Frequent notifications and messages</string>
+    <string name="chance_question_option_27_4">Time organization</string>
+
+    <string name="chance_question_title_28">Conscious social use</string>
+    <string name="chance_question_prompt_28">What does it mean to use social media consciously?</string>
+    <string name="chance_question_option_28_1">Scrolling without purpose</string>
+    <string name="chance_question_option_28_2">Using them all day</string>
+    <string name="chance_question_option_28_3">Never closing them</string>
+    <string name="chance_question_option_28_4">Choosing when and why to use them</string>
+
+    <string name="chance_question_title_29">Behavioral addiction</string>
+    <string name="chance_question_prompt_29">What is a sign of smartphone behavioral addiction?</string>
+    <string name="chance_question_option_29_1">Difficulty disconnecting even when necessary</string>
+    <string name="chance_question_option_29_2">Occasional and controlled use</string>
+    <string name="chance_question_option_29_3">Using it only for emergencies</string>
+    <string name="chance_question_option_29_4">Turning the phone off often</string>
+
+    <string name="chance_question_title_30">Life balance digital</string>
+    <string name="chance_question_prompt_30">What helps maintain balance between online and offline life?</string>
+    <string name="chance_question_option_30_1">Being always online</string>
+    <string name="chance_question_option_30_2">Setting device-free moments</string>
+    <string name="chance_question_option_30_3">Using only social media</string>
+    <string name="chance_question_option_30_4">Never taking breaks</string>
+
+    <string name="chance_question_title_31">Compulsive scrolling</string>
+    <string name="chance_question_prompt_31">What is compulsive scrolling?</string>
+    <string name="chance_question_option_31_1">Controlled social media use</string>
+    <string name="chance_question_option_31_2">Reading online books</string>
+    <string name="chance_question_option_31_3">Scrolling endlessly without purpose</string>
+    <string name="chance_question_option_31_4">Writing important messages</string>
+
+    <string name="chance_question_title_32">Digital wellbeing tools</string>
+    <string name="chance_question_prompt_32">Which tool helps manage smartphone usage better?</string>
+    <string name="chance_question_option_32_1">Disabling all phone functions</string>
+    <string name="chance_question_option_32_2">Increasing notifications</string>
+    <string name="chance_question_option_32_3">Always silent mode with no limits</string>
+    <string name="chance_question_option_32_4">Screen time tracking</string>
+
+    <string name="chance_question_title_33">Active breaks</string>
+    <string name="chance_question_prompt_33">What is meant by an active break from screens?</string>
+    <string name="chance_question_option_33_1">Doing physical or offline activities</string>
+    <string name="chance_question_option_33_2">Watching another screen</string>
+    <string name="chance_question_option_33_3">Using multiple apps at once</string>
+    <string name="chance_question_option_33_4">Slow scrolling</string>
+
+    <string name="chance_question_title_34">Daily rhythm</string>
+    <string name="chance_question_prompt_34">Why is it useful to have a screen-free routine?</string>
+    <string name="chance_question_option_34_1">To increase online time</string>
+    <string name="chance_question_option_34_2">To improve balance and well-being</string>
+    <string name="chance_question_option_34_3">To receive more notifications</string>
+    <string name="chance_question_option_34_4">To reduce offline social interaction</string>
+
+    <string name="chance_question_title_35">Social comparison</string>
+    <string name="chance_question_prompt_35">What can constant social comparison cause?</string>
+    <string name="chance_question_option_35_1">Always higher self-esteem</string>
+    <string name="chance_question_option_35_2">Immediate physical improvement</string>
+    <string name="chance_question_option_35_3">Feelings of inadequacy</string>
+    <string name="chance_question_option_35_4">Reduced need for friends</string>
+
+    <string name="chance_question_title_36">Evening use</string>
+    <string name="chance_question_prompt_36">What is a good evening habit for digital well-being?</string>
+    <string name="chance_question_option_36_1">Using the smartphone until falling asleep</string>
+    <string name="chance_question_option_36_2">Maximizing screen brightness</string>
+    <string name="chance_question_option_36_3">Enabling all notifications</string>
+    <string name="chance_question_option_36_4">Reducing usage before sleep</string>
+
+    <string name="chance_question_title_37">Information overload</string>
+    <string name="chance_question_prompt_37">What is information overload?</string>
+    <string name="chance_question_option_37_1">Being exposed to too much information at once</string>
+    <string name="chance_question_option_37_2">Receiving too little information</string>
+    <string name="chance_question_option_37_3">Reading books calmly</string>
+    <string name="chance_question_option_37_4">Studying without internet</string>
+
+    <string name="chance_question_title_38">Productive use</string>
+    <string name="chance_question_prompt_38">What does productive smartphone use mean?</string>
+    <string name="chance_question_option_38_1">Using it only for games</string>
+    <string name="chance_question_option_38_2">Using it for study, organization, and useful communication</string>
+    <string name="chance_question_option_38_3">Using it without goals</string>
+    <string name="chance_question_option_38_4">Using it all day on social media</string>
+
+    <string name="chance_question_title_39">Screen dependency</string>
+    <string name="chance_question_prompt_39">What is a sign of excessive screen use?</string>
+    <string name="chance_question_option_39_1">Turning off the phone at night</string>
+    <string name="chance_question_option_39_2">Using it only for calls</string>
+    <string name="chance_question_option_39_3">Feeling uneasy without the phone</string>
+    <string name="chance_question_option_39_4">Occasional use</string>
+
+    <string name="chance_question_title_40">Digital balance</string>
+    <string name="chance_question_prompt_40">What is a way to improve digital balance?</string>
+    <string name="chance_question_option_40_1">Increasing social media time</string>
+    <string name="chance_question_option_40_2">Using more and more apps</string>
+    <string name="chance_question_option_40_3">Avoiding any offline activity</string>
+    <string name="chance_question_option_40_4">Setting limits and regular breaks</string>
+
+    <string name="chance_question_title_41">Focus and smartphone</string>
+    <string name="chance_question_prompt_41">What helps maintain focus during an activity?</string>
+    <string name="chance_question_option_41_1">Reducing digital distractions</string>
+    <string name="chance_question_option_41_2">Checking the phone frequently</string>
+    <string name="chance_question_option_41_3">Using active notifications</string>
+    <string name="chance_question_option_41_4">Leaving social media open in background</string>
+
+    <string name="chance_question_title_42">Digital health</string>
+    <string name="chance_question_prompt_42">What is part of digital health?</string>
+    <string name="chance_question_option_42_1">Continuous use without breaks</string>
+    <string name="chance_question_option_42_2">Balanced and mindful use of technology</string>
+    <string name="chance_question_option_42_3">Exclusive use of social media</string>
+    <string name="chance_question_option_42_4">Video game addiction</string>
+
+    <string name="chance_question_title_43">Night distraction</string>
+    <string name="chance_question_prompt_43">Why can smartphones at night be harmful?</string>
+    <string name="chance_question_option_43_1">They improve sleep quality</string>
+    <string name="chance_question_option_43_2">They increase next-day concentration</string>
+    <string name="chance_question_option_43_3">They disrupt sleep rhythm</string>
+    <string name="chance_question_option_43_4">They automatically reduce blue light</string>
+
+    <string name="chance_question_title_44">Time management</string>
+    <string name="chance_question_prompt_44">What is a good digital time management strategy?</string>
+    <string name="chance_question_option_44_1">Using the phone without limits</string>
+    <string name="chance_question_option_44_2">Using it continuously throughout the day</string>
+    <string name="chance_question_option_44_3">Keeping all apps open</string>
+    <string name="chance_question_option_44_4">Scheduling specific usage times</string>
+
+    <string name="chance_question_title_45">Social relationships</string>
+    <string name="chance_question_prompt_45">How can excessive smartphone use affect relationships?</string>
+    <string name="chance_question_option_45_1">Reducing face-to-face interaction time</string>
+    <string name="chance_question_option_45_2">Always improving them</string>
+    <string name="chance_question_option_45_3">Always eliminating conflicts</string>
+    <string name="chance_question_option_45_4">Increasing offline communication</string>
+
+    <string name="chance_question_title_46">Smart use</string>
+    <string name="chance_question_prompt_46">What does smart technology use mean?</string>
+    <string name="chance_question_option_46_1">Using it without thinking</string>
+    <string name="chance_question_option_46_2">Using it with clear goals and moderation</string>
+    <string name="chance_question_option_46_3">Using it only for entertainment</string>
+    <string name="chance_question_option_46_4">Using it continuously</string>
+
+    <string name="chance_question_title_47">Social addiction</string>
+    <string name="chance_question_prompt_47">What is a sign of social media addiction?</string>
+    <string name="chance_question_option_47_1">Occasional controlled use</string>
+    <string name="chance_question_option_47_2">Using it only for important messages</string>
+    <string name="chance_question_option_47_3">Constantly checking without reason</string>
+    <string name="chance_question_option_47_4">Frequently deactivating it</string>
+
+    <string name="chance_question_title_48">Digital mental well-being</string>
+    <string name="chance_question_prompt_48">What supports digital mental well-being?</string>
+    <string name="chance_question_option_48_1">Continuous social media exposure</string>
+    <string name="chance_question_option_48_2">Endless scrolling without breaks</string>
+    <string name="chance_question_option_48_3">Always-on notifications</string>
+    <string name="chance_question_option_48_4">Balanced use and regular breaks</string>
+
+    <string name="chance_question_title_49">Digital self-control</string>
+    <string name="chance_question_prompt_49">What does self-control in smartphone use mean?</string>
+    <string name="chance_question_option_49_1">Being able to stop when necessary</string>
+    <string name="chance_question_option_49_2">Using it without limits</string>
+    <string name="chance_question_option_49_3">Using it only for games</string>
+    <string name="chance_question_option_49_4">Using it only at night</string>
+
+    <string name="chance_question_title_50">Digital habits</string>
+    <string name="chance_question_prompt_50">What is a good habit to reduce excessive smartphone use?</string>
+    <string name="chance_question_option_50_1">Keeping it always in hand</string>
+    <string name="chance_question_option_50_2">Leaving it away during important activities</string>
+    <string name="chance_question_option_50_3">Using it immediately after waking up without limits</string>
+    <string name="chance_question_option_50_4">Checking it every few seconds</string>
+
     <string name="instruction_game_title">🎮 Game Instructions - Cyberopoli</string>
     <string name="instruction_game_description">Welcome to Cyberopoli, the strategic game inspired by Monopoly but set in the digital world and social networks!\nLog in as a user or play as a guest to enjoy dynamic and competitive matches.</string>
     <string name="instruction_access_title">👥 Access to the Game</string>
