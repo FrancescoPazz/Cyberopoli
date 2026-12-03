@@ -1,4 +1,5 @@
 [versions]
+appcompat = "1.8.0"
 agp = "9.5.3"
 barcodeScanning = "17.3.0"
 cameraCamera2 = "1.7.0"
@@ -25,6 +26,7 @@ detekt = "1.23.8"
 
 
 [libraries]
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

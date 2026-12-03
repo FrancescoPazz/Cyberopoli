@@ -7,8 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -42,7 +40,6 @@ import com.unibo.cyberopoli.ui.screens.settings.viewmodel.SettingsViewModel
 import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
-import java.util.Locale
 import java.util.UUID
 
 sealed interface CyberopoliRoute {
@@ -83,18 +80,7 @@ fun CyberopoliNavGraph(navController: NavHostController) {
 
     val authState = authViewModel.authState.collectAsStateWithLifecycle()
     val scannedValue = scanViewModel.scannedValue.collectAsStateWithLifecycle()
-    val language = settingsViewModel.language.collectAsStateWithLifecycle()
     val themeState by settingsViewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val configuration = LocalConfiguration.current
-
-    LaunchedEffect(language.value) {
-        val locale = Locale.forLanguageTag(language.value)
-        Locale.setDefault(locale)
-        configuration.setLocale(locale)
-        context.resources.updateConfiguration(configuration, context.resources.displayMetrics)
-    }
-
     CyberopoliTheme(
         darkTheme =
             when (themeState.theme) {

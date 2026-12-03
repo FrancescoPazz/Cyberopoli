@@ -1,6 +1,8 @@
 package com.unibo.cyberopoli.ui.screens.settings.viewmodel
 
 import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.unibo.cyberopoli.data.models.settings.ThemeState
@@ -36,6 +38,7 @@ class SettingsViewModel(
 
     fun changeLanguage(langCode: String) =
         viewModelScope.launch {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(langCode))
             Log.d("SettingsViewModel", "Changing language to: $langCode")
             settingsRepository.setLanguage(langCode)
         }
