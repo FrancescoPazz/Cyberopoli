@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.unibo.cyberopoli.R
+import java.util.Locale
 
 @SuppressLint("DefaultLocale")
 @Composable
@@ -46,7 +47,7 @@ fun MostUsedAppsChart(
                         style = MaterialTheme.typography.bodyLarge,
                     )
                     Text(
-                        text = String.format("%.1f h", hours),
+                        text = String.format(Locale.getDefault(), "%.1f h", hours),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }

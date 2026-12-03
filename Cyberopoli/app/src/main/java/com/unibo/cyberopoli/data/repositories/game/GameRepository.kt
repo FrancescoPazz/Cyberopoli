@@ -33,12 +33,16 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 import com.unibo.cyberopoli.data.repositories.game.IGameRepository as DomainGameRepository
 
 const val GAME_TABLE = "games"
 const val GAME_EVENTS_TABLE = "game_events"
 const val GAME_ASSETS_TABLE = "game_assets"
 const val GAME_PLAYERS_TABLE = "game_players"
+
+private const val MAX_INITIAL_SCORE = 60
+private const val MIN_INITIAL_SCORE = 40
 
 class GameRepository(
     private val supabase: SupabaseClient,
@@ -78,7 +82,7 @@ class GameRepository(
         val totalSec = usageStatsHelper.getWeeklyUsageTime()
         val sessionStats = usageStatsHelper.getSessionStats()
         val sessionCount = sessionStats.sessionCount
-        val avgSessionSec = sessionStats.averageSessionDuration / 1000
+        val avgSessionSec = TimeUnit.MILLISECONDS.toSeconds(sessionStats.averageSessionDuration)
         val unlockCount = sessionStats.unlockCount
         val dataJson =
             """
@@ -180,60 +184,56 @@ class GameRepository(
                 id = UUID.randomUUID().toString(),
                 turn = lobbyMembers[0].userId,
             )
-        try {
-            var currentGame =
-                supabase
-                    .from(GAME_TABLE)
-                    .select {
-                        filter {
-                            and {
-                                eq("lobby_id", lobbyId)
-                                eq("lobby_created_at", passedLobby.createdAt)
-                            }
-                        }
-                    }.decodeSingleOrNull<Game>()
-
-            if (currentGame == null) {
-                currentGame =
-                    supabase
-                        .from(GAME_TABLE)
-                        .insert(newGame) {
-                            select()
-                        }.decodeSingle<Game>()
-
-                supabase
-                    .from(LOBBY_TABLE)
-                    .update(mapOf("status" to LobbyStatus.IN_PROGRESS.value)) {
-                        filter {
-                            and {
-                                eq("id", lobbyId)
-                                eq("created_at", passedLobby.createdAt)
-                            }
+        var currentGame =
+            supabase
+                .from(GAME_TABLE)
+                .select {
+                    filter {
+                        and {
+                            eq("lobby_id", lobbyId)
+                            eq("lobby_created_at", passedLobby.createdAt)
                         }
                     }
-            }
-            val currentLobby =
+                }.decodeSingleOrNull<Game>()
+
+        if (currentGame == null) {
+            currentGame =
                 supabase
-                    .from(LOBBY_TABLE)
-                    .select {
-                        filter {
-                            and {
-                                eq("id", lobbyId)
-                                eq("created_at", passedLobby.createdAt)
-                            }
+                    .from(GAME_TABLE)
+                    .insert(newGame) {
+                        select()
+                    }.decodeSingle<Game>()
+
+            supabase
+                .from(LOBBY_TABLE)
+                .update(mapOf("status" to LobbyStatus.IN_PROGRESS.value)) {
+                    filter {
+                        and {
+                            eq("id", lobbyId)
+                            eq("created_at", passedLobby.createdAt)
                         }
-                    }.decodeSingleOrNull<Lobby>()
-
-            lobbyState.value = currentLobby
-            _currentGame.value = currentGame
-
-            observeGame()
-            observeGamePlayers()
-            observeGameEvents()
-            observeGameAssets()
-        } catch (e: Exception) {
-            throw e
+                    }
+                }
         }
+        val currentLobby =
+            supabase
+                .from(LOBBY_TABLE)
+                .select {
+                    filter {
+                        and {
+                            eq("id", lobbyId)
+                            eq("created_at", passedLobby.createdAt)
+                        }
+                    }
+                }.decodeSingleOrNull<Lobby>()
+
+        lobbyState.value = currentLobby
+        _currentGame.value = currentGame
+
+        observeGame()
+        observeGamePlayers()
+        observeGameEvents()
+        observeGameAssets()
     }
 
     @OptIn(SupabaseExperimental::class)
@@ -369,9 +369,8 @@ class GameRepository(
     }
 
     private fun calculateInitialScore(weeklyUsageHours: Double): Int {
-        val baseScore = 60
         val reduction = (weeklyUsageHours / 2.0).toInt()
-        return (baseScore - reduction).coerceIn(40, 60)
+        return (MAX_INITIAL_SCORE - reduction).coerceIn(MIN_INITIAL_SCORE, MAX_INITIAL_SCORE)
     }
 
     override suspend fun joinGame(): GamePlayer? {
@@ -379,110 +378,100 @@ class GameRepository(
         val session = supabase.auth.currentSessionOrNull() ?: return null
 
         val userId = session.user?.id
-        try {
-            val existingPlayer =
-                supabase
-                    .from(GAME_PLAYERS_TABLE)
-                    .select {
-                        filter {
-                            and {
-                                eq("lobby_id", _currentGame.value!!.lobbyId)
-                                eq("lobby_created_at", _currentGame.value!!.lobbyCreatedAt)
-                                eq("game_id", _currentGame.value!!.id)
-                                eq("user_id", userId!!)
-                            }
+        val existingPlayer =
+            supabase
+                .from(GAME_PLAYERS_TABLE)
+                .select {
+                    filter {
+                        and {
+                            eq("lobby_id", _currentGame.value!!.lobbyId)
+                            eq("lobby_created_at", _currentGame.value!!.lobbyCreatedAt)
+                            eq("game_id", _currentGame.value!!.id)
+                            eq("user_id", userId!!)
                         }
-                    }.decodeSingleOrNull<GamePlayer>()
+                    }
+                }.decodeSingleOrNull<GamePlayer>()
 
-            if (existingPlayer != null) {
-                val player =
-                    GamePlayer(
-                        lobbyId = existingPlayer.lobbyId,
-                        lobbyCreatedAt = existingPlayer.lobbyCreatedAt,
-                        gameId = existingPlayer.gameId,
-                        userId = existingPlayer.userId,
-                        score = existingPlayer.score,
-                        cellPosition = existingPlayer.cellPosition,
-                        round = existingPlayer.round,
-                        winner = existingPlayer.winner,
-                        user = existingPlayer.user,
-                    )
-                _currentPlayer.value = player
-                return player
-            }
-
-            val weeklyUsage = usageStatsHelper.getWeeklyUsageTime()
-            val initialScore = calculateInitialScore(weeklyUsage)
-
-            val toInsert =
+        if (existingPlayer != null) {
+            val player =
                 GamePlayer(
-                    lobbyId = _currentGame.value!!.lobbyId,
-                    lobbyCreatedAt = _currentGame.value!!.lobbyCreatedAt,
-                    gameId = _currentGame.value!!.id,
-                    userId = userId!!,
-                    score = initialScore,
-                    cellPosition = 8,
-                    round = 1,
-                    winner = false,
+                    lobbyId = existingPlayer.lobbyId,
+                    lobbyCreatedAt = existingPlayer.lobbyCreatedAt,
+                    gameId = existingPlayer.gameId,
+                    userId = existingPlayer.userId,
+                    score = existingPlayer.score,
+                    cellPosition = existingPlayer.cellPosition,
+                    round = existingPlayer.round,
+                    winner = existingPlayer.winner,
+                    user = existingPlayer.user,
                 )
-            val raw: GamePlayerRaw =
-                supabase
-                    .from(GAME_PLAYERS_TABLE)
-                    .insert(toInsert) {
-                        select(
-                            Columns.raw(
-                                """
-                                *,
-                                users (
-                                  *
-                                )
-                                """.trimIndent(),
-                            ),
-                        )
-                    }.decodeSingle()
-            val created =
-                GamePlayer(
-                    lobbyId = raw.lobbyId,
-                    lobbyCreatedAt = raw.lobbyCreatedAt,
-                    gameId = raw.gameId,
-                    userId = raw.userId,
-                    score = raw.score,
-                    cellPosition = raw.cellPosition,
-                    round = raw.round,
-                    winner = raw.winner,
-                    user = raw.user,
-                )
-            _currentPlayer.value = created
-            return created
-        } catch (e: Exception) {
-            throw e
+            _currentPlayer.value = player
+            return player
         }
+
+        val weeklyUsage = usageStatsHelper.getWeeklyUsageTime()
+        val initialScore = calculateInitialScore(weeklyUsage)
+
+        val toInsert =
+            GamePlayer(
+                lobbyId = _currentGame.value!!.lobbyId,
+                lobbyCreatedAt = _currentGame.value!!.lobbyCreatedAt,
+                gameId = _currentGame.value!!.id,
+                userId = userId!!,
+                score = initialScore,
+                cellPosition = 8,
+                round = 1,
+                winner = false,
+            )
+        val raw: GamePlayerRaw =
+            supabase
+                .from(GAME_PLAYERS_TABLE)
+                .insert(toInsert) {
+                    select(
+                        Columns.raw(
+                            """
+                            *,
+                            users (
+                              *
+                            )
+                            """.trimIndent(),
+                        ),
+                    )
+                }.decodeSingle()
+        val created =
+            GamePlayer(
+                lobbyId = raw.lobbyId,
+                lobbyCreatedAt = raw.lobbyCreatedAt,
+                gameId = raw.gameId,
+                userId = raw.userId,
+                score = raw.score,
+                cellPosition = raw.cellPosition,
+                round = raw.round,
+                winner = raw.winner,
+                user = raw.user,
+            )
+        _currentPlayer.value = created
+        return created
     }
 
     override suspend fun increasePlayerRound() {
-        if (_currentPlayer.value == null) throw Exception("No player found")
-        try {
-            val updatedPlayer =
-                _currentPlayer.value!!.copy(
-                    round = _currentPlayer.value!!.round + 1,
-                )
-            Log.d("TESTEA", "Updating player: $updatedPlayer")
-            supabase.from(GAME_PLAYERS_TABLE).update(updatedPlayer) {
-                filter {
-                    and {
-                        eq("lobby_id", _currentGame.value!!.lobbyId)
-                        eq("lobby_created_at", _currentGame.value!!.lobbyCreatedAt)
-                        eq("game_id", _currentGame.value!!.id)
-                        eq("user_id", updatedPlayer.userId)
-                    }
+        checkNotNull(_currentPlayer.value) { "No player found" }
+        val updatedPlayer =
+            _currentPlayer.value!!.copy(
+                round = _currentPlayer.value!!.round + 1,
+            )
+        Log.d("TESTEA", "Updating player: $updatedPlayer")
+        supabase.from(GAME_PLAYERS_TABLE).update(updatedPlayer) {
+            filter {
+                and {
+                    eq("lobby_id", _currentGame.value!!.lobbyId)
+                    eq("lobby_created_at", _currentGame.value!!.lobbyCreatedAt)
+                    eq("game_id", _currentGame.value!!.id)
+                    eq("user_id", updatedPlayer.userId)
                 }
             }
-            _currentPlayer.value = updatedPlayer
-        } catch (
-            e: Exception,
-        ) {
-            throw e
         }
+        _currentPlayer.value = updatedPlayer
     }
 
     override suspend fun updatePlayerScore(value: Int) {
@@ -493,89 +482,81 @@ class GameRepository(
         value: Int,
         ownerId: String,
     ) {
-        if (_currentGame.value == null) throw Exception("No game found")
-        if (_currentPlayer.value == null) throw Exception("No player found")
+        checkNotNull(_currentGame.value) { "No game found" }
+        checkNotNull(_currentPlayer.value) { "No player found" }
 
-        try {
-            val targetPlayer =
-                if (_currentPlayer.value!!.userId == ownerId) {
-                    _currentPlayer.value!!
-                } else {
-                    _currentPlayers.value.firstOrNull { it.userId == ownerId }
-                        ?: supabase
-                            .from(GAME_PLAYERS_TABLE)
-                            .select {
-                                filter {
-                                    and {
-                                        eq("lobby_id", _currentGame.value!!.lobbyId)
-                                        eq("lobby_created_at", _currentGame.value!!.lobbyCreatedAt)
-                                        eq("game_id", _currentGame.value!!.id)
-                                        eq("user_id", ownerId)
-                                    }
+        val targetPlayer =
+            if (_currentPlayer.value!!.userId == ownerId) {
+                _currentPlayer.value!!
+            } else {
+                _currentPlayers.value.firstOrNull { it.userId == ownerId }
+                    ?: supabase
+                        .from(GAME_PLAYERS_TABLE)
+                        .select {
+                            filter {
+                                and {
+                                    eq("lobby_id", _currentGame.value!!.lobbyId)
+                                    eq("lobby_created_at", _currentGame.value!!.lobbyCreatedAt)
+                                    eq("game_id", _currentGame.value!!.id)
+                                    eq("user_id", ownerId)
                                 }
-                            }.decodeSingleOrNull<GamePlayer>()
-                        ?: throw Exception("Player not found: $ownerId")
-                }
-
-            val updatedPlayer =
-                targetPlayer.copy(
-                    score = maxOf(0, targetPlayer.score + value),
-                )
-            supabase.from(GAME_PLAYERS_TABLE).update(updatedPlayer) {
-                filter {
-                    and {
-                        eq("lobby_id", _currentGame.value!!.lobbyId)
-                        eq("lobby_created_at", _currentGame.value!!.lobbyCreatedAt)
-                        eq("game_id", _currentGame.value!!.id)
-                        eq("user_id", ownerId)
-                    }
-                }
+                            }
+                        }.decodeSingleOrNull<GamePlayer>()
+                    ?: error("Player not found: $ownerId")
             }
 
-            if (_currentPlayer.value?.userId == ownerId) {
-                _currentPlayer.value = updatedPlayer
-            }
-            _currentPlayers.value =
-                _currentPlayers.value.map { player ->
-                    if (player.userId == ownerId) player.copy(score = updatedPlayer.score) else player
+        val updatedPlayer =
+            targetPlayer.copy(
+                score = maxOf(0, targetPlayer.score + value),
+            )
+        supabase.from(GAME_PLAYERS_TABLE).update(updatedPlayer) {
+            filter {
+                and {
+                    eq("lobby_id", _currentGame.value!!.lobbyId)
+                    eq("lobby_created_at", _currentGame.value!!.lobbyCreatedAt)
+                    eq("game_id", _currentGame.value!!.id)
+                    eq("user_id", ownerId)
                 }
-
-            if (updatedPlayer.score <= 0) {
-                gameOver()
             }
-        } catch (e: Exception) {
-            throw e
+        }
+
+        if (_currentPlayer.value?.userId == ownerId) {
+            _currentPlayer.value = updatedPlayer
+        }
+        _currentPlayers.value =
+            _currentPlayers.value.map { player ->
+                if (player.userId == ownerId) player.copy(score = updatedPlayer.score) else player
+            }
+
+        if (updatedPlayer.score <= 0) {
+            gameOver()
         }
     }
 
     override suspend fun updatePlayerPosition(pos: Int) {
-        if (_currentGame.value == null) throw Exception("No game found")
-        if (_currentPlayer.value == null) throw Exception("No player found")
+        checkNotNull(_currentGame.value) { "No game found" }
+        checkNotNull(_currentPlayer.value) { "No player found" }
 
-        try {
-            val updatedPlayer =
-                _currentPlayer.value!!.copy(
-                    cellPosition = pos,
-                )
-            supabase.from(GAME_PLAYERS_TABLE).update(updatedPlayer) {
-                filter {
-                    and {
-                        eq("lobby_id", _currentGame.value!!.lobbyId)
-                        eq("lobby_created_at", _currentGame.value!!.lobbyCreatedAt)
-                        eq("game_id", _currentGame.value!!.id)
-                        eq("user_id", updatedPlayer.userId)
-                    }
+        val updatedPlayer =
+            _currentPlayer.value!!.copy(
+                cellPosition = pos,
+            )
+        supabase.from(GAME_PLAYERS_TABLE).update(updatedPlayer) {
+            filter {
+                and {
+                    eq("lobby_id", _currentGame.value!!.lobbyId)
+                    eq("lobby_created_at", _currentGame.value!!.lobbyCreatedAt)
+                    eq("game_id", _currentGame.value!!.id)
+                    eq("user_id", updatedPlayer.userId)
                 }
             }
-
-            _currentPlayer.value = updatedPlayer
-        } catch (e: Exception) {
-            throw e
         }
+
+        _currentPlayer.value = updatedPlayer
     }
 
     override suspend fun getGamePlayers(): List<GamePlayer> {
-        if (_currentGame.value == null) throw Exception("No game found")
+        checkNotNull(_currentGame.value) { "No game found" }
 
         try {
             val raw: List<GamePlayerRaw> =
@@ -623,78 +604,67 @@ class GameRepository(
 
             return gamePlayers
         } catch (e: Exception) {
+            Log.e("GameRepository", "Query failed", e)
             return emptyList()
         }
     }
 
     override suspend fun setNextTurn(nextTurnPlayer: String) {
-        if (_currentGame.value == null) throw Exception("No game found")
+        checkNotNull(_currentGame.value) { "No game found" }
 
-        try {
-            val updatedGame = _currentGame.value!!.copy(turn = nextTurnPlayer)
-            supabase.from(GAME_TABLE).update(updatedGame) {
-                filter {
-                    and {
-                        eq("lobby_id", _currentGame.value!!.lobbyId)
-                        eq("lobby_created_at", _currentGame.value!!.lobbyCreatedAt)
-                        eq("id", _currentGame.value!!.id)
-                    }
+        val updatedGame = _currentGame.value!!.copy(turn = nextTurnPlayer)
+        supabase.from(GAME_TABLE).update(updatedGame) {
+            filter {
+                and {
+                    eq("lobby_id", _currentGame.value!!.lobbyId)
+                    eq("lobby_created_at", _currentGame.value!!.lobbyCreatedAt)
+                    eq("id", _currentGame.value!!.id)
                 }
             }
-
-            _currentGame.value = updatedGame
-        } catch (e: Exception) {
-            throw e
         }
+
+        _currentGame.value = updatedGame
     }
 
     override suspend fun addGameEvent(event: GameEvent): GameEvent {
-        try {
-            val inserted: GameEvent =
-                supabase
-                    .from(GAME_EVENTS_TABLE)
-                    .insert(event) {
-                        select(
-                            Columns.raw(
-                                """
-                                *,
-                                users(
-                                  id,
-                                  username,
-                                  name,
-                                  surname,
-                                  avatar_url
-                                )
-                                """.trimIndent(),
-                            ),
-                        )
-                    }.decodeSingle()
-            return inserted
-        } catch (e: Exception) {
-            throw e
-        }
+        val inserted: GameEvent =
+            supabase
+                .from(GAME_EVENTS_TABLE)
+                .insert(event) {
+                    select(
+                        Columns.raw(
+                            """
+                            *,
+                            users(
+                              id,
+                              username,
+                              name,
+                              surname,
+                              avatar_url
+                            )
+                            """.trimIndent(),
+                        ),
+                    )
+                }.decodeSingle()
+        return inserted
     }
 
     override suspend fun removeGameEvent(event: GameEvent) {
-        try {
-            supabase.from(GAME_EVENTS_TABLE).delete {
-                filter {
-                    and {
-                        eq("lobby_id", event.lobbyId)
-                        eq("lobby_created_at", event.lobbyCreatedAt)
-                        eq("game_id", event.gameId)
-                        eq("sender_user_id", event.senderUserId)
-                        eq("event_type", event.eventType)
-                    }
+        supabase.from(GAME_EVENTS_TABLE).delete {
+            filter {
+                and {
+                    eq("lobby_id", event.lobbyId)
+                    eq("lobby_created_at", event.lobbyCreatedAt)
+                    eq("game_id", event.gameId)
+                    eq("sender_user_id", event.senderUserId)
+                    eq("event_type", event.eventType)
                 }
             }
-        } catch (e: Exception) {
-            throw e
         }
     }
 
     override suspend fun getGameEvents(): List<GameEvent> {
-        if (_currentGame.value == null) throw Exception("No game found")
+        checkNotNull(_currentGame.value) { "No game found" }
 
         try {
             val raw: List<GameEvent> =
@@ -730,88 +700,72 @@ class GameRepository(
                     }.decodeList()
             return raw
         } catch (e: Exception) {
+            Log.e("GameRepository", "Query failed", e)
             return emptyList()
         }
     }
 
     override suspend fun addGameAsset(gameAsset: GameAsset): GameAsset {
-        try {
-            val inserted: GameAsset =
-                supabase
-                    .from(GAME_ASSETS_TABLE)
-                    .insert(gameAsset) {
-                        select()
-                    }.decodeSingle()
-            _currentGameAssets.value = _currentGameAssets.value + inserted
-            return inserted
-        } catch (e: Exception) {
-            throw e
-        }
+        val inserted: GameAsset =
+            supabase
+                .from(GAME_ASSETS_TABLE)
+                .insert(gameAsset) {
+                    select()
+                }.decodeSingle()
+        _currentGameAssets.value = _currentGameAssets.value + inserted
+        return inserted
     }
 
     override suspend fun updateGameAsset(gameAsset: GameAsset): GameAsset {
-        try {
-            val updated: GameAsset =
-                supabase
-                    .from(GAME_ASSETS_TABLE)
-                    .update(gameAsset) {
-                        filter {
-                            and {
-                                eq("lobby_id", gameAsset.lobbyId)
-                                eq("lobby_created_at", gameAsset.lobbyCreatedAt)
-                                eq("game_id", gameAsset.gameId)
-                                eq("cell_id", gameAsset.cellId)
-                                eq("owner_id", gameAsset.ownerId)
-                            }
+        val updated: GameAsset =
+            supabase
+                .from(GAME_ASSETS_TABLE)
+                .update(gameAsset) {
+                    filter {
+                        and {
+                            eq("lobby_id", gameAsset.lobbyId)
+                            eq("lobby_created_at", gameAsset.lobbyCreatedAt)
+                            eq("game_id", gameAsset.gameId)
+                            eq("cell_id", gameAsset.cellId)
+                            eq("owner_id", gameAsset.ownerId)
                         }
-                        select()
-                    }.decodeSingle()
-            _currentGameAssets.value =
-                _currentGameAssets.value.map { asset ->
-                    if (asset.lobbyId == updated.lobbyId &&
-                        asset.lobbyCreatedAt == updated.lobbyCreatedAt &&
-                        asset.gameId == updated.gameId &&
-                        asset.cellId == updated.cellId &&
-                        asset.ownerId == updated.ownerId
-                    ) {
-                        updated
-                    } else {
-                        asset
                     }
+                    select()
+                }.decodeSingle()
+        _currentGameAssets.value =
+            _currentGameAssets.value.map { asset ->
+                if (asset.key() == updated.key()) {
+                    updated
+                } else {
+                    asset
                 }
-            return updated
-        } catch (e: Exception) {
-            throw e
-        }
+            }
+        return updated
     }
 
     override suspend fun removeGameAsset(gameAsset: GameAsset) {
-        try {
-            supabase.from(GAME_ASSETS_TABLE).delete {
-                filter {
-                    and {
-                        eq("lobby_id", gameAsset.lobbyId)
-                        eq("lobby_created_at", gameAsset.lobbyCreatedAt)
-                        eq("game_id", gameAsset.gameId)
-                        eq("cell_id", gameAsset.cellId)
-                    }
+        supabase.from(GAME_ASSETS_TABLE).delete {
+            filter {
+                and {
+                    eq("lobby_id", gameAsset.lobbyId)
+                    eq("lobby_created_at", gameAsset.lobbyCreatedAt)
+                    eq("game_id", gameAsset.gameId)
+                    eq("cell_id", gameAsset.cellId)
                 }
             }
-            _currentGameAssets.value =
-                _currentGameAssets.value.filterNot { asset ->
-                    asset.lobbyId == gameAsset.lobbyId &&
-                        asset.lobbyCreatedAt == gameAsset.lobbyCreatedAt &&
-                        asset.gameId == gameAsset.gameId &&
-                        asset.cellId == gameAsset.cellId &&
-                        asset.ownerId == gameAsset.ownerId
-                }
-        } catch (e: Exception) {
-            throw e
         }
+        _currentGameAssets.value =
+            _currentGameAssets.value.filterNot { asset ->
+                asset.lobbyId == gameAsset.lobbyId &&
+                    asset.lobbyCreatedAt == gameAsset.lobbyCreatedAt &&
+                    asset.gameId == gameAsset.gameId &&
+                    asset.cellId == gameAsset.cellId &&
+                    asset.ownerId == gameAsset.ownerId
+            }
     }
 
     override suspend fun getGameAssets(): List<GameAsset> {
-        if (_currentGame.value == null) throw Exception("No game found")
+        checkNotNull(_currentGame.value) { "No game found" }
 
         try {
             val raw: List<GameAsset> =
@@ -828,6 +782,7 @@ class GameRepository(
                     }.decodeList()
             return raw
         } catch (e: Exception) {
+            Log.e("GameRepository", "Query failed", e)
             return emptyList()
         }
     }
@@ -838,7 +793,7 @@ class GameRepository(
                 supabase.auth
                     .currentSessionOrNull()
                     ?.user
-                    ?.id ?: throw Exception("No user found")
+                    ?.id ?: error("No user found")
 
             val historyItems: List<GameHistory> =
                 supabase
@@ -852,27 +807,24 @@ class GameRepository(
 
             return historyItems
         } catch (e: Exception) {
+            Log.e("GameRepository", "Query failed", e)
             return emptyList()
         }
     }
 
     override suspend fun gameOver() {
-        try {
-            val game = _currentGame.value ?: return
+        val game = _currentGame.value ?: return
 
-            supabase.from(LOBBY_TABLE).update(mapOf("status" to LobbyStatus.FINISHED.value)) {
-                filter {
-                    and {
-                        eq("id", game.lobbyId)
-                        eq("created_at", game.lobbyCreatedAt)
-                    }
+        supabase.from(LOBBY_TABLE).update(mapOf("status" to LobbyStatus.FINISHED.value)) {
+            filter {
+                and {
+                    eq("id", game.lobbyId)
+                    eq("created_at", game.lobbyCreatedAt)
                 }
             }
-
-            clearGameData()
-        } catch (e: Exception) {
-            throw e
         }
+
+        clearGameData()
     }
 
     override suspend fun saveUserProgress() {
@@ -946,3 +898,5 @@ class GameRepository(
         }
     }
 }
+
+private fun GameAsset.key() = listOf(lobbyId, lobbyCreatedAt, gameId, cellId, ownerId)

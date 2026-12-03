@@ -11,13 +11,9 @@ class RankingRepository(
     private val supabase: SupabaseClient,
 ) : DomainUserRepository {
     override suspend fun loadRanking(): List<User>? =
-        try {
-            supabase
-                .from(USERS_TABLE)
-                .select {
-                    order("total_score", order = Order.DESCENDING)
-                }.decodeList<User>()
-        } catch (e: Exception) {
-            throw e
-        }
+        supabase
+            .from(USERS_TABLE)
+            .select {
+                order("total_score", order = Order.DESCENDING)
+            }.decodeList<User>()
 }

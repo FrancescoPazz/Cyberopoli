@@ -18,6 +18,10 @@ import androidx.compose.ui.unit.dp
 import com.unibo.cyberopoli.data.models.auth.User
 import com.unibo.cyberopoli.ui.components.CyberopoliCard
 
+private val SilverColor = Color(0xFFC0C0C0)
+private val GoldColor = Color(0xFFFFD700)
+private val BronzeColor = Color(0xFFCD7F32)
+
 @Composable
 fun Top3RankingSection(users: List<User>) {
     CyberopoliCard(
@@ -47,7 +51,7 @@ fun Top3RankingSection(users: List<User>) {
                 PodiumSlot(
                     user = users[1],
                     rank = 2,
-                    podiumColor = Color(0xFFC0C0C0),
+                    podiumColor = SilverColor,
                     medalEmoji = "🥈",
                     modifier = slotModifier,
                 )
@@ -59,7 +63,7 @@ fun Top3RankingSection(users: List<User>) {
                 PodiumSlot(
                     user = users[0],
                     rank = 1,
-                    podiumColor = Color(0xFFFFD700),
+                    podiumColor = GoldColor,
                     medalEmoji = "🥇👑",
                     modifier = slotModifier,
                 )
@@ -71,7 +75,7 @@ fun Top3RankingSection(users: List<User>) {
                 PodiumSlot(
                     user = users[2],
                     rank = 3,
-                    podiumColor = Color(0xFFCD7F32),
+                    podiumColor = BronzeColor,
                     medalEmoji = "🥉",
                     modifier = slotModifier,
                 )

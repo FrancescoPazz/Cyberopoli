@@ -38,35 +38,8 @@ import com.unibo.cyberopoli.ui.screens.settings.view.SettingScreen
 import com.unibo.cyberopoli.ui.screens.settings.viewmodel.SettingsParams
 import com.unibo.cyberopoli.ui.screens.settings.viewmodel.SettingsViewModel
 import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
-import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
 import java.util.UUID
-
-sealed interface CyberopoliRoute {
-    @Serializable
-    data object Auth : CyberopoliRoute
-
-    @Serializable
-    data object Scan : CyberopoliRoute
-
-    @Serializable
-    data object Settings : CyberopoliRoute
-
-    @Serializable
-    data object Home : CyberopoliRoute
-
-    @Serializable
-    data object Profile : CyberopoliRoute
-
-    @Serializable
-    data object Ranking : CyberopoliRoute
-
-    @Serializable
-    data object Lobby : CyberopoliRoute
-
-    @Serializable
-    data object Game : CyberopoliRoute
-}
 
 @RequiresApi(Build.VERSION_CODES.Q)
 @Composable
@@ -188,7 +161,7 @@ fun CyberopoliNavGraph(navController: NavHostController) {
             composable<CyberopoliRoute.Lobby> {
                 val isGuest = profileViewModel.user.value?.isGuest ?: true
                 val members by lobbyViewModel.membersState.collectAsStateWithLifecycle()
-                val lobbyCode = scannedValue.value ?: throw IllegalStateException("Scanned value is null")
+                val lobbyCode = scannedValue.value ?: error("Scanned value is null")
                 LobbyScreen(
                     navController,
                     LobbyParams(

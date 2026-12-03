@@ -66,7 +66,7 @@ class LLMService(
 
         if (!response.status.isSuccess()) {
             val err = response.bodyAsText()
-            throw RuntimeException("Ollama API error ${response.status}: $err")
+            error("Ollama API error ${response.status}: $err")
         }
 
         val channel: ByteReadChannel = response.bodyAsChannel()
@@ -74,13 +74,13 @@ class LLMService(
 
         while (!channel.isClosedForRead) {
             val line = channel.readLine() ?: break
-            if (line.isBlank()) continue
-
-            try {
-                val jsonObj = Json.parseToJsonElement(line).jsonObject
-                val fragment = jsonObj["response"]?.jsonPrimitive?.content ?: ""
-                sb.append(fragment)
-            } catch (_: Exception) {
+            if (line.isNotBlank()) {
+                try {
+                    val jsonObj = Json.parseToJsonElement(line).jsonObject
+                    val fragment = jsonObj["response"]?.jsonPrimitive?.content ?: ""
+                    sb.append(fragment)
+                } catch (_: Exception) {
+                }
             }
         }
 

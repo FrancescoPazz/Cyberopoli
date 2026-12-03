@@ -40,6 +40,13 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
+private const val DICE_FACES = 6
+private const val MAX_ROUNDS = 5
+private const val ROUND_COMPLETION_POINTS = 10
+private const val MIN_PUBLICATION_COST = 10
+private const val MAX_PUBLICATION_COST = 15
+private const val PUBLICATION_COST_PER_EXTRA_TURN = 5
+
 class GameViewModel(
     lobbyRepository: LobbyRepository,
     private val gameRepository: GameRepository,
@@ -286,7 +293,7 @@ class GameViewModel(
         _isActionInProgress.value = true
 
         viewModelScope.launch {
-            _diceRoll.value = (1..6).random()
+            _diceRoll.value = (1..DICE_FACES).random()
             _dialog.value =
                 GameDialogData.Alert(
                     titleRes = R.string.roll_dice,
@@ -451,28 +458,21 @@ class GameViewModel(
                                     ),
                                 )
                         } else {
-                            val baseCost = (10..15).random()
+                            val baseCost = (MIN_PUBLICATION_COST..MAX_PUBLICATION_COST).random()
                             contentPublicationOptions =
                                 listOf(
+                                    R.string.publish_content_one_turn,
+                                    R.string.publish_content_two_turns,
+                                    R.string.publish_content_three_turns,
+                                ).mapIndexed { extraTurns, labelRes ->
+                                    val cost = baseCost + extraTurns * PUBLICATION_COST_PER_EXTRA_TURN
                                     ContentPublicationOption(
-                                        labelRes = R.string.publish_content_one_turn,
-                                        labelArgs = listOf(baseCost.toString()),
-                                        cost = baseCost,
-                                        durationTurns = 1,
-                                    ),
-                                    ContentPublicationOption(
-                                        labelRes = R.string.publish_content_two_turns,
-                                        labelArgs = listOf((baseCost + 5).toString()),
-                                        cost = baseCost + 5,
-                                        durationTurns = 2,
-                                    ),
-                                    ContentPublicationOption(
-                                        labelRes = R.string.publish_content_three_turns,
-                                        labelArgs = listOf((baseCost + 10).toString()),
-                                        cost = baseCost + 10,
-                                        durationTurns = 3,
-                                    ),
-                                )
+                                        labelRes = labelRes,
+                                        labelArgs = listOf(cost.toString()),
+                                        cost = cost,
+                                        durationTurns = extraTurns + 1,
+                                    )
+                                }
                             _actionsPermitted.value +=
                                 listOf(
                                     GameAction(
@@ -541,7 +541,7 @@ class GameViewModel(
             GameTypeCell.CHANCE -> {
                 val questions = chanceQuestions.value
                 if (questions.isEmpty()) {
-                    throw IllegalStateException("No questions available for event type: $eventType")
+                    error("No questions available for event type: $eventType")
                 }
                 val randomIndex = questions.indices.random()
                 val question = questions[randomIndex]
@@ -605,7 +605,7 @@ class GameViewModel(
             }
 
             else -> {
-                throw IllegalStateException("Invalid event type: $eventType")
+                error("Invalid event type: $eventType")
             }
         }
         _isLoadingQuestion.value = false
@@ -615,11 +615,11 @@ class GameViewModel(
         viewModelScope.launch {
             gameRepository.increasePlayerRound()
 
-            if (player.value?.round == 5) {
+            if (player.value?.round == MAX_ROUNDS) {
                 gameRepository.gameOver()
                 return@launch
             }
-            updatePlayerScore(+10)
+            updatePlayerScore(ROUND_COMPLETION_POINTS)
 
             hasVpn.value = false
             gameRepository.removeGameEvent(

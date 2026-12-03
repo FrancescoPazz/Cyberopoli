@@ -42,55 +42,51 @@ class LobbyRepository(
         host: User,
     ): LobbyResponse {
         val lobby = Lobby(id = lobbyId, hostId = host.id, status = LobbyStatus.WAITING.value)
-        try {
-            val lobbyAlreadyStarted =
-                supabase
-                    .from(LOBBY_TABLE)
-                    .select {
-                        filter {
-                            and {
-                                eq("id", lobbyId)
-                                eq("status", LobbyStatus.IN_PROGRESS.value)
-                            }
+        val lobbyAlreadyStarted =
+            supabase
+                .from(LOBBY_TABLE)
+                .select {
+                    filter {
+                        and {
+                            eq("id", lobbyId)
+                            eq("status", LobbyStatus.IN_PROGRESS.value)
                         }
-                    }.decodeSingleOrNull<Lobby>()
+                    }
+                }.decodeSingleOrNull<Lobby>()
 
-            if (lobbyAlreadyStarted != null) {
-                Log.w("LobbyRepository", "createOrGetLobby: Lobby already started")
-                return LobbyResponse.AlreadyStarted
-            }
-
-            var currentLobby =
-                supabase
-                    .from(LOBBY_TABLE)
-                    .select {
-                        filter {
-                            and {
-                                eq("id", lobbyId)
-                                eq("status", LobbyStatus.WAITING.value)
-                            }
-                        }
-                    }.decodeSingleOrNull<Lobby>()
-
-            if (currentLobby == null) {
-                currentLobby =
-                    supabase
-                        .from(LOBBY_TABLE)
-                        .insert(lobby) {
-                            select()
-                        }.decodeSingle<Lobby>()
-            }
-            _currentLobby.value = currentLobby
-
-            _currentLobbyMembers.value = emptyList()
-
-            observeLobby()
-            observeLobbyMembers()
-
-            return LobbyResponse.Success
-        } catch (e: Exception) {
-            throw e
+        if (lobbyAlreadyStarted != null) {
+            Log.w("LobbyRepository", "createOrGetLobby: Lobby already started")
+            return LobbyResponse.AlreadyStarted
         }
+
+        var currentLobby =
+            supabase
+                .from(LOBBY_TABLE)
+                .select {
+                    filter {
+                        and {
+                            eq("id", lobbyId)
+                            eq("status", LobbyStatus.WAITING.value)
+                        }
+                    }
+                }.decodeSingleOrNull<Lobby>()
+
+        if (currentLobby == null) {
+            currentLobby =
+                supabase
+                    .from(LOBBY_TABLE)
+                    .insert(lobby) {
+                        select()
+                    }.decodeSingle<Lobby>()
+        }
+        _currentLobby.value = currentLobby
+
+        _currentLobbyMembers.value = emptyList()
+
+        observeLobby()
+        observeLobbyMembers()
+
+        return LobbyResponse.Success
     }
 
     @OptIn(SupabaseExperimental::class)
@@ -158,11 +154,7 @@ class LobbyRepository(
     }
 
     override suspend fun joinLobby(member: LobbyMember) {
-        try {
-            supabase.from(LOBBY_MEMBERS_TABLE).insert(member) { select() }
-        } catch (e: Exception) {
-            throw e
-        }
+        supabase.from(LOBBY_MEMBERS_TABLE).insert(member) { select() }
     }
 
     override suspend fun setInApp(inApp: Boolean) {
@@ -172,7 +164,7 @@ class LobbyRepository(
         val lobbyId = _currentLobby.value?.id ?: return
         val lobbyCreatedAt =
             _currentLobby.value?.createdAt
-                ?: throw IllegalStateException("Lobby created_at not found")
+                ?: error("Lobby created_at not found")
 
         try {
             supabase.from(LOBBY_MEMBERS_TABLE).update(mapOf("in_app" to inApp)) {
@@ -190,10 +182,10 @@ class LobbyRepository(
     override suspend fun fetchMembers(): List<LobbyMember> {
         try {
             val lobbyId =
-                _currentLobby.value?.id ?: throw IllegalStateException("Lobby not found")
+                _currentLobby.value?.id ?: error("Lobby not found")
             val currentLobbyCreatedAt =
                 _currentLobby.value?.createdAt
-                    ?: throw IllegalStateException("Lobby created_at not found")
+                    ?: error("Lobby created_at not found")
 
             val raw: List<LobbyMemberRaw> =
                 supabase
@@ -220,6 +212,7 @@ class LobbyRepository(
             _currentLobbyMembers.value = members.distinctBy { it.userId }
             return members
         } catch (e: Exception) {
+            Log.e("LobbyRepository", "Query failed", e)
             return emptyList()
         }
     }
@@ -232,10 +225,10 @@ class LobbyRepository(
                 ?.id
                 .toString()
         val lobbyId =
-            _currentLobby.value?.id ?: throw IllegalStateException("Lobby not found")
+            _currentLobby.value?.id ?: error("Lobby not found")
         val currentLobbyCreatedAt =
             _currentLobby.value?.createdAt
-                ?: throw IllegalStateException("Lobby created_at not found")
+                ?: error("Lobby created_at not found")
         return try {
             supabase
                 .from(LOBBY_MEMBERS_TABLE)
@@ -263,10 +256,10 @@ class LobbyRepository(
                     ?.id
                     .toString()
             val lobbyId =
-                _currentLobby.value?.id ?: throw IllegalStateException("Lobby not found")
+                _currentLobby.value?.id ?: error("Lobby not found")
             val createdAt =
                 _currentLobby.value?.createdAt
-                    ?: throw IllegalStateException("Lobby created_at not found")
+                    ?: error("Lobby created_at not found")
 
             if (isHost) {
                 val currentMembers = fetchMembers()

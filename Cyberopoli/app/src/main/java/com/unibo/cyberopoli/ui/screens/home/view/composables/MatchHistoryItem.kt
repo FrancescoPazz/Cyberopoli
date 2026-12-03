@@ -21,6 +21,7 @@ import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.game.GameHistory
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 
 @Composable
 fun MatchHistoryItem(match: GameHistory) {
@@ -47,7 +48,7 @@ fun MatchHistoryItem(match: GameHistory) {
                         val dateTime = LocalDateTime.parse(match.lobbyCreatedAt)
                         val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
                         dateTime.format(formatter)
-                    } catch (e: Exception) {
+                    } catch (_: DateTimeParseException) {
                         match.lobbyCreatedAt
                     }
                 }",

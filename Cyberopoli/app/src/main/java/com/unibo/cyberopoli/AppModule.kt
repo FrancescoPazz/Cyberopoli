@@ -24,7 +24,7 @@ val Context.dataStore by preferencesDataStore("settings")
 
 val appModule =
     module {
-        viewModel { AuthViewModel(get(), get()) }
+        viewModel { AuthViewModel(get()) }
         viewModel { ScanViewModel() }
         viewModel { SettingsViewModel(get()) }
         viewModel { ProfileViewModel(get(), get(), get()) }

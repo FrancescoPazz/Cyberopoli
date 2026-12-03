@@ -21,6 +21,9 @@ import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.game.GameHistory
 import com.unibo.cyberopoli.ui.components.CyberopoliCard
 import java.time.LocalDateTime
+import java.time.format.DateTimeParseException
+
+private const val COLLAPSED_MATCH_COUNT = 3
 
 @Composable
 fun MatchHistoryCard(
@@ -50,16 +53,16 @@ fun MatchHistoryCard(
                 gameHistory.sortedByDescending { match ->
                     try {
                         LocalDateTime.parse(match.lobbyCreatedAt)
-                    } catch (e: Exception) {
+                    } catch (_: DateTimeParseException) {
                         LocalDateTime.MIN
                     }
                 }
 
             val displayedGames =
-                if (showAll || sortedGameHistory.size <= 3) {
+                if (showAll || sortedGameHistory.size <= COLLAPSED_MATCH_COUNT) {
                     sortedGameHistory
                 } else {
-                    sortedGameHistory.take(3)
+                    sortedGameHistory.take(COLLAPSED_MATCH_COUNT)
                 }
 
             displayedGames.forEach { match ->
@@ -67,7 +70,7 @@ fun MatchHistoryCard(
                 Spacer(modifier = Modifier.height(8.dp))
             }
 
-            if (sortedGameHistory.size > 3 && !showAll) {
+            if (sortedGameHistory.size > COLLAPSED_MATCH_COUNT && !showAll) {
                 Button(
                     onClick = { showAll = true },
                     modifier = Modifier.fillMaxWidth(),

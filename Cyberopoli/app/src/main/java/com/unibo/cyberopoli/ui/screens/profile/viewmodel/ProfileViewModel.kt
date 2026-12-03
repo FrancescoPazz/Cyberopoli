@@ -13,6 +13,8 @@ import com.unibo.cyberopoli.data.repositories.user.UserRepository
 import com.unibo.cyberopoli.util.UsageStatsHelper
 import kotlinx.coroutines.launch
 
+private const val TOP_APPS_COUNT = 5
+
 class ProfileViewModel(
     private val userRepository: UserRepository,
     private val gameRepository: GameRepository,
@@ -51,10 +53,11 @@ class ProfileViewModel(
 
     private suspend fun getTopUsedApps() {
         try {
-            val appsUsage = usageStatsHelper.getTopUsedApps(5)
+            val appsUsage = usageStatsHelper.getTopUsedApps(TOP_APPS_COUNT)
             _topAppsUsage.clear()
             _topAppsUsage.addAll(appsUsage)
         } catch (e: Exception) {
+            Log.e("ProfileViewModel", "Failed to load top used apps", e)
             _topAppsUsage.clear()
         }
     }

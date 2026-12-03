@@ -115,7 +115,7 @@ class AuthRepository(
                         this.password = password
                     }
                 val userId =
-                    result?.id ?: throw IllegalStateException("Registration successful but userId null")
+                    result?.id ?: error("Registration successful but userId null")
 
                 val user =
                     User(
@@ -167,7 +167,7 @@ class AuthRepository(
 
                 val session =
                     supabase.auth.currentSessionOrNull()
-                        ?: throw IllegalStateException("No session after Google login")
+                        ?: error("No session after Google login")
                 val info = session.user!!
                 val fullName =
                     info.userMetadata
@@ -200,7 +200,7 @@ class AuthRepository(
                 )
                 val session =
                     supabase.auth.currentSessionOrNull()
-                        ?: throw IllegalStateException("No session after anonymous login")
+                        ?: error("No session after anonymous login")
                 val userId = session.user!!.id
                 val user =
                     User(

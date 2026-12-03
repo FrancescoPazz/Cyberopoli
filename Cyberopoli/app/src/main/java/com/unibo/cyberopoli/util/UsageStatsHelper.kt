@@ -11,6 +11,10 @@ import android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Calendar
+import java.util.concurrent.TimeUnit
+
+private const val DAYS_IN_WEEK = 7
+private val MILLIS_PER_HOUR = TimeUnit.HOURS.toMillis(1).toDouble()
 
 data class SessionStats(
     val sessionCount: Int,
@@ -41,7 +45,7 @@ class UsageStatsHelper(
     suspend fun getTopUsedApps(limit: Int = 15): List<Pair<String, Double>> =
         withContext(Dispatchers.IO) {
             val now = System.currentTimeMillis()
-            val oneWeekAgo = now - 7L * 24 * 60 * 60 * 1000
+            val oneWeekAgo = now - TimeUnit.DAYS.toMillis(DAYS_IN_WEEK.toLong())
             val usageStats =
                 (context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager).queryUsageStats(
                     UsageStatsManager.INTERVAL_WEEKLY,
@@ -60,10 +64,10 @@ class UsageStatsHelper(
                         try {
                             val ai = context.packageManager.getApplicationInfo(pkg, 0)
                             context.packageManager.getApplicationLabel(ai).toString()
-                        } catch (e: PackageManager.NameNotFoundException) {
+                        } catch (_: PackageManager.NameNotFoundException) {
                             pkg
                         }
-                    val hours = totalMillis / 3_600_000.0
+                    val hours = totalMillis / MILLIS_PER_HOUR
                     appName to hours
                 }
             result
@@ -73,7 +77,7 @@ class UsageStatsHelper(
         withContext(Dispatchers.IO) {
             val cal =
                 Calendar.getInstance().apply {
-                    add(Calendar.DAY_OF_YEAR, -7)
+                    add(Calendar.DAY_OF_YEAR, -DAYS_IN_WEEK)
                     set(Calendar.HOUR_OF_DAY, 0)
                     set(Calendar.MINUTE, 0)
                     set(Calendar.SECOND, 0)
@@ -86,10 +90,10 @@ class UsageStatsHelper(
                     System.currentTimeMillis(),
                 )
             val totalMillis = stats.sumOf { it.totalTimeInForeground }
-            totalMillis / 3_600_000.0
+            totalMillis / MILLIS_PER_HOUR
         }
 
-    suspend fun getSessionStats(pastMillis: Long = 24 * 60 * 60 * 1000): SessionStats =
+    suspend fun getSessionStats(pastMillis: Long = TimeUnit.DAYS.toMillis(1)): SessionStats =
         withContext(Dispatchers.IO) {
             val usageManager =
                 context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager

@@ -14,6 +14,8 @@ import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.auth.User
 import com.unibo.cyberopoli.ui.screens.auth.view.composables.AuthButton
 
+private const val BUTTON_WIDTH_FRACTION = 0.8f
+
 @Composable
 fun LobbyActions(
     user: User,
@@ -32,20 +34,20 @@ fun LobbyActions(
         AuthButton(
             text = stringResource(if (isReady) R.string.not_ready else R.string.ready),
             onClick = { onToggleReadyClick(user) },
-            modifier = Modifier.fillMaxWidth(0.8f),
+            modifier = Modifier.fillMaxWidth(BUTTON_WIDTH_FRACTION),
         )
         Spacer(modifier = Modifier.height(8.dp))
         AuthButton(
             text = stringResource(R.string.exit),
             onClick = onExitClick,
-            modifier = Modifier.fillMaxWidth(0.8f),
+            modifier = Modifier.fillMaxWidth(BUTTON_WIDTH_FRACTION),
         )
         if (isHost(user) && allReady.value == true) {
             Spacer(modifier = Modifier.height(16.dp))
             AuthButton(
                 text = stringResource(R.string.start),
                 onClick = onStartGameClick,
-                modifier = Modifier.fillMaxWidth(0.8f),
+                modifier = Modifier.fillMaxWidth(BUTTON_WIDTH_FRACTION),
             )
         }
     }

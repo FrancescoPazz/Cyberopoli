@@ -18,7 +18,7 @@ class UserRepository(
     override suspend fun getUser(): User {
         val userId =
             supabase.auth.currentUserOrNull()?.id
-                ?: throw IllegalStateException("User not logged in")
+                ?: error("User not logged in")
         return try {
             supabase
                 .from("users")
