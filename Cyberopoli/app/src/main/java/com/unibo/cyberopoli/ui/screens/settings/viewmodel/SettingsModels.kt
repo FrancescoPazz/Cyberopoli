@@ -1,6 +1,6 @@
 package com.unibo.cyberopoli.ui.screens.settings.viewmodel
 
-import androidx.lifecycle.LiveData
+import androidx.compose.runtime.State
 import com.unibo.cyberopoli.data.models.auth.AuthState
 import com.unibo.cyberopoli.data.models.settings.ThemeState
 import com.unibo.cyberopoli.data.models.theme.Theme
@@ -11,6 +11,6 @@ data class SettingsParams(
     val themeState: ThemeState,
     val language: StateFlow<String>,
     val changeLanguage: (String) -> Unit,
-    val authState: LiveData<AuthState>,
+    val authState: State<AuthState?>,
     val logout: () -> Unit,
 )

@@ -1,8 +1,6 @@
 package com.unibo.cyberopoli.ui.screens.auth.viewmodel
 
 import android.content.Context
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.unibo.cyberopoli.data.models.auth.AuthErrorContext
@@ -10,6 +8,8 @@ import com.unibo.cyberopoli.data.models.auth.AuthResponse
 import com.unibo.cyberopoli.data.models.auth.AuthState
 import com.unibo.cyberopoli.data.repositories.auth.AuthRepository
 import com.unibo.cyberopoli.data.repositories.user.UserRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.single
 import kotlinx.coroutines.launch
 
@@ -17,13 +17,13 @@ class AuthViewModel(
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
 ) : ViewModel() {
-    private val _authState = MutableLiveData<AuthState>(AuthState.Unauthenticated)
-    val authState: LiveData<AuthState> = _authState
+    private val _authState = MutableStateFlow<AuthState>(AuthState.Unauthenticated)
+    val authState: StateFlow<AuthState> = _authState
 
     init {
         viewModelScope.launch {
             authRepository.authState().collect { state ->
-                _authState.postValue(state)
+                _authState.value = state
             }
         }
     }
@@ -132,7 +132,7 @@ class AuthViewModel(
         }
     }
 
-    private val emailForgotPassword = MutableLiveData("")
+    private val emailForgotPassword = MutableStateFlow("")
 
     fun sendOTPCode(
         email: String,

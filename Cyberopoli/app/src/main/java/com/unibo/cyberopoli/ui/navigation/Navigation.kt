@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -81,8 +80,8 @@ fun CyberopoliNavGraph(navController: NavHostController) {
     val lobbyViewModel = koinViewModel<LobbyViewModel>()
     val gameViewModel = koinViewModel<GameViewModel>()
 
-    val authState = authViewModel.authState.observeAsState()
-    val scannedValue = scanViewModel.scannedValue.observeAsState()
+    val authState = authViewModel.authState.collectAsStateWithLifecycle()
+    val scannedValue = scanViewModel.scannedValue.collectAsStateWithLifecycle()
     val language = settingsViewModel.language.collectAsStateWithLifecycle()
     val themeState by settingsViewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -103,7 +102,7 @@ fun CyberopoliNavGraph(navController: NavHostController) {
                 Theme.System -> isSystemInDarkTheme()
             },
     ) {
-        if (authState.value == null || authState.value == AuthState.Loading) {
+        if (authState.value == AuthState.Loading) {
             LoadingScreen()
             return@CyberopoliTheme
         }
@@ -136,7 +135,7 @@ fun CyberopoliNavGraph(navController: NavHostController) {
                     AuthParams(
                         login = authViewModel::login,
                         signUp = authViewModel::signUp,
-                        authState = authViewModel.authState.observeAsState(),
+                        authState = authState,
                         loginGoogleUser = authViewModel::loginGoogle,
                         loginAnonymously = authViewModel::loginAnonymously,
                         sendPasswordReset = authViewModel::sendPasswordReset,
@@ -159,7 +158,7 @@ fun CyberopoliNavGraph(navController: NavHostController) {
                     SettingsParams(
                         themeState = themeState,
                         logout = authViewModel::logout,
-                        authState = authViewModel.authState,
+                        authState = authState,
                         changeTheme = settingsViewModel::changeTheme,
                         language = settingsViewModel.language,
                         changeLanguage = settingsViewModel::changeLanguage,

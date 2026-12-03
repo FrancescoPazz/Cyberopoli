@@ -90,7 +90,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.koin.androidx.compose)
-    implementation(libs.androidx.runtime.livedata)
 
     // Supabase
     implementation(platform(libs.supabase.bom))
