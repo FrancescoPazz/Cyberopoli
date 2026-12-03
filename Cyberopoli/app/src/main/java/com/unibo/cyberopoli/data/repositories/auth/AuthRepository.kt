@@ -17,6 +17,7 @@ import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.auth.providers.builtin.OTP
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
@@ -24,6 +25,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import java.security.MessageDigest
 import java.util.UUID
 
@@ -90,15 +93,7 @@ class AuthRepository(
                 return@flow
             }
 
-            val takenEmails =
-                supabase
-                    .from(USERS_TABLE)
-                    .select {
-                        filter {
-                            ilike("email", email)
-                        }
-                    }.decodeList<User>()
-            if (takenEmails.isNotEmpty()) {
+            if (isEmailTaken(email)) {
                 emit(AuthResponse.Failure("Already registered email"))
                 return@flow
             }
@@ -108,19 +103,16 @@ class AuthRepository(
                     supabase.auth.signUpWith(Email) {
                         this.email = email
                         this.password = password
+                        // The database creates the profile from these (create_profile_for_email_sign_up):
+                        // there is no session to write it with until the email is confirmed.
+                        data =
+                            buildJsonObject {
+                                put("username", username)
+                                name?.let { put("name", it) }
+                                surname?.let { put("surname", it) }
+                            }
                     }
-                val userId =
-                    result?.id ?: error("Registration successful but userId null")
-
-                val user =
-                    User(
-                        id = userId,
-                        name = name,
-                        surname = surname,
-                        username = username,
-                        email = email,
-                    )
-                supabase.from(USERS_TABLE).upsert(user)
+                result?.id ?: error("Registration successful but userId null")
 
                 emit(AuthResponse.Success)
             } catch (e: Exception) {
@@ -296,10 +288,14 @@ class AuthRepository(
         )
     }
 
+    // Database functions, because without a session the users table isn't readable.
     private suspend fun isUsernameTaken(username: String): Boolean =
-        supabase
-            .from(USERS_TABLE)
-            .select { filter { ilike("username", username) } }
-            .decodeList<User>()
-            .isNotEmpty()
+        supabase.postgrest
+            .rpc("is_username_taken", buildJsonObject { put("p_username", username) })
+            .decodeAs<Boolean>()
+
+    private suspend fun isEmailTaken(email: String): Boolean =
+        supabase.postgrest
+            .rpc("is_email_taken", buildJsonObject { put("p_email", email) })
+            .decodeAs<Boolean>()
 }
