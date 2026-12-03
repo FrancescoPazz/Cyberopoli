@@ -55,7 +55,6 @@ class LobbyViewModel(
                 )
             } catch (e: Exception) {
                 Log.e("LobbyViewModel", "Error starting lobby flow", e)
-                throw e
             }
         }
     }
@@ -72,7 +71,6 @@ class LobbyViewModel(
                 lobbyRepository.toggleReady(newReady)
             } catch (e: Exception) {
                 Log.e("LobbyViewModel", "Error toggling ready", e)
-                throw e
             }
         }
     }
@@ -90,7 +88,6 @@ class LobbyViewModel(
                 lobbyRepository.setInApp(inApp)
             } catch (e: Exception) {
                 Log.e("LobbyViewModel", "Error setting in-app status", e)
-                throw e
             }
         }
     }
@@ -106,7 +103,6 @@ class LobbyViewModel(
                 lobbyRepository.leaveLobby(isCurrentUserHost)
             } catch (e: Exception) {
                 Log.e("LobbyViewModel", "Error leaving lobby", e)
-                throw e
             }
         }
     }
