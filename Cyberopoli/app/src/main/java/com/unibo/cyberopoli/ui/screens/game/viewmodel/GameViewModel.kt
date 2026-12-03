@@ -45,7 +45,6 @@ private const val MAX_ROUNDS = 5
 private const val ROUND_COMPLETION_POINTS = 10
 private const val MIN_PUBLICATION_COST = 10
 private const val MAX_PUBLICATION_COST = 15
-private const val PUBLICATION_COST_PER_EXTRA_TURN = 5
 
 class GameViewModel(
     lobbyRepository: ILobbyRepository,
@@ -459,20 +458,7 @@ class GameViewModel(
                                 )
                         } else {
                             val baseCost = (MIN_PUBLICATION_COST..MAX_PUBLICATION_COST).random()
-                            contentPublicationOptions =
-                                listOf(
-                                    R.string.publish_content_one_turn,
-                                    R.string.publish_content_two_turns,
-                                    R.string.publish_content_three_turns,
-                                ).mapIndexed { extraTurns, labelRes ->
-                                    val cost = baseCost + extraTurns * PUBLICATION_COST_PER_EXTRA_TURN
-                                    ContentPublicationOption(
-                                        labelRes = labelRes,
-                                        labelArgs = listOf(cost.toString()),
-                                        cost = cost,
-                                        durationTurns = extraTurns + 1,
-                                    )
-                                }
+                            contentPublicationOptions = contentPublicationOptions(baseCost)
                             _actionsPermitted.value +=
                                 listOf(
                                     GameAction(

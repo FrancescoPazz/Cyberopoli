@@ -46,6 +46,12 @@ const val GAME_PLAYERS_TABLE = "game_players"
 private const val MAX_INITIAL_SCORE = 60
 private const val MIN_INITIAL_SCORE = 40
 
+/** Starting score: one point less for every two hours of weekly phone usage, within [40, 60]. */
+internal fun calculateInitialScore(weeklyUsageHours: Double): Int {
+    val reduction = (weeklyUsageHours / 2.0).toInt()
+    return (MAX_INITIAL_SCORE - reduction).coerceIn(MIN_INITIAL_SCORE, MAX_INITIAL_SCORE)
+}
+
 class GameRepository(
     private val supabase: SupabaseClient,
     private val llmService: LLMService,
@@ -382,11 +388,6 @@ class GameRepository(
                     _currentGameAssets.value = assets
                 }
             }
-    }
-
-    private fun calculateInitialScore(weeklyUsageHours: Double): Int {
-        val reduction = (weeklyUsageHours / 2.0).toInt()
-        return (MAX_INITIAL_SCORE - reduction).coerceIn(MIN_INITIAL_SCORE, MAX_INITIAL_SCORE)
     }
 
     override suspend fun joinGame(): GamePlayer? {
