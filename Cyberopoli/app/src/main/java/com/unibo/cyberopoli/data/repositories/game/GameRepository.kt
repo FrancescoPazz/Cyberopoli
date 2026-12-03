@@ -24,6 +24,8 @@ import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.realtime.selectAsFlow
 import io.github.jan.supabase.realtime.selectSingleValueAsFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,7 +50,16 @@ class GameRepository(
     private val supabase: SupabaseClient,
     private val llmService: LLMService,
     private val usageStatsHelper: UsageStatsHelper,
+    private val scope: CoroutineScope = MainScope(),
 ) : DomainGameRepository {
+    // Realtime subscriptions of the current session; cancelled before starting new ones and on exit.
+    private val observerJobs = mutableListOf<Job>()
+
+    private fun stopObserving() {
+        observerJobs.forEach { it.cancel() }
+        observerJobs.clear()
+    }
+
     private val lobbyState = MutableStateFlow<Lobby?>(null)
 
     private val _currentGame = MutableStateFlow<Game?>(null)
@@ -230,6 +241,7 @@ class GameRepository(
         lobbyState.value = currentLobby
         _currentGame.value = currentGame
 
+        stopObserving()
         observeGame()
         observeGamePlayers()
         observeGameEvents()
@@ -244,15 +256,16 @@ class GameRepository(
                 eq("lobby_created_at", _currentGame.value!!.lobbyCreatedAt)
                 eq("id", _currentGame.value!!.id)
             }
-        MainScope().launch {
-            gameFlow.collect { rawGame ->
-                if (rawGame != null) {
-                    _currentGame.value = rawGame
-                } else {
-                    _currentGame.value = null
+        observerJobs +=
+            scope.launch {
+                gameFlow.collect { rawGame ->
+                    if (rawGame != null) {
+                        _currentGame.value = rawGame
+                    } else {
+                        _currentGame.value = null
+                    }
                 }
             }
-        }
     }
 
     @OptIn(SupabaseExperimental::class)
@@ -263,52 +276,53 @@ class GameRepository(
                 primaryKey = GamePlayer::userId,
                 filter = { eq("game_id", gameId) },
             )
-        MainScope().launch {
-            var lastValid: List<GamePlayer> = emptyList()
+        observerJobs +=
+            scope.launch {
+                var lastValid: List<GamePlayer> = emptyList()
 
-            gamePlayersFlow.collect { rawPlayers ->
+                gamePlayersFlow.collect { rawPlayers ->
 
-                if (rawPlayers.isNotEmpty()) {
-                    lastValid = rawPlayers
-                }
-
-                val allIds = lastValid.map { it.userId }.distinct()
-                val missingIds = allIds.filterNot { userCache.containsKey(it) }
-                if (missingIds.isNotEmpty()) {
-                    val fetchedUsers: List<User> =
-                        supabase
-                            .from("users")
-                            .select {
-                                filter { isIn("id", missingIds) }
-                            }.decodeList<User>()
-
-                    fetchedUsers.forEach { user ->
-                        userCache[user.id] = user
+                    if (rawPlayers.isNotEmpty()) {
+                        lastValid = rawPlayers
                     }
-                }
 
-                val players =
-                    rawPlayers.map { r ->
-                        GamePlayer(
-                            lobbyId = r.lobbyId,
-                            lobbyCreatedAt = r.lobbyCreatedAt,
-                            gameId = r.gameId,
-                            userId = r.userId,
-                            score = r.score,
-                            cellPosition = r.cellPosition,
-                            round = r.round,
-                            winner = r.winner,
-                            user = userCache[r.userId]!!,
-                        )
+                    val allIds = lastValid.map { it.userId }.distinct()
+                    val missingIds = allIds.filterNot { userCache.containsKey(it) }
+                    if (missingIds.isNotEmpty()) {
+                        val fetchedUsers: List<User> =
+                            supabase
+                                .from("users")
+                                .select {
+                                    filter { isIn("id", missingIds) }
+                                }.decodeList<User>()
+
+                        fetchedUsers.forEach { user ->
+                            userCache[user.id] = user
+                        }
                     }
-                _currentPlayers.value = players
-                _currentPlayer.value?.userId?.let { currentUserId ->
-                    players.firstOrNull { it.userId == currentUserId }?.let { currentPlayer ->
-                        _currentPlayer.value = currentPlayer
+
+                    val players =
+                        rawPlayers.map { r ->
+                            GamePlayer(
+                                lobbyId = r.lobbyId,
+                                lobbyCreatedAt = r.lobbyCreatedAt,
+                                gameId = r.gameId,
+                                userId = r.userId,
+                                score = r.score,
+                                cellPosition = r.cellPosition,
+                                round = r.round,
+                                winner = r.winner,
+                                user = userCache[r.userId]!!,
+                            )
+                        }
+                    _currentPlayers.value = players
+                    _currentPlayer.value?.userId?.let { currentUserId ->
+                        players.firstOrNull { it.userId == currentUserId }?.let { currentPlayer ->
+                            _currentPlayer.value = currentPlayer
+                        }
                     }
                 }
             }
-        }
     }
 
     @OptIn(SupabaseExperimental::class)
@@ -319,26 +333,27 @@ class GameRepository(
                 primaryKey = GameEvent::eventType,
                 filter = { eq("game_id", gameId) },
             )
-        MainScope().launch {
-            gameEventsFlow.collect { rawEvents ->
-                if (rawEvents.isNotEmpty()) {
-                    val events =
-                        rawEvents.map { r ->
-                            GameEvent(
-                                lobbyId = r.lobbyId,
-                                lobbyCreatedAt = r.lobbyCreatedAt,
-                                gameId = r.gameId,
-                                senderUserId = r.senderUserId,
-                                recipientUserId = r.recipientUserId,
-                                eventType = r.eventType,
-                                value = r.value,
-                                createdAt = r.createdAt,
-                            )
-                        }
-                    _currentGameEvents.value = events
+        observerJobs +=
+            scope.launch {
+                gameEventsFlow.collect { rawEvents ->
+                    if (rawEvents.isNotEmpty()) {
+                        val events =
+                            rawEvents.map { r ->
+                                GameEvent(
+                                    lobbyId = r.lobbyId,
+                                    lobbyCreatedAt = r.lobbyCreatedAt,
+                                    gameId = r.gameId,
+                                    senderUserId = r.senderUserId,
+                                    recipientUserId = r.recipientUserId,
+                                    eventType = r.eventType,
+                                    value = r.value,
+                                    createdAt = r.createdAt,
+                                )
+                            }
+                        _currentGameEvents.value = events
+                    }
                 }
             }
-        }
     }
 
     @OptIn(SupabaseExperimental::class)
@@ -349,23 +364,24 @@ class GameRepository(
                 primaryKey = GameAsset::cellId,
                 filter = { eq("game_id", gameId) },
             )
-        MainScope().launch {
-            gameAssetsFlow.collect { rawAssets ->
-                val assets =
-                    rawAssets.map { r ->
-                        GameAsset(
-                            lobbyId = r.lobbyId,
-                            lobbyCreatedAt = r.lobbyCreatedAt,
-                            gameId = r.gameId,
-                            cellId = r.cellId,
-                            ownerId = r.ownerId,
-                            placedAtRound = r.placedAtRound,
-                            expiresAtRound = r.expiresAtRound,
-                        )
-                    }
-                _currentGameAssets.value = assets
+        observerJobs +=
+            scope.launch {
+                gameAssetsFlow.collect { rawAssets ->
+                    val assets =
+                        rawAssets.map { r ->
+                            GameAsset(
+                                lobbyId = r.lobbyId,
+                                lobbyCreatedAt = r.lobbyCreatedAt,
+                                gameId = r.gameId,
+                                cellId = r.cellId,
+                                ownerId = r.ownerId,
+                                placedAtRound = r.placedAtRound,
+                                expiresAtRound = r.expiresAtRound,
+                            )
+                        }
+                    _currentGameAssets.value = assets
+                }
             }
-        }
     }
 
     private fun calculateInitialScore(weeklyUsageHours: Double): Int {
@@ -887,6 +903,7 @@ class GameRepository(
 
             _currentPlayer.value = updatedPlayer
 
+            stopObserving()
             lobbyState.value = null
             _currentGame.value = null
             _currentPlayers.value = emptyList()

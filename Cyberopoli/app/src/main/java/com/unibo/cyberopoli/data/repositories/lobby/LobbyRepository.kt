@@ -15,6 +15,8 @@ import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.realtime.selectAsFlow
 import io.github.jan.supabase.realtime.selectSingleValueAsFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +30,16 @@ const val LOBBY_MEMBERS_TABLE = "lobby_members"
 @OptIn(SupabaseExperimental::class)
 class LobbyRepository(
     private val supabase: SupabaseClient,
+    private val scope: CoroutineScope = MainScope(),
 ) : DomainLobbyRepository {
+    // Realtime subscriptions of the current session; cancelled before starting new ones and on exit.
+    private val observerJobs = mutableListOf<Job>()
+
+    private fun stopObserving() {
+        observerJobs.forEach { it.cancel() }
+        observerJobs.clear()
+    }
+
     private val _currentLobby = MutableStateFlow<Lobby?>(null)
     override val currentLobby: StateFlow<Lobby?> = _currentLobby
 
@@ -83,6 +94,7 @@ class LobbyRepository(
 
         _currentLobbyMembers.value = emptyList()
 
+        stopObserving()
         observeLobby()
         observeLobbyMembers()
 
@@ -98,11 +110,12 @@ class LobbyRepository(
                     eq("created_at", _currentLobby.value!!.createdAt)
                 }
             }
-        MainScope().launch {
-            lobbyFlow.collect { rawLobby ->
-                _currentLobby.value = rawLobby
+        observerJobs +=
+            scope.launch {
+                lobbyFlow.collect { rawLobby ->
+                    _currentLobby.value = rawLobby
+                }
             }
-        }
     }
 
     @OptIn(SupabaseExperimental::class)
@@ -113,44 +126,45 @@ class LobbyRepository(
                 primaryKey = LobbyMember::userId,
                 filter = { eq("lobby_id", lobbyId) },
             )
-        MainScope().launch {
-            var lastValid: List<LobbyMember> = emptyList()
+        observerJobs +=
+            scope.launch {
+                var lastValid: List<LobbyMember> = emptyList()
 
-            lobbyMembersFlow.collect { rawMembers ->
+                lobbyMembersFlow.collect { rawMembers ->
 
-                if (rawMembers.isNotEmpty()) {
-                    lastValid = rawMembers
-                }
-
-                val allIds = lastValid.map { it.userId }.distinct()
-                val missingIds = allIds.filterNot { userCache.containsKey(it) }
-                if (missingIds.isNotEmpty()) {
-                    val fetchedUsers: List<User> =
-                        supabase
-                            .from("users")
-                            .select {
-                                filter { isIn("id", missingIds) }
-                            }.decodeList<User>()
-
-                    fetchedUsers.forEach { user ->
-                        userCache[user.id] = user
+                    if (rawMembers.isNotEmpty()) {
+                        lastValid = rawMembers
                     }
-                }
 
-                val members =
-                    lastValid.map { raw ->
-                        LobbyMember(
-                            lobbyId = raw.lobbyId,
-                            lobbyCreatedAt = raw.lobbyCreatedAt,
-                            userId = raw.userId,
-                            isReady = raw.isReady,
-                            joinedAt = raw.joinedAt,
-                            user = userCache[raw.userId]!!,
-                        )
+                    val allIds = lastValid.map { it.userId }.distinct()
+                    val missingIds = allIds.filterNot { userCache.containsKey(it) }
+                    if (missingIds.isNotEmpty()) {
+                        val fetchedUsers: List<User> =
+                            supabase
+                                .from("users")
+                                .select {
+                                    filter { isIn("id", missingIds) }
+                                }.decodeList<User>()
+
+                        fetchedUsers.forEach { user ->
+                            userCache[user.id] = user
+                        }
                     }
-                _currentLobbyMembers.value = members
+
+                    val members =
+                        lastValid.map { raw ->
+                            LobbyMember(
+                                lobbyId = raw.lobbyId,
+                                lobbyCreatedAt = raw.lobbyCreatedAt,
+                                userId = raw.userId,
+                                isReady = raw.isReady,
+                                joinedAt = raw.joinedAt,
+                                user = userCache[raw.userId]!!,
+                            )
+                        }
+                    _currentLobbyMembers.value = members
+                }
             }
-        }
     }
 
     override suspend fun joinLobby(member: LobbyMember) {
@@ -310,6 +324,7 @@ class LobbyRepository(
                 }
             }
             setInApp(false)
+            stopObserving()
             _currentLobby.value = null
             _currentLobbyMembers.value = emptyList()
         } catch (e: Exception) {
