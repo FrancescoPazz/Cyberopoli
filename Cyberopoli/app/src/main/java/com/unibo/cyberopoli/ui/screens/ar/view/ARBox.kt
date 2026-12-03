@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -27,6 +29,7 @@ import com.google.android.filament.Engine
 import com.google.ar.core.Config
 import com.google.ar.core.Frame
 import com.google.ar.core.HitResult
+import com.google.ar.core.Session
 import com.google.ar.core.TrackingFailureReason
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.game.GamePlayer
@@ -36,7 +39,7 @@ import com.unibo.cyberopoli.util.ARHelper
 import com.unibo.cyberopoli.util.PlayerColorUtils
 import com.unibo.cyberopoli.util.getOffsetForPerimeterIndex
 import dev.romainguy.kotlin.math.Float3
-import io.github.sceneview.ar.ARScene
+import io.github.sceneview.ar.ARSceneView
 import io.github.sceneview.ar.arcore.createAnchorOrNull
 import io.github.sceneview.ar.arcore.isValid
 import io.github.sceneview.ar.rememberARCameraNode
@@ -48,7 +51,6 @@ import io.github.sceneview.rememberCollisionSystem
 import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
-import io.github.sceneview.rememberNodes
 import io.github.sceneview.rememberOnGestureListener
 import io.github.sceneview.rememberView
 import kotlinx.coroutines.MainScope
@@ -58,7 +60,7 @@ import kotlinx.coroutines.launch
 fun ARBox(players: List<GamePlayer>?) {
     val engine = rememberEngine()
     val view = rememberView(engine)
-    val childNodes = rememberNodes()
+    val childNodes = remember { mutableStateListOf<Node>() }
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
     val cameraNode = rememberARCameraNode(engine)
@@ -74,10 +76,10 @@ fun ARBox(players: List<GamePlayer>?) {
     val boardNodeState = remember { mutableStateOf<Node?>(null) }
     val pieceNodes = remember { mutableListOf<Node>() }
 
-    val sessionConfig: (session: Any, config: Config) -> Unit = { session, config ->
+    val sessionConfig: (session: Session, config: Config) -> Unit = { session, config ->
         config.apply {
             depthMode =
-                if ((session as com.google.ar.core.Session).isDepthModeSupported(
+                if (session.isDepthModeSupported(
                         Config.DepthMode.AUTOMATIC,
                     )
                 ) {
@@ -132,9 +134,8 @@ fun ARBox(players: List<GamePlayer>?) {
         })
 
     Box(modifier = Modifier.fillMaxSize()) {
-        ARScene(
+        ARSceneView(
             modifier = Modifier.fillMaxSize(),
-            childNodes = childNodes,
             engine = engine,
             view = view,
             modelLoader = modelLoader,
@@ -146,7 +147,11 @@ fun ARBox(players: List<GamePlayer>?) {
             onSessionUpdated = { _, frame -> currentFrame = frame },
             sessionConfiguration = sessionConfig,
             onGestureListener = gestureListener,
-        )
+        ) {
+            childNodes.forEach { node ->
+                key(node) { NodeLifecycle(node) {} }
+            }
+        }
 
         Reticle(modifier = Modifier.align(Alignment.Center))
 
