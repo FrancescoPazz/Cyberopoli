@@ -5,8 +5,9 @@ import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -85,13 +86,13 @@ fun CyberopoliNavGraph(navController: NavHostController) {
     val language = settingsViewModel.language.collectAsStateWithLifecycle()
     val themeState by settingsViewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
 
     LaunchedEffect(language.value) {
-        val locale = Locale(language.value)
+        val locale = Locale.forLanguageTag(language.value)
         Locale.setDefault(locale)
-        val config = context.resources.configuration
-        config.setLocale(locale)
-        context.resources.updateConfiguration(config, context.resources.displayMetrics)
+        configuration.setLocale(locale)
+        context.resources.updateConfiguration(configuration, context.resources.displayMetrics)
     }
 
     CyberopoliTheme(
@@ -254,7 +255,7 @@ fun CyberopoliNavGraph(navController: NavHostController) {
                             startGame = gameViewModel::startGame,
                             movePlayer = gameViewModel::movePlayer,
                             leaveLobby = lobbyViewModel::leaveLobby,
-                            currentTurnIndex = derivedStateOf { turnIndex },
+                            currentTurnIndex = rememberUpdatedState(turnIndex),
                             onResultDismiss = gameViewModel::onResultDismiss,
                             refreshUserData = profileViewModel::refreshUserData,
                             updatePlayerScore = gameViewModel::updatePlayerScore,

@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -53,6 +54,7 @@ fun AuthScreen(
             stringResource(R.string.guest),
         )
     val context = LocalContext.current
+    val resources = LocalResources.current
     val authState = authParams.authState
     var selectedTabIndex by remember { mutableIntStateOf(0) }
     val signupSuccess = stringResource(R.string.signup_success)
@@ -65,12 +67,12 @@ fun AuthScreen(
                 val dialogMessage =
                     runCatching {
                         val resId =
-                            context.resources.getIdentifier(
+                            resources.getIdentifier(
                                 dialogId,
                                 "string",
                                 context.packageName,
                             )
-                        if (resId != 0) context.getString(resId) else null
+                        if (resId != 0) resources.getString(resId) else null
                     }.getOrNull()
 
                 val messageToShow = dialogMessage?.takeIf { it.isNotBlank() } ?: state.message

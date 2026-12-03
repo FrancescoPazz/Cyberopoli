@@ -28,7 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.unibo.cyberopoli.R
@@ -44,7 +44,7 @@ fun EditProfileSection(
     updatePasswordWithOldPassword: (oldPassword: String, newPassword: String, onSuccess: () -> Unit, onError: (String) -> Unit) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
+    val resources = LocalResources.current
 
     val newName = remember(user.name) { mutableStateOf(user.name ?: "") }
     val newSurname = remember(user.surname) { mutableStateOf(user.surname ?: "") }
@@ -139,14 +139,14 @@ fun EditProfileSection(
                 Button(
                     onClick = {
                         updateUserInfo(newName.value, newSurname.value, {
-                            dialogTitle = context.getString(R.string.change_success)
-                            dialogMessage = context.getString(R.string.change_profile_success)
+                            dialogTitle = resources.getString(R.string.change_success)
+                            dialogMessage = resources.getString(R.string.change_profile_success)
                             isErrorDialog = false
                             showDialog = true
                             showEditProfileSection = false
                         }, {
-                            dialogTitle = context.getString(R.string.change_fail)
-                            dialogMessage = context.getString(R.string.change_profile_failed)
+                            dialogTitle = resources.getString(R.string.change_fail)
+                            dialogMessage = resources.getString(R.string.change_profile_failed)
                             isErrorDialog = true
                             showDialog = true
                         })
@@ -187,14 +187,14 @@ fun EditProfileSection(
                 ChangePasswordSection(
                     updatePasswordWithOldPassword = { oldPass, newPass, _, _ ->
                         updatePasswordWithOldPassword(oldPass, newPass, {
-                            dialogTitle = context.getString(R.string.change_success)
-                            dialogMessage = context.getString(R.string.change_password_success)
+                            dialogTitle = resources.getString(R.string.change_success)
+                            dialogMessage = resources.getString(R.string.change_password_success)
                             isErrorDialog = false
                             showDialog = true
                             showChangePasswordSection = false
                         }, {
-                            dialogTitle = context.getString(R.string.change_fail)
-                            dialogMessage = context.getString(R.string.change_password_failed)
+                            dialogTitle = resources.getString(R.string.change_fail)
+                            dialogMessage = resources.getString(R.string.change_password_failed)
                             isErrorDialog = true
                             showDialog = true
                         })
