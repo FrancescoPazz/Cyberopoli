@@ -3,10 +3,16 @@ package com.unibo.cyberopoli
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import com.unibo.cyberopoli.data.repositories.auth.AuthRepository
+import com.unibo.cyberopoli.data.repositories.auth.IAuthRepository
 import com.unibo.cyberopoli.data.repositories.game.GameRepository
+import com.unibo.cyberopoli.data.repositories.game.IGameRepository
+import com.unibo.cyberopoli.data.repositories.lobby.ILobbyRepository
 import com.unibo.cyberopoli.data.repositories.lobby.LobbyRepository
+import com.unibo.cyberopoli.data.repositories.ranking.IRankingRepository
 import com.unibo.cyberopoli.data.repositories.ranking.RankingRepository
+import com.unibo.cyberopoli.data.repositories.settings.ISettingsRepository
 import com.unibo.cyberopoli.data.repositories.settings.SettingsRepository
+import com.unibo.cyberopoli.data.repositories.user.IUserRepository
 import com.unibo.cyberopoli.data.repositories.user.UserRepository
 import com.unibo.cyberopoli.data.services.LLMService
 import com.unibo.cyberopoli.ui.screens.auth.viewmodel.AuthViewModel
@@ -35,11 +41,11 @@ val appModule =
         single { UsageStatsHelper(get()) }
         single { LLMService() }
 
-        single { AuthRepository(get()) }
-        single { SettingsRepository(get()) }
-        single { UserRepository(get()) }
-        single { RankingRepository(get()) }
-        single { LobbyRepository(get()) }
-        single { GameRepository(get(), get(), get()) }
+        single<IAuthRepository> { AuthRepository(get()) }
+        single<ISettingsRepository> { SettingsRepository(get()) }
+        single<IUserRepository> { UserRepository(get()) }
+        single<IRankingRepository> { RankingRepository(get()) }
+        single<ILobbyRepository> { LobbyRepository(get()) }
+        single<IGameRepository> { GameRepository(get(), get(), get()) }
         single { get<Context>().dataStore }
     }

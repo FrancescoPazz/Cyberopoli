@@ -8,16 +8,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.unibo.cyberopoli.data.models.auth.User
 import com.unibo.cyberopoli.data.models.game.GameHistory
-import com.unibo.cyberopoli.data.repositories.game.GameRepository
-import com.unibo.cyberopoli.data.repositories.user.UserRepository
+import com.unibo.cyberopoli.data.repositories.game.IGameRepository
+import com.unibo.cyberopoli.data.repositories.user.IUserRepository
 import com.unibo.cyberopoli.util.UsageStatsHelper
 import kotlinx.coroutines.launch
 
 private const val TOP_APPS_COUNT = 5
 
 class ProfileViewModel(
-    private val userRepository: UserRepository,
-    private val gameRepository: GameRepository,
+    private val userRepository: IUserRepository,
+    private val gameRepository: IGameRepository,
     private val usageStatsHelper: UsageStatsHelper,
 ) : ViewModel() {
     val user = mutableStateOf<User?>(null)

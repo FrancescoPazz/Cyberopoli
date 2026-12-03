@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.unibo.cyberopoli.data.models.settings.ThemeState
 import com.unibo.cyberopoli.data.models.theme.Theme
-import com.unibo.cyberopoli.data.repositories.settings.SettingsRepository
+import com.unibo.cyberopoli.data.repositories.settings.ISettingsRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 class SettingsViewModel(
-    private val settingsRepository: SettingsRepository,
+    private val settingsRepository: ISettingsRepository,
 ) : ViewModel() {
     val state =
         settingsRepository.theme.map { ThemeState(it) }.stateIn(

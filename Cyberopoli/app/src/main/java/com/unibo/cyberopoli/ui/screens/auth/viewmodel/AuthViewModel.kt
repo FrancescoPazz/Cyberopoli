@@ -6,14 +6,14 @@ import androidx.lifecycle.viewModelScope
 import com.unibo.cyberopoli.data.models.auth.AuthErrorContext
 import com.unibo.cyberopoli.data.models.auth.AuthResponse
 import com.unibo.cyberopoli.data.models.auth.AuthState
-import com.unibo.cyberopoli.data.repositories.auth.AuthRepository
+import com.unibo.cyberopoli.data.repositories.auth.IAuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.single
 import kotlinx.coroutines.launch
 
 class AuthViewModel(
-    private val authRepository: AuthRepository,
+    private val authRepository: IAuthRepository,
 ) : ViewModel() {
     private val _authState = MutableStateFlow<AuthState>(AuthState.Unauthenticated)
     val authState: StateFlow<AuthState> = _authState

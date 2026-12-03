@@ -23,8 +23,8 @@ import com.unibo.cyberopoli.data.models.game.questions.hackerStatements
 import com.unibo.cyberopoli.data.models.lobby.Lobby
 import com.unibo.cyberopoli.data.models.lobby.LobbyMember
 import com.unibo.cyberopoli.data.models.lobby.LobbyStatus
-import com.unibo.cyberopoli.data.repositories.game.GameRepository
-import com.unibo.cyberopoli.data.repositories.lobby.LobbyRepository
+import com.unibo.cyberopoli.data.repositories.game.IGameRepository
+import com.unibo.cyberopoli.data.repositories.lobby.ILobbyRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -48,8 +48,8 @@ private const val MAX_PUBLICATION_COST = 15
 private const val PUBLICATION_COST_PER_EXTRA_TURN = 5
 
 class GameViewModel(
-    lobbyRepository: LobbyRepository,
-    private val gameRepository: GameRepository,
+    lobbyRepository: ILobbyRepository,
+    private val gameRepository: IGameRepository,
 ) : ViewModel() {
     private var contentPublicationOptions: List<ContentPublicationOption> = emptyList()
 
