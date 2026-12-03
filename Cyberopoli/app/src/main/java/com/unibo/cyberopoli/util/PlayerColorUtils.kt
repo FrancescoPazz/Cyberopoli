@@ -10,34 +10,37 @@ private const val COLOR_YELLOW = 0xFFFFAB00
 private const val COLOR_BLUE = 0xFF2962FF
 
 object PlayerColorUtils {
-    private val playerColors = mutableMapOf<String, Color>()
-
-    private val predefinedColors =
+    private val pawns =
         listOf(
-            Color(COLOR_PURPLE), // purple_pawn
-            Color(COLOR_RED), // red_pawn
-            Color(COLOR_GREEN), // green_pawn
-            Color(COLOR_YELLOW), // yellow_pawn
-            Color(COLOR_BLUE), // blue_pawn
+            Color(COLOR_PURPLE) to "models/purple_pawn.glb",
+            Color(COLOR_RED) to "models/red_pawn.glb",
+            Color(COLOR_GREEN) to "models/green_pawn.glb",
+            Color(COLOR_YELLOW) to "models/yellow_pawn.glb",
+            Color(COLOR_BLUE) to "models/blue_pawn.glb",
         )
 
-    fun getPawnModelForPlayer(player: GamePlayer): String {
-        val color = getPlayerColor(player)
-        return when (color) {
-            Color(COLOR_PURPLE) -> "models/purple_pawn.glb"
-            Color(COLOR_RED) -> "models/red_pawn.glb"
-            Color(COLOR_GREEN) -> "models/green_pawn.glb"
-            Color(COLOR_YELLOW) -> "models/yellow_pawn.glb"
-            Color(COLOR_BLUE) -> "models/blue_pawn.glb"
-            else -> "models/chess_pawn.glb" // default
-        }
+    // Players are ranked by id, so every device assigns the same pawn whatever order it received them in.
+    private fun pawnFor(
+        player: GamePlayer,
+        players: List<GamePlayer>,
+    ): Pair<Color, String> {
+        val rank =
+            players
+                .map { it.userId }
+                .distinct()
+                .sorted()
+                .indexOf(player.userId)
+                .coerceAtLeast(0)
+        return pawns[rank % pawns.size]
     }
 
-    private val shuffledColors = predefinedColors.shuffled()
+    fun getPlayerColor(
+        player: GamePlayer,
+        players: List<GamePlayer>,
+    ): Color = pawnFor(player, players).first
 
-    fun getPlayerColor(player: GamePlayer): Color =
-        playerColors.getOrPut(player.userId) {
-            val colorIndex = playerColors.size % shuffledColors.size
-            shuffledColors[colorIndex]
-        }
+    fun getPawnModelForPlayer(
+        player: GamePlayer,
+        players: List<GamePlayer>,
+    ): String = pawnFor(player, players).second
 }

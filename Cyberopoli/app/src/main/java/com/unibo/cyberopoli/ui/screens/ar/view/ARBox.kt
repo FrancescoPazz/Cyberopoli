@@ -135,7 +135,7 @@ fun ARBox(players: List<GamePlayer>?) {
                     players?.forEach { player ->
                         key(player.userId) {
                             val (x, z) = getOffsetForPerimeterIndex(player.cellPosition)
-                            rememberModelInstance(modelLoader, PlayerColorUtils.getPawnModelForPlayer(player))?.let { pawn ->
+                            rememberModelInstance(modelLoader, PlayerColorUtils.getPawnModelForPlayer(player, players))?.let { pawn ->
                                 ModelNode(
                                     modelInstance = pawn,
                                     position = Float3(x, 0f, z),

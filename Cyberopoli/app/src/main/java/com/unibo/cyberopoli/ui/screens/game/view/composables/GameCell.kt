@@ -20,6 +20,7 @@ fun GameCell(
     gameCell: GameCell,
     isBorder: Boolean,
     occupants: List<GamePlayer>,
+    players: List<GamePlayer>,
 ) {
     Box(
         modifier =
@@ -43,6 +44,6 @@ fun GameCell(
                         .background(Color.Transparent),
             )
         }
-        CellOccupants(occupants)
+        CellOccupants(occupants, players)
     }
 }

@@ -26,7 +26,10 @@ private val OCCUPANT_ALIGNMENTS =
 const val MAX_CELL_OCCUPANTS = 4
 
 @Composable
-fun CellOccupants(occupants: List<GamePlayer>) {
+fun CellOccupants(
+    occupants: List<GamePlayer>,
+    players: List<GamePlayer>,
+) {
     Box(Modifier.fillMaxSize()) {
         occupants.forEachIndexed { index, player ->
             val alignment = OCCUPANT_ALIGNMENTS.getOrElse(index) { Alignment.Center }
@@ -37,7 +40,7 @@ fun CellOccupants(occupants: List<GamePlayer>) {
                         .size(24.dp)
                         .align(alignment)
                         .padding(1.dp)
-                        .background(PlayerColorUtils.getPlayerColor(player), shape = CircleShape),
+                        .background(PlayerColorUtils.getPlayerColor(player, players), shape = CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 val avatarRes = AvatarUtils.getAvatarResourceForPlayer(player)

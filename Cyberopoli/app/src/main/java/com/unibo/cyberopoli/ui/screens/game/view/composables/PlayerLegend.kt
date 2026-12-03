@@ -54,7 +54,7 @@ fun PlayerLegend(
                     modifier =
                         Modifier
                             .size(16.dp)
-                            .background(PlayerColorUtils.getPlayerColor(player), CircleShape),
+                            .background(PlayerColorUtils.getPlayerColor(player, players), CircleShape),
                 )
 
                 Spacer(modifier = Modifier.width(8.dp))

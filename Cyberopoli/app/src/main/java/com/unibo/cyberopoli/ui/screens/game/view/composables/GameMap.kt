@@ -41,6 +41,7 @@ fun GameMap(
                 gameCell = gameCells[idx],
                 isBorder = idx in borderPath,
                 occupants = posMap[idx].orEmpty().take(MAX_CELL_OCCUPANTS),
+                players = players,
             )
         }
     }
