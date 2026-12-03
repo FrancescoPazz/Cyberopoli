@@ -20,7 +20,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.ui.components.CyberOutlinedTextField
@@ -49,7 +48,7 @@ fun ChangePasswordSection(
             value = currentPassword,
             imageVector = Icons.Default.Lock,
             placeholder = stringResource(R.string.old_password),
-            visualTransformation = PasswordVisualTransformation(),
+            isPassword = true,
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -58,7 +57,7 @@ fun ChangePasswordSection(
             value = newPassword,
             imageVector = Icons.Default.Lock,
             placeholder = stringResource(R.string.password),
-            visualTransformation = PasswordVisualTransformation(),
+            isPassword = true,
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -67,7 +66,7 @@ fun ChangePasswordSection(
             value = confirmPassword,
             imageVector = Icons.Default.Lock,
             placeholder = stringResource(R.string.password_confirm),
-            visualTransformation = PasswordVisualTransformation(),
+            isPassword = true,
         )
 
         Spacer(modifier = Modifier.height(16.dp))

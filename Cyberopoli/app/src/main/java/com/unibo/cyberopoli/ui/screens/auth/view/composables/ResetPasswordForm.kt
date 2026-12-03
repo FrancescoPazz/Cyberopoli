@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.ui.components.CyberOutlinedTextField
@@ -88,7 +87,7 @@ fun ResetPasswordForm(
             placeholder = stringResource(R.string.new_password),
             imageVector = Icons.Default.Lock,
             singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
+            isPassword = true,
         )
         Spacer(Modifier.height(8.dp))
         CyberOutlinedTextField(
@@ -97,7 +96,7 @@ fun ResetPasswordForm(
             placeholder = stringResource(R.string.password_confirm),
             imageVector = Icons.Default.Lock,
             singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
+            isPassword = true,
         )
         Spacer(Modifier.height(8.dp))
         AuthButton(
