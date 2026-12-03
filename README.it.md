@@ -91,7 +91,6 @@ Non c'è un APK pubblicato: si compila dal codice.
 |---|---|
 | **JDK 17** | Gradle 9.9 e AGP 9.5 girano con la 17 o successive. Android Studio ne include uno. |
 | **Android SDK** | La piattaforma 37.1 la scarica Gradle la prima volta. |
-| **`Cyberopoli/app/google-services.json`** | Non è nel repository. Serve al plugin dei servizi Google per compilare. |
 | **Un telefono con Android 8.0 o successivo** | La modalità AR richiede un dispositivo [supportato da ARCore](https://developers.google.com/ar/devices). |
 
 ```bash
@@ -137,9 +136,8 @@ cd Cyberopoli
 | **Lint, ktlint, detekt** | Lint di Android, formattazione e code smell; quelli già presenti per detekt sono elencati in `config/detekt/baseline.xml`. |
 | **Su dispositivo** | Quello che non si può automatizzare (AR, fotocamera, due telefoni): [`docs/manual-test-checklist.md`](docs/manual-test-checklist.md). |
 
-Ogni push li esegue tutti su GitHub ([`ci.yml`](.github/workflows/ci.yml)); il workflow legge `google-services.json`
-dal secret del repository `GOOGLE_SERVICES_JSON`. Dependabot apre una pull request settimanale quando una libreria ha
-una versione nuova.
+Ogni push li esegue tutti su GitHub ([`ci.yml`](.github/workflows/ci.yml)). Dependabot apre una pull request
+settimanale quando una libreria ha una versione nuova.
 
 <details>
 <summary><b>Tecnologie</b></summary>
