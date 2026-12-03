@@ -219,10 +219,10 @@ Il server LLM non ha risposto, quindi la partita usa solo i 40 eventi già prese
 </details>
 
 <details>
-<summary><b>Sono entrato come ospite e la lobby resta su "Caricamento".</b></summary>
+<summary><b>"Questo nome è già usato da un altro giocatore".</b></summary>
 
-Il nome che hai scelto è già usato da un altro giocatore. I nomi degli ospiti devono essere unici, e per ora l'app non
-lo segnala. Cancella i dati dell'app, o reinstallala, ed entra con un altro nome.
+I nomi sono unici tra tutti i giocatori, ospiti compresi, quindi un ospite non può prendere un nome che qualcuno ha
+già. Scegline un altro; anche un nome che hai usato in passato come ospite resta occupato da quel vecchio ospite.
 
 </details>
 

@@ -218,10 +218,10 @@ is running and reachable from the phone.
 </details>
 
 <details>
-<summary><b>I entered as a guest and the lobby stays on "Loading".</b></summary>
+<summary><b>"This name is already used by another player".</b></summary>
 
-The name you chose is already used by another player. Guest names must be unique, and at the moment the app doesn't
-say so. Clear the app's data, or reinstall it, and enter with another name.
+Names are unique across all players, guests included, so a guest can't take a name that someone already has. Choose
+another one; a name you used as a guest before is taken by that old guest too.
 
 </details>
 
