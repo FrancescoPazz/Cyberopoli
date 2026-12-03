@@ -1,0 +1,52 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:ARBox.kt$@Composable fun ARBox(players: List&lt;GamePlayer&gt;?)</ID>
+    <ID>CyclomaticComplexMethod:GameScreen.kt$@Composable fun GameScreen( navController: NavHostController, gameParams: GameParams, )</ID>
+    <ID>CyclomaticComplexMethod:GameViewModel.kt$GameViewModel$fun onDialogOptionSelected(idx: Int)</ID>
+    <ID>CyclomaticComplexMethod:GameViewModel.kt$GameViewModel$private fun handleLanding(gameCell: GameCell)</ID>
+    <ID>LargeClass:GameRepository.kt$GameRepository : DomainGameRepository</ID>
+    <ID>LargeClass:GameViewModel.kt$GameViewModel : ViewModel</ID>
+    <ID>LongMethod:ARBox.kt$@Composable fun ARBox(players: List&lt;GamePlayer&gt;?)</ID>
+    <ID>LongMethod:AppBar.kt$@Composable fun BottomBar(navController: NavController)</ID>
+    <ID>LongMethod:AppBar.kt$@SuppressLint("DiscouragedApi") @OptIn(ExperimentalMaterial3Api::class) @Composable fun TopBar( navController: NavController, onBackPressed: (() -&gt; Unit)? = null, )</ID>
+    <ID>LongMethod:AuthScreen.kt$@SuppressLint("DiscouragedApi") @Composable fun AuthScreen( navController: NavController, authParams: AuthParams, )</ID>
+    <ID>LongMethod:ChangePasswordSection.kt$@Composable fun ChangePasswordSection( updatePasswordWithOldPassword: (oldPassword: String, newPassword: String, onSuccess: () -&gt; Unit, onError: (String) -&gt; Unit) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:EditProfileSection.kt$@Composable fun EditProfileSection( user: User, updateUserInfo: (String?, String?, () -&gt; Unit, (String) -&gt; Unit) -&gt; Unit, updatePasswordWithOldPassword: (oldPassword: String, newPassword: String, onSuccess: () -&gt; Unit, onError: (String) -&gt; Unit) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:GameContent.kt$@Composable fun GameContent( navController: NavHostController, gameParams: GameParams, )</ID>
+    <ID>LongMethod:GameDialog.kt$@Composable fun GameDialog( title: String, message: String, options: List&lt;String&gt; = emptyList(), helpTitle: String? = null, helpMessage: String? = null, onOptionSelected: (Int) -&gt; Unit = {}, onDismiss: () -&gt; Unit, )</ID>
+    <ID>LongMethod:GameRepository.kt$GameRepository$override suspend fun generateDigitalWellBeingStatements(): List&lt;GameDialogData.HackerStatement&gt;</ID>
+    <ID>LongMethod:GameRepository.kt$GameRepository$override suspend fun joinGame(): GamePlayer?</ID>
+    <ID>LongMethod:GameScreen.kt$@Composable fun GameScreen( navController: NavHostController, gameParams: GameParams, )</ID>
+    <ID>LongMethod:GameViewModel.kt$GameViewModel$fun onDialogOptionSelected(idx: Int)</ID>
+    <ID>LongMethod:GameViewModel.kt$GameViewModel$private fun handleLanding(gameCell: GameCell)</ID>
+    <ID>LongMethod:GameViewModel.kt$GameViewModel$private fun showDialogPerType(eventType: GameTypeCell)</ID>
+    <ID>LongMethod:LobbyRepository.kt$LobbyRepository$override suspend fun leaveLobby(isHost: Boolean)</ID>
+    <ID>LongMethod:LobbyScreen.kt$@RequiresApi(Build.VERSION_CODES.Q) @Composable fun LobbyScreen( navController: NavHostController, lobbyParams: LobbyParams, )</ID>
+    <ID>LongMethod:LoginCard.kt$@Composable fun LoginCard( authState: State&lt;AuthState?&gt;, login: (email: String, password: String) -&gt; Unit, googleLogin: (context: Context) -&gt; Unit, sendResetEmail: (email: String) -&gt; Unit, sendOtp: (email: String, otp: String, newPassword: String) -&gt; Unit, )</ID>
+    <ID>LongMethod:MatchHistoryItem.kt$@Composable fun MatchHistoryItem(match: GameHistory)</ID>
+    <ID>LongMethod:MyRankingPositionCard.kt$@SuppressLint("DiscouragedApi") @Composable fun MyRankingPositionCard( user: User, myRank: Int, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:Navigation.kt$@RequiresApi(Build.VERSION_CODES.Q) @Composable fun CyberopoliNavGraph(navController: NavHostController)</ID>
+    <ID>LongMethod:PodiumSlot.kt$@SuppressLint("DiscouragedApi") @Composable fun PodiumSlot( user: User, rank: Int, podiumColor: Color, medalEmoji: String, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:QRCodeScanner.kt$@OptIn(ExperimentalGetImage::class) @Composable fun QRCodeScanner(onQRCodeScanned: (String) -&gt; Unit)</ID>
+    <ID>LongMethod:QuestionResultDialog.kt$@Composable fun QuestionResultDialog( data: GameDialogData.QuestionResult, onDismiss: () -&gt; Unit, )</ID>
+    <ID>LongMethod:RankingListItem.kt$@SuppressLint("DiscouragedApi") @Composable fun RankingListItem( user: User, rank: Int, isCurrentUser: Boolean = false, )</ID>
+    <ID>LongMethod:ResetPasswordForm.kt$@Composable fun ResetPasswordForm( email: MutableState&lt;String&gt;, onEmailChange: (String) -&gt; Unit, otp: MutableState&lt;String&gt;, onOtpChange: (String) -&gt; Unit, newPassword: MutableState&lt;String&gt;, onNewPasswordChange: (String) -&gt; Unit, confirmPassword: MutableState&lt;String&gt;, onConfirmPasswordChange: (String) -&gt; Unit, isLoading: Boolean, onSendResetEmail: () -&gt; Unit, sendOtp: () -&gt; Unit, onBack: () -&gt; Unit, )</ID>
+    <ID>LongMethod:ScanScreen.kt$@Composable fun ScanScreen( navController: NavHostController, scanParams: ScanParams, )</ID>
+    <ID>LongMethod:SettingsScreen.kt$@Composable fun SettingScreen( navController: NavController, settingsParams: SettingsParams, )</ID>
+    <ID>LongMethod:SignUpCard.kt$@Composable fun SignUpCard( authState: State&lt;AuthState?&gt;, signUp: ( name: String?, surname: String?, username: String, email: String, password: String, ) -&gt; Unit, )</ID>
+    <ID>TooGenericExceptionCaught:AuthRepository.kt$AuthRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:GameRepository.kt$GameRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:GameViewModel.kt$GameViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LobbyRepository.kt$LobbyRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LobbyViewModel.kt$LobbyViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ProfileViewModel.kt$ProfileViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:QRCodeScanner.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:UserRepository.kt$UserRepository$e: Exception</ID>
+    <ID>TooManyFunctions:AuthRepository.kt$AuthRepository : IAuthRepository</ID>
+    <ID>TooManyFunctions:GameRepository.kt$GameRepository : DomainGameRepository</ID>
+    <ID>TooManyFunctions:GameViewModel.kt$GameViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:IGameRepository.kt$IGameRepository</ID>
+  </CurrentIssues>
+</SmellBaseline>
