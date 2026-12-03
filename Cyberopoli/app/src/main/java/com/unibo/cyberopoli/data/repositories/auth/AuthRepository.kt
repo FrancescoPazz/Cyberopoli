@@ -32,6 +32,9 @@ private const val GOOGLE_SERVER_CLIENT_ID =
 
 const val USERS_TABLE = "users"
 
+// Also the id of the string resource AuthScreen shows for this error.
+private const val USERNAME_TAKEN = "username_taken"
+
 class AuthRepository(
     private val supabase: SupabaseClient,
 ) : IAuthRepository {
@@ -82,16 +85,8 @@ class AuthRepository(
                 return@flow
             }
 
-            val takenUsers =
-                supabase
-                    .from(USERS_TABLE)
-                    .select {
-                        filter {
-                            ilike("username", username)
-                        }
-                    }.decodeList<User>()
-            if (takenUsers.isNotEmpty()) {
-                emit(AuthResponse.Failure("Username already in use"))
+            if (isUsernameTaken(username)) {
+                emit(AuthResponse.Failure(USERNAME_TAKEN))
                 return@flow
             }
 
@@ -185,7 +180,13 @@ class AuthRepository(
                         username = username,
                         email = info.email,
                     )
-                supabase.from(USERS_TABLE).upsert(user)
+                try {
+                    supabase.from(USERS_TABLE).upsert(user)
+                } catch (e: Exception) {
+                    // Someone took the name in the meantime: don't leave a session without its user.
+                    supabase.auth.signOut()
+                    throw e
+                }
                 emit(AuthResponse.Success)
             } catch (e: Exception) {
                 emit(AuthResponse.Failure(e.message ?: "Google login error"))
@@ -195,6 +196,11 @@ class AuthRepository(
     override fun signInAnonymously(username: String): Flow<AuthResponse> =
         flow {
             try {
+                // Usernames are unique: check before creating an anonymous account that could not be saved.
+                if (isUsernameTaken(username)) {
+                    emit(AuthResponse.Failure(USERNAME_TAKEN))
+                    return@flow
+                }
                 supabase.auth.signInAnonymously(
                     data = JsonObject(mapOf("name" to JsonPrimitive(username))),
                 )
@@ -289,4 +295,11 @@ class AuthRepository(
             avatarUrl = null,
         )
     }
+
+    private suspend fun isUsernameTaken(username: String): Boolean =
+        supabase
+            .from(USERS_TABLE)
+            .select { filter { ilike("username", username) } }
+            .decodeList<User>()
+            .isNotEmpty()
 }

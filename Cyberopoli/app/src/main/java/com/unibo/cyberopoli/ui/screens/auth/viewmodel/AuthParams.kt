@@ -15,7 +15,7 @@ data class AuthParams(
         email: String,
         password: String,
     ) -> Unit,
-    val loginAnonymously: (String) -> Unit,
+    val loginAnonymously: (name: String, onSuccess: () -> Unit) -> Unit,
     val sendPasswordReset: (email: String) -> Unit,
     val sendOtp: (email: String, otp: String, newPassword: String) -> Unit,
 )

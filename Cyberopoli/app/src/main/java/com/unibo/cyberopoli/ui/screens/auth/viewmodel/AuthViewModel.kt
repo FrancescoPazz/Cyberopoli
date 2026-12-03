@@ -98,7 +98,11 @@ class AuthViewModel(
         }
     }
 
-    fun loginAnonymously(name: String) {
+    /** [onSuccess] runs only once the guest exists, so the UI can move on to scanning. */
+    fun loginAnonymously(
+        name: String,
+        onSuccess: () -> Unit,
+    ) {
         viewModelScope.launch {
             _authState.value = AuthState.Loading
             authRepository
@@ -108,6 +112,7 @@ class AuthViewModel(
                     when (resp) {
                         is AuthResponse.Success -> {
                             _authState.value = AuthState.AnonymousAuthenticated
+                            onSuccess()
                         }
 
                         is AuthResponse.Failure -> {

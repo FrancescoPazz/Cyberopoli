@@ -52,10 +52,21 @@ class AuthViewModelTest {
     }
 
     @Test
-    fun anonymousLoginAuthenticatesAsGuest() {
-        viewModel.loginAnonymously(" guest ")
+    fun anonymousLoginAuthenticatesAsGuestAndContinues() {
+        var continued = 0
+        viewModel.loginAnonymously(" guest ") { continued++ }
         assertEquals(listOf("anonymous:guest"), repository.calls)
         assertEquals(AuthState.AnonymousAuthenticated, viewModel.authState.value)
+        assertEquals(1, continued)
+    }
+
+    @Test
+    fun aTakenGuestNameKeepsTheUserOnTheSignInScreen() {
+        repository.response = AuthResponse.Failure("username_taken")
+        var continued = 0
+        viewModel.loginAnonymously("Ada") { continued++ }
+        assertEquals(AuthState.Error("username_taken", AuthErrorContext.ANONYMOUS_LOGIN), viewModel.authState.value)
+        assertEquals(0, continued)
     }
 
     @Test
