@@ -28,10 +28,21 @@ fun Context.openUsageAccessSettings() {
     )
 }
 
+/** Phone usage data the game is built on; an interface so tests can provide their own numbers. */
+interface IUsageStatsHelper {
+    fun hasUsageStatsPermission(): Boolean
+
+    suspend fun getTopUsedApps(limit: Int = 15): List<Pair<String, Double>>
+
+    suspend fun getWeeklyUsageTime(): Double
+
+    suspend fun getSessionStats(pastMillis: Long = TimeUnit.DAYS.toMillis(1)): SessionStats
+}
+
 class UsageStatsHelper(
     private val context: Context,
-) {
-    fun hasUsageStatsPermission(): Boolean {
+) : IUsageStatsHelper {
+    override fun hasUsageStatsPermission(): Boolean {
         val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
         val mode =
             appOps.checkOpNoThrow(
@@ -42,7 +53,7 @@ class UsageStatsHelper(
         return mode == AppOpsManager.MODE_ALLOWED
     }
 
-    suspend fun getTopUsedApps(limit: Int = 15): List<Pair<String, Double>> =
+    override suspend fun getTopUsedApps(limit: Int): List<Pair<String, Double>> =
         withContext(Dispatchers.IO) {
             val now = System.currentTimeMillis()
             val oneWeekAgo = now - TimeUnit.DAYS.toMillis(DAYS_IN_WEEK.toLong())
@@ -73,7 +84,7 @@ class UsageStatsHelper(
             result
         }
 
-    suspend fun getWeeklyUsageTime(): Double =
+    override suspend fun getWeeklyUsageTime(): Double =
         withContext(Dispatchers.IO) {
             val cal =
                 Calendar.getInstance().apply {
@@ -93,7 +104,7 @@ class UsageStatsHelper(
             totalMillis / MILLIS_PER_HOUR
         }
 
-    suspend fun getSessionStats(pastMillis: Long = TimeUnit.DAYS.toMillis(1)): SessionStats =
+    override suspend fun getSessionStats(pastMillis: Long): SessionStats =
         withContext(Dispatchers.IO) {
             val usageManager =
                 context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager

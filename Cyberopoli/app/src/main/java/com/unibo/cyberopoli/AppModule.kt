@@ -22,6 +22,7 @@ import com.unibo.cyberopoli.ui.screens.profile.viewmodel.ProfileViewModel
 import com.unibo.cyberopoli.ui.screens.ranking.viewmodel.RankingViewModel
 import com.unibo.cyberopoli.ui.screens.scan.viewmodel.ScanViewModel
 import com.unibo.cyberopoli.ui.screens.settings.viewmodel.SettingsViewModel
+import com.unibo.cyberopoli.util.IUsageStatsHelper
 import com.unibo.cyberopoli.util.UsageStatsHelper
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -38,7 +39,7 @@ val appModule =
         viewModel { LobbyViewModel(get()) }
         viewModel { GameViewModel(get(), get()) }
 
-        single { UsageStatsHelper(get()) }
+        single<IUsageStatsHelper> { UsageStatsHelper(get()) }
         single { LLMService() }
 
         single<IAuthRepository> { AuthRepository(get()) }

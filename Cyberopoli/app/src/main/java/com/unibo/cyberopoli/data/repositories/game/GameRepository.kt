@@ -15,7 +15,7 @@ import com.unibo.cyberopoli.data.models.lobby.LobbyStatus
 import com.unibo.cyberopoli.data.repositories.auth.USERS_TABLE
 import com.unibo.cyberopoli.data.repositories.lobby.LOBBY_TABLE
 import com.unibo.cyberopoli.data.services.LLMService
-import com.unibo.cyberopoli.util.UsageStatsHelper
+import com.unibo.cyberopoli.util.IUsageStatsHelper
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.annotations.SupabaseExperimental
 import io.github.jan.supabase.auth.auth
@@ -55,7 +55,7 @@ internal fun calculateInitialScore(weeklyUsageHours: Double): Int {
 class GameRepository(
     private val supabase: SupabaseClient,
     private val llmService: LLMService,
-    private val usageStatsHelper: UsageStatsHelper,
+    private val usageStatsHelper: IUsageStatsHelper,
     private val scope: CoroutineScope = MainScope(),
 ) : DomainGameRepository {
     // Realtime subscriptions of the current session; cancelled before starting new ones and on exit.
