@@ -49,6 +49,7 @@ private const val MAX_PUBLICATION_COST = 15
 class GameViewModel(
     lobbyRepository: ILobbyRepository,
     private val gameRepository: IGameRepository,
+    private val rollDie: () -> Int = { (1..DICE_FACES).random() },
 ) : ViewModel() {
     private var contentPublicationOptions: List<ContentPublicationOption> = emptyList()
 
@@ -292,7 +293,7 @@ class GameViewModel(
         _isActionInProgress.value = true
 
         viewModelScope.launch {
-            _diceRoll.value = (1..DICE_FACES).random()
+            _diceRoll.value = rollDie()
             _dialog.value =
                 GameDialogData.Alert(
                     titleRes = R.string.roll_dice,
@@ -557,6 +558,7 @@ class GameViewModel(
                         GameDialogData.BlockChoice(
                             titleRes = R.string.block_player_choice,
                             players = it,
+                            blockType = GameTypeCell.BLOCK_CONTENT,
                             helpTitleRes = R.string.block_content_tooltip_title,
                             helpMessageRes = R.string.block_content_tooltip_description,
                         )
@@ -570,6 +572,7 @@ class GameViewModel(
                         GameDialogData.BlockChoice(
                             titleRes = R.string.block_player_choice,
                             players = it,
+                            blockType = GameTypeCell.BLOCK_PLAYER,
                             helpTitleRes = R.string.block_player_tooltip_title,
                             helpMessageRes = R.string.block_player_tooltip_description,
                         )
@@ -664,17 +667,11 @@ class GameViewModel(
         }
     }
 
-    private fun confirmBlock(target: GamePlayer) {
+    private fun confirmBlock(
+        target: GamePlayer,
+        eventType: GameTypeCell,
+    ) {
         viewModelScope.launch {
-            val eventType =
-                if (_dialog.value is GameDialogData.BlockChoice &&
-                    (_dialog.value as GameDialogData.BlockChoice).helpMessageRes != null
-                ) {
-                    GameTypeCell.BLOCK_CONTENT
-                } else {
-                    GameTypeCell.BLOCK_PLAYER
-                }
-
             gameRepository.addGameEvent(
                 GameEvent(
                     lobbyId = game.value!!.lobbyId,
@@ -772,7 +769,7 @@ class GameViewModel(
                         val target = dlg.players[idx]
                         val actualTarget = players.value.firstOrNull { it.userId == target.userId }
                         if (actualTarget != null) {
-                            confirmBlock(actualTarget)
+                            confirmBlock(actualTarget, dlg.blockType)
                         }
                     }
                     onResultDismiss()

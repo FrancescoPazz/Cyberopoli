@@ -4,6 +4,7 @@ import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.game.GameDialogData
 import com.unibo.cyberopoli.data.models.game.GameEvent
 import com.unibo.cyberopoli.data.models.game.GameTypeCell
+import com.unibo.cyberopoli.data.models.game.PERIMETER_CELLS
 import com.unibo.cyberopoli.data.models.game.PERIMETER_PATH
 import com.unibo.cyberopoli.data.models.lobby.LobbyStatus
 import com.unibo.cyberopoli.testing.CREATED_AT
@@ -16,6 +17,7 @@ import com.unibo.cyberopoli.testing.game
 import com.unibo.cyberopoli.testing.lobby
 import com.unibo.cyberopoli.testing.player
 import com.unibo.cyberopoli.ui.screens.game.viewmodel.GameViewModel
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -126,6 +128,37 @@ class GameViewModelTest {
         assertEquals(R.string.broken_router, (viewModel.dialog.value as GameDialogData.Alert).titleRes)
         assertEquals("other", games.turnsGiven.last())
     }
+
+    private fun TestScope.landOnAndPickTheOtherPlayer(cellType: GameTypeCell): GameEvent {
+        val cellIndex = PERIMETER_PATH.indexOfFirst { PERIMETER_CELLS[it]?.type == cellType }
+        val start = PERIMETER_PATH[(cellIndex - 3 + PERIMETER_PATH.size) % PERIMETER_PATH.size]
+        val viewModel = GameViewModel(lobbies, games, rollDie = { 3 })
+        games.start(player("me", start), player("other", PERIMETER_PATH[0]))
+
+        viewModel.rollDice()
+        viewModel.movePlayer()
+        advanceUntilIdle()
+        viewModel.onDialogOptionSelected(0)
+        advanceUntilIdle()
+
+        return games.currentGameEvents.value.single()
+    }
+
+    @Test
+    fun theBlockPlayerCellBlocksTheChosenPlayer() =
+        runTest(main.dispatcher) {
+            val event = landOnAndPickTheOtherPlayer(GameTypeCell.BLOCK_PLAYER)
+            assertEquals(GameTypeCell.BLOCK_PLAYER, event.eventType)
+            assertEquals("other", event.recipientUserId)
+        }
+
+    @Test
+    fun theBlockContentCellBlocksTheChosenPlayersContent() =
+        runTest(main.dispatcher) {
+            val event = landOnAndPickTheOtherPlayer(GameTypeCell.BLOCK_CONTENT)
+            assertEquals(GameTypeCell.BLOCK_CONTENT, event.eventType)
+            assertEquals("other", event.recipientUserId)
+        }
 
     @Test
     fun movingWithoutRollingDoesNotLockTheBoard() =
