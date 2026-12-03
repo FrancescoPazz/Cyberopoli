@@ -5,7 +5,7 @@ plugins {
     alias(libs.plugins.serialization)
     alias(libs.plugins.google.gms.google.services)
     alias(libs.plugins.ktlint)
-    id("io.gitlab.arturbosch.detekt") version "1.23.8"
+    alias(libs.plugins.detekt)
 }
 
 android {
