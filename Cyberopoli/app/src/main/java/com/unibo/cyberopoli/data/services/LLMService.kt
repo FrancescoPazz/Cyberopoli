@@ -2,6 +2,7 @@ package com.unibo.cyberopoli.data.services
 
 import android.util.Log
 import io.ktor.client.HttpClient
+import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -23,9 +24,10 @@ import kotlinx.serialization.json.jsonPrimitive
 
 class LLMService(
     private val baseUrl: String = "http://81.57.105.89:9080",
+    engine: HttpClientEngine = OkHttp.create(),
 ) {
     private val client =
-        HttpClient(OkHttp) {
+        HttpClient(engine) {
             install(Logging) {
                 logger =
                     object : io.ktor.client.plugins.logging.Logger {
