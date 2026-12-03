@@ -73,7 +73,7 @@ fun ChangePasswordSection(
 
         Button(
             onClick = {
-                if (newPassword == confirmPassword) {
+                if (newPassword.value == confirmPassword.value) {
                     updatePasswordWithOldPassword(
                         currentPassword.value,
                         newPassword.value,
