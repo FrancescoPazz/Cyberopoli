@@ -22,8 +22,6 @@ import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
-import io.github.jan.supabase.postgrest.query.filter.FilterOperation
-import io.github.jan.supabase.postgrest.query.filter.FilterOperator
 import io.github.jan.supabase.realtime.selectAsFlow
 import io.github.jan.supabase.realtime.selectSingleValueAsFlow
 import kotlinx.coroutines.MainScope
@@ -247,15 +245,11 @@ class GameRepository(
 
     @OptIn(SupabaseExperimental::class)
     private fun observeGamePlayers() {
+        val gameId = _gameStateFlow.value!!.id
         val gamePlayersFlow: Flow<List<GamePlayer>> =
             supabase.from(GAME_PLAYERS_TABLE).selectAsFlow(
                 primaryKey = GamePlayer::userId,
-                filter =
-                    FilterOperation(
-                        "game_id",
-                        FilterOperator.EQ,
-                        _gameStateFlow.value!!.id,
-                    ),
+                filter = { eq("game_id", gameId) },
             )
         MainScope().launch {
             var lastValid: List<GamePlayer> = emptyList()
@@ -305,15 +299,11 @@ class GameRepository(
 
     @OptIn(SupabaseExperimental::class)
     private fun observeGameEvents() {
+        val gameId = _gameStateFlow.value!!.id
         val gameEventsFlow: Flow<List<GameEvent>> =
             supabase.from(GAME_EVENTS_TABLE).selectAsFlow(
                 primaryKey = GameEvent::eventType,
-                filter =
-                    FilterOperation(
-                        "game_id",
-                        FilterOperator.EQ,
-                        _gameStateFlow.value!!.id,
-                    ),
+                filter = { eq("game_id", gameId) },
             )
         MainScope().launch {
             gameEventsFlow.collect { rawEvents ->
@@ -339,15 +329,11 @@ class GameRepository(
 
     @OptIn(SupabaseExperimental::class)
     private fun observeGameAssets() {
+        val gameId = _gameStateFlow.value!!.id
         val gameAssetsFlow: Flow<List<GameAsset>> =
             supabase.from(GAME_ASSETS_TABLE).selectAsFlow(
                 primaryKey = GameAsset::cellId,
-                filter =
-                    FilterOperation(
-                        "game_id",
-                        FilterOperator.EQ,
-                        _gameStateFlow.value!!.id,
-                    ),
+                filter = { eq("game_id", gameId) },
             )
         MainScope().launch {
             gameAssetsFlow.collect { rawAssets ->

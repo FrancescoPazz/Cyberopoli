@@ -13,8 +13,6 @@ import io.github.jan.supabase.annotations.SupabaseExperimental
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
-import io.github.jan.supabase.postgrest.query.filter.FilterOperation
-import io.github.jan.supabase.postgrest.query.filter.FilterOperator
 import io.github.jan.supabase.realtime.selectAsFlow
 import io.github.jan.supabase.realtime.selectSingleValueAsFlow
 import kotlinx.coroutines.MainScope
@@ -107,15 +105,11 @@ class LobbyRepository(
 
     @OptIn(SupabaseExperimental::class)
     private fun observeLobbyMembers() {
+        val lobbyId = _lobbyStateFlow.value!!.id
         val lobbyMembersFlow: Flow<List<LobbyMember>> =
             supabase.from(LOBBY_MEMBERS_TABLE).selectAsFlow(
                 primaryKey = LobbyMember::userId,
-                filter =
-                    FilterOperation(
-                        "lobby_id",
-                        FilterOperator.EQ,
-                        _lobbyStateFlow.value!!.id,
-                    ),
+                filter = { eq("lobby_id", lobbyId) },
             )
         MainScope().launch {
             var lastValid: List<LobbyMember> = emptyList()
