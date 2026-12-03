@@ -19,9 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.game.GameHistory
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
+import com.unibo.cyberopoli.util.formatServerTimestamp
 
 @Composable
 fun MatchHistoryItem(match: GameHistory) {
@@ -43,15 +41,7 @@ fun MatchHistoryItem(match: GameHistory) {
         ) {
             Text(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                text = "${stringResource(R.string.games)} - ${
-                    try {
-                        val dateTime = LocalDateTime.parse(match.lobbyCreatedAt)
-                        val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
-                        dateTime.format(formatter)
-                    } catch (_: DateTimeParseException) {
-                        match.lobbyCreatedAt
-                    }
-                }",
+                text = "${stringResource(R.string.games)} - ${formatServerTimestamp(match.lobbyCreatedAt)}",
                 fontWeight = FontWeight.Bold,
             )
             Spacer(modifier = Modifier.height(4.dp))

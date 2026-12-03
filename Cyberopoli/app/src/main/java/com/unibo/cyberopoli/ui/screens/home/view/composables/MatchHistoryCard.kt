@@ -20,8 +20,8 @@ import androidx.compose.ui.unit.dp
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.game.GameHistory
 import com.unibo.cyberopoli.ui.components.CyberopoliCard
-import java.time.LocalDateTime
-import java.time.format.DateTimeParseException
+import com.unibo.cyberopoli.util.parseServerTimestamp
+import java.time.Instant
 
 private const val COLLAPSED_MATCH_COUNT = 3
 
@@ -51,11 +51,7 @@ fun MatchHistoryCard(
         } else {
             val sortedGameHistory =
                 gameHistory.sortedByDescending { match ->
-                    try {
-                        LocalDateTime.parse(match.lobbyCreatedAt)
-                    } catch (_: DateTimeParseException) {
-                        LocalDateTime.MIN
-                    }
+                    parseServerTimestamp(match.lobbyCreatedAt) ?: Instant.MIN
                 }
 
             val displayedGames =
