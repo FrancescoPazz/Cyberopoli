@@ -42,7 +42,6 @@ import com.unibo.cyberopoli.ui.screens.settings.viewmodel.SettingsViewModel
 import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.KoinContext
 import java.util.Locale
 import java.util.UUID
 
@@ -88,187 +87,185 @@ fun CyberopoliNavGraph(navController: NavHostController) {
     val themeState by settingsViewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    KoinContext {
-        LaunchedEffect(language.value) {
-            val locale = Locale(language.value)
-            Locale.setDefault(locale)
-            val config = context.resources.configuration
-            config.setLocale(locale)
-            context.resources.updateConfiguration(config, context.resources.displayMetrics)
+    LaunchedEffect(language.value) {
+        val locale = Locale(language.value)
+        Locale.setDefault(locale)
+        val config = context.resources.configuration
+        config.setLocale(locale)
+        context.resources.updateConfiguration(config, context.resources.displayMetrics)
+    }
+
+    CyberopoliTheme(
+        darkTheme =
+            when (themeState.theme) {
+                Theme.Light -> false
+                Theme.Dark -> true
+                Theme.System -> isSystemInDarkTheme()
+            },
+    ) {
+        if (authState.value == null || authState.value == AuthState.Loading) {
+            LoadingScreen()
+            return@CyberopoliTheme
         }
 
-        CyberopoliTheme(
-            darkTheme =
-                when (themeState.theme) {
-                    Theme.Light -> false
-                    Theme.Dark -> true
-                    Theme.System -> isSystemInDarkTheme()
-                },
-        ) {
-            if (authState.value == null || authState.value == AuthState.Loading) {
-                LoadingScreen()
-                return@CyberopoliTheme
-            }
-
-            val startRoute =
-                when (authState.value) {
-                    is AuthState.Authenticated -> {
+        val startRoute =
+            when (authState.value) {
+                is AuthState.Authenticated -> {
+                    LaunchedEffect(Unit) {
+                        profileViewModel.getUser()
+                    }
+                    CyberopoliRoute.Home
+                }
+                else -> {
+                    if (authState.value is AuthState.AnonymousAuthenticated) {
                         LaunchedEffect(Unit) {
                             profileViewModel.getUser()
                         }
-                        CyberopoliRoute.Home
                     }
-                    else -> {
-                        if (authState.value is AuthState.AnonymousAuthenticated) {
-                            LaunchedEffect(Unit) {
-                                profileViewModel.getUser()
-                            }
-                        }
-                        CyberopoliRoute.Auth
-                    }
+                    CyberopoliRoute.Auth
                 }
+            }
 
-            NavHost(
-                navController = navController,
-                startDestination = startRoute,
-            ) {
-                composable<CyberopoliRoute.Auth> {
-                    AuthScreen(
-                        navController,
-                        AuthParams(
-                            login = authViewModel::login,
-                            signUp = authViewModel::signUp,
-                            authState = authViewModel.authState.observeAsState(),
-                            loginGoogleUser = authViewModel::loginGoogle,
-                            loginAnonymously = authViewModel::loginAnonymously,
-                            sendPasswordReset = authViewModel::sendPasswordReset,
-                            sendOtp = authViewModel::sendOTPCode,
-                        ),
-                    )
-                }
-                composable<CyberopoliRoute.Scan> {
-                    ScanScreen(
-                        navController,
-                        ScanParams(
-                            setScannedValue = scanViewModel::setScannedValue,
-                            authState = authState,
-                        ),
-                    )
-                }
-                composable<CyberopoliRoute.Settings> {
-                    SettingScreen(
-                        navController,
-                        SettingsParams(
-                            themeState = themeState,
-                            logout = authViewModel::logout,
-                            authState = authViewModel.authState,
-                            changeTheme = settingsViewModel::changeTheme,
-                            language = settingsViewModel.language,
-                            changeLanguage = settingsViewModel::changeLanguage,
-                        ),
-                    )
-                }
-                composable<CyberopoliRoute.Home> {
-                    HomeScreen(
-                        navController,
-                        HomeParams(
-                            user = profileViewModel.user,
-                            gameHistories = profileViewModel.gameHistories,
-                            topAppsUsage = profileViewModel.topAppsUsage,
-                            refreshTopApps = profileViewModel::refreshTopApps,
-                            hasUsageStatsPermission = profileViewModel::hasUsageStatsPermission,
-                        ),
-                    )
-                }
-                composable<CyberopoliRoute.Profile> {
-                    ProfileScreen(
-                        navController,
-                        ProfileParams(
-                            user = profileViewModel.user,
-                            changeAvatar = profileViewModel::changeAvatar,
-                            updateUserInfo = profileViewModel::updateUserInfo,
-                            updatePasswordWithOldPassword = profileViewModel::updatePasswordWithOldPassword,
-                        ),
-                    )
-                }
-                composable<CyberopoliRoute.Ranking> {
-                    val rankingVm = koinViewModel<RankingViewModel>()
-                    RankingScreen(
-                        navController,
-                        RankingParams(
-                            rankingData = rankingVm.rankingUsers,
-                            user = profileViewModel.user,
-                        ),
-                    )
-                }
-                composable<CyberopoliRoute.Lobby> {
-                    val isGuest = profileViewModel.user.value?.isGuest ?: true
-                    val members by lobbyViewModel.membersState.collectAsStateWithLifecycle()
-                    val lobbyCode = scannedValue.value ?: throw IllegalStateException("Scanned value is null")
-                    LobbyScreen(
-                        navController,
-                        LobbyParams(
-                            lobbyId = UUID.nameUUIDFromBytes(lobbyCode.toByteArray()).toString(),
-                            displayCode = lobbyCode,
-                            lobby = lobbyViewModel.lobbyState.collectAsStateWithLifecycle(),
-                            lobbyAlreadyStarted = lobbyViewModel.lobbyAlreadyStarted,
-                            isGuest = isGuest,
+        NavHost(
+            navController = navController,
+            startDestination = startRoute,
+        ) {
+            composable<CyberopoliRoute.Auth> {
+                AuthScreen(
+                    navController,
+                    AuthParams(
+                        login = authViewModel::login,
+                        signUp = authViewModel::signUp,
+                        authState = authViewModel.authState.observeAsState(),
+                        loginGoogleUser = authViewModel::loginGoogle,
+                        loginAnonymously = authViewModel::loginAnonymously,
+                        sendPasswordReset = authViewModel::sendPasswordReset,
+                        sendOtp = authViewModel::sendOTPCode,
+                    ),
+                )
+            }
+            composable<CyberopoliRoute.Scan> {
+                ScanScreen(
+                    navController,
+                    ScanParams(
+                        setScannedValue = scanViewModel::setScannedValue,
+                        authState = authState,
+                    ),
+                )
+            }
+            composable<CyberopoliRoute.Settings> {
+                SettingScreen(
+                    navController,
+                    SettingsParams(
+                        themeState = themeState,
+                        logout = authViewModel::logout,
+                        authState = authViewModel.authState,
+                        changeTheme = settingsViewModel::changeTheme,
+                        language = settingsViewModel.language,
+                        changeLanguage = settingsViewModel::changeLanguage,
+                    ),
+                )
+            }
+            composable<CyberopoliRoute.Home> {
+                HomeScreen(
+                    navController,
+                    HomeParams(
+                        user = profileViewModel.user,
+                        gameHistories = profileViewModel.gameHistories,
+                        topAppsUsage = profileViewModel.topAppsUsage,
+                        refreshTopApps = profileViewModel::refreshTopApps,
+                        hasUsageStatsPermission = profileViewModel::hasUsageStatsPermission,
+                    ),
+                )
+            }
+            composable<CyberopoliRoute.Profile> {
+                ProfileScreen(
+                    navController,
+                    ProfileParams(
+                        user = profileViewModel.user,
+                        changeAvatar = profileViewModel::changeAvatar,
+                        updateUserInfo = profileViewModel::updateUserInfo,
+                        updatePasswordWithOldPassword = profileViewModel::updatePasswordWithOldPassword,
+                    ),
+                )
+            }
+            composable<CyberopoliRoute.Ranking> {
+                val rankingVm = koinViewModel<RankingViewModel>()
+                RankingScreen(
+                    navController,
+                    RankingParams(
+                        rankingData = rankingVm.rankingUsers,
+                        user = profileViewModel.user,
+                    ),
+                )
+            }
+            composable<CyberopoliRoute.Lobby> {
+                val isGuest = profileViewModel.user.value?.isGuest ?: true
+                val members by lobbyViewModel.membersState.collectAsStateWithLifecycle()
+                val lobbyCode = scannedValue.value ?: throw IllegalStateException("Scanned value is null")
+                LobbyScreen(
+                    navController,
+                    LobbyParams(
+                        lobbyId = UUID.nameUUIDFromBytes(lobbyCode.toByteArray()).toString(),
+                        displayCode = lobbyCode,
+                        lobby = lobbyViewModel.lobbyState.collectAsStateWithLifecycle(),
+                        lobbyAlreadyStarted = lobbyViewModel.lobbyAlreadyStarted,
+                        isGuest = isGuest,
+                        members = members,
+                        leaveLobby = lobbyViewModel::leaveLobby,
+                        isHost = lobbyViewModel::isHost,
+                        toggleReady = lobbyViewModel::toggleReady,
+                        startLobbyFlow = lobbyViewModel::startLobbyFlow,
+                        allReady = lobbyViewModel.allReady.collectAsStateWithLifecycle(false),
+                        setInApp = lobbyViewModel::setInApp,
+                        user = profileViewModel.user,
+                    ),
+                )
+            }
+            composable<CyberopoliRoute.Game> {
+                val lobby = lobbyViewModel.lobbyState.collectAsStateWithLifecycle()
+                val members = lobbyViewModel.membersState.collectAsStateWithLifecycle()
+                val game = gameViewModel.game.collectAsStateWithLifecycle()
+                val gameAction = gameViewModel.actionsPermitted.collectAsStateWithLifecycle()
+                val player = gameViewModel.player.collectAsStateWithLifecycle()
+                val players = gameViewModel.players.collectAsStateWithLifecycle()
+                val diceRoll = gameViewModel.diceRoll.collectAsStateWithLifecycle()
+                val dialogData = gameViewModel.dialog.collectAsStateWithLifecycle()
+                val turnIndex =
+                    players.value.indexOfFirst { p -> p.userId == game.value?.turn }
+
+                GameScreen(
+                    navController = navController,
+                    gameParams =
+                        GameParams(
+                            game = game,
+                            lobby = lobby,
                             members = members,
-                            leaveLobby = lobbyViewModel::leaveLobby,
-                            isHost = lobbyViewModel::isHost,
-                            toggleReady = lobbyViewModel::toggleReady,
-                            startLobbyFlow = lobbyViewModel::startLobbyFlow,
-                            allReady = lobbyViewModel.allReady.collectAsStateWithLifecycle(false),
+                            player = player,
+                            players = players,
+                            diceRoll = diceRoll,
+                            dialogData = dialogData,
+                            gameAction = gameAction,
+                            cells = gameViewModel.cells,
+                            endTurn = gameViewModel::endTurn,
+                            gameOver = gameViewModel.gameOver,
+                            rollDice = gameViewModel::rollDice,
                             setInApp = lobbyViewModel::setInApp,
+                            resetGame = gameViewModel::resetGame,
+                            startGame = gameViewModel::startGame,
+                            movePlayer = gameViewModel::movePlayer,
+                            leaveLobby = lobbyViewModel::leaveLobby,
+                            currentTurnIndex = derivedStateOf { turnIndex },
+                            onResultDismiss = gameViewModel::onResultDismiss,
+                            refreshUserData = profileViewModel::refreshUserData,
+                            updatePlayerScore = gameViewModel::updatePlayerScore,
+                            onDialogOptionSelected = gameViewModel::onDialogOptionSelected,
+                            startAnimation = gameViewModel.startAnimation.collectAsStateWithLifecycle(),
+                            isLoadingQuestion = gameViewModel.isLoadingQuestion.collectAsStateWithLifecycle(),
+                            isActionInProgress = gameViewModel.isActionInProgress.collectAsStateWithLifecycle(),
                             user = profileViewModel.user,
                         ),
-                    )
-                }
-                composable<CyberopoliRoute.Game> {
-                    val lobby = lobbyViewModel.lobbyState.collectAsStateWithLifecycle()
-                    val members = lobbyViewModel.membersState.collectAsStateWithLifecycle()
-                    val game = gameViewModel.game.collectAsStateWithLifecycle()
-                    val gameAction = gameViewModel.actionsPermitted.collectAsStateWithLifecycle()
-                    val player = gameViewModel.player.collectAsStateWithLifecycle()
-                    val players = gameViewModel.players.collectAsStateWithLifecycle()
-                    val diceRoll = gameViewModel.diceRoll.collectAsStateWithLifecycle()
-                    val dialogData = gameViewModel.dialog.collectAsStateWithLifecycle()
-                    val turnIndex =
-                        players.value.indexOfFirst { p -> p.userId == game.value?.turn }
-
-                    GameScreen(
-                        navController = navController,
-                        gameParams =
-                            GameParams(
-                                game = game,
-                                lobby = lobby,
-                                members = members,
-                                player = player,
-                                players = players,
-                                diceRoll = diceRoll,
-                                dialogData = dialogData,
-                                gameAction = gameAction,
-                                cells = gameViewModel.cells,
-                                endTurn = gameViewModel::endTurn,
-                                gameOver = gameViewModel.gameOver,
-                                rollDice = gameViewModel::rollDice,
-                                setInApp = lobbyViewModel::setInApp,
-                                resetGame = gameViewModel::resetGame,
-                                startGame = gameViewModel::startGame,
-                                movePlayer = gameViewModel::movePlayer,
-                                leaveLobby = lobbyViewModel::leaveLobby,
-                                currentTurnIndex = derivedStateOf { turnIndex },
-                                onResultDismiss = gameViewModel::onResultDismiss,
-                                refreshUserData = profileViewModel::refreshUserData,
-                                updatePlayerScore = gameViewModel::updatePlayerScore,
-                                onDialogOptionSelected = gameViewModel::onDialogOptionSelected,
-                                startAnimation = gameViewModel.startAnimation.collectAsStateWithLifecycle(),
-                                isLoadingQuestion = gameViewModel.isLoadingQuestion.collectAsStateWithLifecycle(),
-                                isActionInProgress = gameViewModel.isActionInProgress.collectAsStateWithLifecycle(),
-                                user = profileViewModel.user,
-                            ),
-                    )
-                }
+                )
             }
         }
     }
