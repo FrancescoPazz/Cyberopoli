@@ -31,9 +31,9 @@ class AuthViewModelTest {
     }
 
     @Test
-    fun successfulLoginReportsRegistrationSuccess() {
+    fun successfulLoginAuthenticates() {
         viewModel.login("me@test.it", "pw")
-        assertEquals(AuthState.RegistrationSuccess, viewModel.authState.value)
+        assertEquals(AuthState.Authenticated, viewModel.authState.value)
     }
 
     @Test

@@ -39,7 +39,7 @@ class AuthViewModel(
                 ).collect { resp ->
                     when (resp) {
                         is AuthResponse.Success -> {
-                            _authState.value = AuthState.RegistrationSuccess
+                            _authState.value = AuthState.Authenticated
                         }
 
                         is AuthResponse.Failure -> {
