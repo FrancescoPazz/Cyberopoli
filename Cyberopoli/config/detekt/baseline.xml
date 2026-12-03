@@ -5,7 +5,6 @@
     <ID>CyclomaticComplexMethod:ARBox.kt$@Composable fun ARBox(players: List&lt;GamePlayer&gt;?)</ID>
     <ID>CyclomaticComplexMethod:GameScreen.kt$@Composable fun GameScreen( navController: NavHostController, gameParams: GameParams, )</ID>
     <ID>CyclomaticComplexMethod:GameViewModel.kt$GameViewModel$fun onDialogOptionSelected(idx: Int)</ID>
-    <ID>CyclomaticComplexMethod:GameViewModel.kt$GameViewModel$private fun handleLanding(gameCell: GameCell)</ID>
     <ID>LargeClass:GameRepository.kt$GameRepository : DomainGameRepository</ID>
     <ID>LargeClass:GameViewModel.kt$GameViewModel : ViewModel</ID>
     <ID>LongMethod:ARBox.kt$@Composable fun ARBox(players: List&lt;GamePlayer&gt;?)</ID>
@@ -20,12 +19,10 @@
     <ID>LongMethod:GameRepository.kt$GameRepository$override suspend fun joinGame(): GamePlayer?</ID>
     <ID>LongMethod:GameScreen.kt$@Composable fun GameScreen( navController: NavHostController, gameParams: GameParams, )</ID>
     <ID>LongMethod:GameViewModel.kt$GameViewModel$fun onDialogOptionSelected(idx: Int)</ID>
-    <ID>LongMethod:GameViewModel.kt$GameViewModel$private fun handleLanding(gameCell: GameCell)</ID>
     <ID>LongMethod:GameViewModel.kt$GameViewModel$private fun showDialogPerType(eventType: GameTypeCell)</ID>
     <ID>LongMethod:LobbyRepository.kt$LobbyRepository$override suspend fun leaveLobby(isHost: Boolean)</ID>
     <ID>LongMethod:LobbyScreen.kt$@RequiresApi(Build.VERSION_CODES.Q) @Composable fun LobbyScreen( navController: NavHostController, lobbyParams: LobbyParams, )</ID>
     <ID>LongMethod:LoginCard.kt$@Composable fun LoginCard( authState: State&lt;AuthState?&gt;, login: (email: String, password: String) -&gt; Unit, googleLogin: (context: Context) -&gt; Unit, sendResetEmail: (email: String) -&gt; Unit, sendOtp: (email: String, otp: String, newPassword: String) -&gt; Unit, )</ID>
-    <ID>LongMethod:MatchHistoryItem.kt$@Composable fun MatchHistoryItem(match: GameHistory)</ID>
     <ID>LongMethod:MyRankingPositionCard.kt$@SuppressLint("DiscouragedApi") @Composable fun MyRankingPositionCard( user: User, myRank: Int, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:Navigation.kt$@RequiresApi(Build.VERSION_CODES.Q) @Composable fun CyberopoliNavGraph(navController: NavHostController)</ID>
     <ID>LongMethod:PodiumSlot.kt$@SuppressLint("DiscouragedApi") @Composable fun PodiumSlot( user: User, rank: Int, podiumColor: Color, medalEmoji: String, modifier: Modifier = Modifier, )</ID>

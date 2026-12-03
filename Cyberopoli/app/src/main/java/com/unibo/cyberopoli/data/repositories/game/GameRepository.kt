@@ -9,6 +9,7 @@ import com.unibo.cyberopoli.data.models.game.GameEvent
 import com.unibo.cyberopoli.data.models.game.GameHistory
 import com.unibo.cyberopoli.data.models.game.GamePlayer
 import com.unibo.cyberopoli.data.models.game.GamePlayerRaw
+import com.unibo.cyberopoli.data.models.game.GameRules
 import com.unibo.cyberopoli.data.models.lobby.Lobby
 import com.unibo.cyberopoli.data.models.lobby.LobbyMember
 import com.unibo.cyberopoli.data.models.lobby.LobbyStatus
@@ -42,15 +43,6 @@ const val GAME_TABLE = "games"
 const val GAME_EVENTS_TABLE = "game_events"
 const val GAME_ASSETS_TABLE = "game_assets"
 const val GAME_PLAYERS_TABLE = "game_players"
-
-private const val MAX_INITIAL_SCORE = 60
-private const val MIN_INITIAL_SCORE = 40
-
-/** Starting score: one point less for every two hours of weekly phone usage, within [40, 60]. */
-internal fun calculateInitialScore(weeklyUsageHours: Double): Int {
-    val reduction = (weeklyUsageHours / 2.0).toInt()
-    return (MAX_INITIAL_SCORE - reduction).coerceIn(MIN_INITIAL_SCORE, MAX_INITIAL_SCORE)
-}
 
 class GameRepository(
     private val supabase: SupabaseClient,
@@ -427,7 +419,7 @@ class GameRepository(
         }
 
         val weeklyUsage = usageStatsHelper.getWeeklyUsageTime()
-        val initialScore = calculateInitialScore(weeklyUsage)
+        val initialScore = GameRules.initialScore(weeklyUsage)
 
         val toInsert =
             GamePlayer(
