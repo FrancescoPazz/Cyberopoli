@@ -24,7 +24,9 @@ fun Context.openUsageAccessSettings() {
     )
 }
 
-class UsageStatsHelper(private val context: Context) {
+class UsageStatsHelper(
+    private val context: Context,
+) {
     fun hasUsageStatsPermission(): Boolean {
         val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
         val mode =

@@ -34,8 +34,7 @@ fun PlayerLegend(
                 .background(
                     MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
                     shape = MaterialTheme.shapes.medium,
-                )
-                .padding(8.dp),
+                ).padding(8.dp),
     ) {
         Text(
             text = stringResource(R.string.players_in_game),

@@ -83,22 +83,26 @@ class AuthRepository(
             }
 
             val takenUsers =
-                supabase.from(USERS_TABLE).select {
-                    filter {
-                        ilike("username", username)
-                    }
-                }.decodeList<User>()
+                supabase
+                    .from(USERS_TABLE)
+                    .select {
+                        filter {
+                            ilike("username", username)
+                        }
+                    }.decodeList<User>()
             if (takenUsers.isNotEmpty()) {
                 emit(AuthResponse.Failure("Username already in use"))
                 return@flow
             }
 
             val takenEmails =
-                supabase.from(USERS_TABLE).select {
-                    filter {
-                        ilike("email", email)
-                    }
-                }.decodeList<User>()
+                supabase
+                    .from(USERS_TABLE)
+                    .select {
+                        filter {
+                            ilike("email", email)
+                        }
+                    }.decodeList<User>()
             if (takenEmails.isNotEmpty()) {
                 emit(AuthResponse.Failure("Already registered email"))
                 return@flow
@@ -140,7 +144,10 @@ class AuthRepository(
         flow {
             val nonce = createNonce()
             val option =
-                GetGoogleIdOption.Builder().setServerClientId(GOOGLE_SERVER_CLIENT_ID).setNonce(nonce)
+                GetGoogleIdOption
+                    .Builder()
+                    .setServerClientId(GOOGLE_SERVER_CLIENT_ID)
+                    .setNonce(nonce)
                     .build()
             val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
             val manager = CredentialManager.create(context)
@@ -154,13 +161,19 @@ class AuthRepository(
                     this.idToken = idToken
                     provider = Google
                 }
-                supabase.auth.sessionStatus.filterIsInstance<SessionStatus.Authenticated>().first()
+                supabase.auth.sessionStatus
+                    .filterIsInstance<SessionStatus.Authenticated>()
+                    .first()
 
                 val session =
                     supabase.auth.currentSessionOrNull()
                         ?: throw IllegalStateException("No session after Google login")
                 val info = session.user!!
-                val fullName = info.userMetadata?.get("full_name").toString().trim('"')
+                val fullName =
+                    info.userMetadata
+                        ?.get("full_name")
+                        .toString()
+                        .trim('"')
                 val (fn, ln) = fullName.split(" ", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
                 val username = info.email!!.split("@")[0]
 
@@ -259,11 +272,19 @@ class AuthRepository(
         val data = session.user!!
         return User(
             id = data.id,
-            username = data.userMetadata?.get("full_name")?.toString()?.trim('"') ?: data.id,
+            username =
+                data.userMetadata
+                    ?.get("full_name")
+                    ?.toString()
+                    ?.trim('"') ?: data.id,
             isGuest =
-                supabase.from(USERS_TABLE).select {
-                    filter { eq("id", data.id) }
-                }.decodeList<User>().firstOrNull()?.isGuest ?: false,
+                supabase
+                    .from(USERS_TABLE)
+                    .select {
+                        filter { eq("id", data.id) }
+                    }.decodeList<User>()
+                    .firstOrNull()
+                    ?.isGuest ?: false,
             email = data.email,
             avatarUrl = null,
         )

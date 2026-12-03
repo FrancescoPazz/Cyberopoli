@@ -20,8 +20,8 @@ val PERIMETER_PATH: List<Int> =
         }
     }
 
-fun getAssetPositionFromPerimeterPosition(perimeterPosition: Int): Int? {
-    return when (perimeterPosition) {
+fun getAssetPositionFromPerimeterPosition(perimeterPosition: Int): Int? =
+    when (perimeterPosition) {
         // First line (top)
         in 8..12 -> perimeterPosition - BOARD_COLS
 
@@ -36,7 +36,6 @@ fun getAssetPositionFromPerimeterPosition(perimeterPosition: Int): Int? {
 
         else -> null
     }
-}
 
 val PERIMETER_CELLS: Map<Int, GameCell> =
     listOf(

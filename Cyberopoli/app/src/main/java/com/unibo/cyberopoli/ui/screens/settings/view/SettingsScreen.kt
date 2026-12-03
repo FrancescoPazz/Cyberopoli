@@ -38,7 +38,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavController
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.auth.AuthState
-import com.unibo.cyberopoli.data.models.settings.CyberopoliInstructions
+import com.unibo.cyberopoli.data.models.settings.cyberopoliInstructions
 import com.unibo.cyberopoli.ui.components.BottomBar
 import com.unibo.cyberopoli.ui.components.TopBar
 import com.unibo.cyberopoli.ui.navigation.CyberopoliRoute
@@ -58,7 +58,7 @@ fun SettingScreen(
     var showRulesDialog by remember { mutableStateOf(false) }
     var currentRulePage by remember { mutableIntStateOf(0) }
 
-    val rulesPages = CyberopoliInstructions(context)
+    val rulesPages = cyberopoliInstructions(context)
 
     if (showLogoutDialog) {
         AlertDialog(

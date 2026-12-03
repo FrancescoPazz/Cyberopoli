@@ -68,11 +68,12 @@ fun HomeScreen(
                     if (homeParams.hasUsageStatsPermission()) {
                         navController.navigate(CyberopoliRoute.Scan)
                     } else {
-                        Toast.makeText(
-                            context,
-                            context.getString(R.string.usage_access_stats),
-                            Toast.LENGTH_LONG
-                        ).show()
+                        Toast
+                            .makeText(
+                                context,
+                                context.getString(R.string.usage_access_stats),
+                                Toast.LENGTH_LONG,
+                            ).show()
                         context.openUsageAccessSettings()
                     }
                 })

@@ -29,11 +29,11 @@ const val LOBBY_MEMBERS_TABLE = "lobby_members"
 class LobbyRepository(
     private val supabase: SupabaseClient,
 ) : DomainLobbyRepository {
-    private val _lobbyStateFlow = MutableStateFlow<Lobby?>(null)
-    override val currentLobby: StateFlow<Lobby?> = _lobbyStateFlow
+    private val _currentLobby = MutableStateFlow<Lobby?>(null)
+    override val currentLobby: StateFlow<Lobby?> = _currentLobby
 
-    private val _membersStateFlow = MutableStateFlow<List<LobbyMember>>(emptyList())
-    override val currentLobbyMembers: StateFlow<List<LobbyMember>> = _membersStateFlow
+    private val _currentLobbyMembers = MutableStateFlow<List<LobbyMember>>(emptyList())
+    override val currentLobbyMembers: StateFlow<List<LobbyMember>> = _currentLobbyMembers
 
     private val userCache = mutableMapOf<String, User>()
 
@@ -44,14 +44,16 @@ class LobbyRepository(
         val lobby = Lobby(id = lobbyId, hostId = host.id, status = LobbyStatus.WAITING.value)
         try {
             val lobbyAlreadyStarted =
-                supabase.from(LOBBY_TABLE).select {
-                    filter {
-                        and {
-                            eq("id", lobbyId)
-                            eq("status", LobbyStatus.IN_PROGRESS.value)
+                supabase
+                    .from(LOBBY_TABLE)
+                    .select {
+                        filter {
+                            and {
+                                eq("id", lobbyId)
+                                eq("status", LobbyStatus.IN_PROGRESS.value)
+                            }
                         }
-                    }
-                }.decodeSingleOrNull<Lobby>()
+                    }.decodeSingleOrNull<Lobby>()
 
             if (lobbyAlreadyStarted != null) {
                 Log.w("LobbyRepository", "createOrGetLobby: Lobby already started")
@@ -59,24 +61,28 @@ class LobbyRepository(
             }
 
             var currentLobby =
-                supabase.from(LOBBY_TABLE).select {
-                    filter {
-                        and {
-                            eq("id", lobbyId)
-                            eq("status", LobbyStatus.WAITING.value)
+                supabase
+                    .from(LOBBY_TABLE)
+                    .select {
+                        filter {
+                            and {
+                                eq("id", lobbyId)
+                                eq("status", LobbyStatus.WAITING.value)
+                            }
                         }
-                    }
-                }.decodeSingleOrNull<Lobby>()
+                    }.decodeSingleOrNull<Lobby>()
 
             if (currentLobby == null) {
                 currentLobby =
-                    supabase.from(LOBBY_TABLE).insert(lobby) {
-                        select()
-                    }.decodeSingle<Lobby>()
+                    supabase
+                        .from(LOBBY_TABLE)
+                        .insert(lobby) {
+                            select()
+                        }.decodeSingle<Lobby>()
             }
-            _lobbyStateFlow.value = currentLobby
+            _currentLobby.value = currentLobby
 
-            _membersStateFlow.value = emptyList()
+            _currentLobbyMembers.value = emptyList()
 
             observeLobby()
             observeLobbyMembers()
@@ -92,20 +98,20 @@ class LobbyRepository(
         val lobbyFlow: Flow<Lobby?> =
             supabase.from(LOBBY_TABLE).selectSingleValueAsFlow(Lobby::id) {
                 and {
-                    eq("id", _lobbyStateFlow.value!!.id)
-                    eq("created_at", _lobbyStateFlow.value!!.createdAt)
+                    eq("id", _currentLobby.value!!.id)
+                    eq("created_at", _currentLobby.value!!.createdAt)
                 }
             }
         MainScope().launch {
             lobbyFlow.collect { rawLobby ->
-                _lobbyStateFlow.value = rawLobby
+                _currentLobby.value = rawLobby
             }
         }
     }
 
     @OptIn(SupabaseExperimental::class)
     private fun observeLobbyMembers() {
-        val lobbyId = _lobbyStateFlow.value!!.id
+        val lobbyId = _currentLobby.value!!.id
         val lobbyMembersFlow: Flow<List<LobbyMember>> =
             supabase.from(LOBBY_MEMBERS_TABLE).selectAsFlow(
                 primaryKey = LobbyMember::userId,
@@ -124,9 +130,11 @@ class LobbyRepository(
                 val missingIds = allIds.filterNot { userCache.containsKey(it) }
                 if (missingIds.isNotEmpty()) {
                     val fetchedUsers: List<User> =
-                        supabase.from("users").select {
-                            filter { isIn("id", missingIds) }
-                        }.decodeList<User>()
+                        supabase
+                            .from("users")
+                            .select {
+                                filter { isIn("id", missingIds) }
+                            }.decodeList<User>()
 
                     fetchedUsers.forEach { user ->
                         userCache[user.id] = user
@@ -144,7 +152,7 @@ class LobbyRepository(
                             user = userCache[raw.userId]!!,
                         )
                     }
-                _membersStateFlow.value = members
+                _currentLobbyMembers.value = members
             }
         }
     }
@@ -161,9 +169,9 @@ class LobbyRepository(
         val session = supabase.auth.currentSessionOrNull() ?: return
 
         val userId = session.user?.id
-        val lobbyId = _lobbyStateFlow.value?.id ?: return
+        val lobbyId = _currentLobby.value?.id ?: return
         val lobbyCreatedAt =
-            _lobbyStateFlow.value?.createdAt
+            _currentLobby.value?.createdAt
                 ?: throw IllegalStateException("Lobby created_at not found")
 
         try {
@@ -182,20 +190,22 @@ class LobbyRepository(
     override suspend fun fetchMembers(): List<LobbyMember> {
         try {
             val lobbyId =
-                _lobbyStateFlow.value?.id ?: throw IllegalStateException("Lobby not found")
+                _currentLobby.value?.id ?: throw IllegalStateException("Lobby not found")
             val currentLobbyCreatedAt =
-                _lobbyStateFlow.value?.createdAt
+                _currentLobby.value?.createdAt
                     ?: throw IllegalStateException("Lobby created_at not found")
 
             val raw: List<LobbyMemberRaw> =
-                supabase.from(LOBBY_MEMBERS_TABLE).select(
-                    Columns.raw("*, users(*)"),
-                ) {
-                    filter {
-                        eq("lobby_id", lobbyId)
-                        eq("lobby_created_at", currentLobbyCreatedAt)
-                    }
-                }.decodeList<LobbyMemberRaw>()
+                supabase
+                    .from(LOBBY_MEMBERS_TABLE)
+                    .select(
+                        Columns.raw("*, users(*)"),
+                    ) {
+                        filter {
+                            eq("lobby_id", lobbyId)
+                            eq("lobby_created_at", currentLobbyCreatedAt)
+                        }
+                    }.decodeList<LobbyMemberRaw>()
             val members =
                 raw.map { d ->
                     LobbyMember(
@@ -207,7 +217,7 @@ class LobbyRepository(
                         user = d.user,
                     )
                 }
-            _membersStateFlow.value = members.distinctBy { it.userId }
+            _currentLobbyMembers.value = members.distinctBy { it.userId }
             return members
         } catch (e: Exception) {
             return emptyList()
@@ -215,21 +225,28 @@ class LobbyRepository(
     }
 
     override suspend fun toggleReady(isReady: Boolean): LobbyMember {
-        val userId = supabase.auth.currentSessionOrNull()?.user?.id.toString()
+        val userId =
+            supabase.auth
+                .currentSessionOrNull()
+                ?.user
+                ?.id
+                .toString()
         val lobbyId =
-            _lobbyStateFlow.value?.id ?: throw IllegalStateException("Lobby not found")
+            _currentLobby.value?.id ?: throw IllegalStateException("Lobby not found")
         val currentLobbyCreatedAt =
-            _lobbyStateFlow.value?.createdAt
+            _currentLobby.value?.createdAt
                 ?: throw IllegalStateException("Lobby created_at not found")
         return try {
-            supabase.from(LOBBY_MEMBERS_TABLE).update(mapOf("ready" to isReady)) {
-                filter {
-                    eq("lobby_id", lobbyId)
-                    eq("lobby_created_at", currentLobbyCreatedAt)
-                    eq("user_id", userId)
-                }
-                select()
-            }.decodeSingle<LobbyMember>()
+            supabase
+                .from(LOBBY_MEMBERS_TABLE)
+                .update(mapOf("ready" to isReady)) {
+                    filter {
+                        eq("lobby_id", lobbyId)
+                        eq("lobby_created_at", currentLobbyCreatedAt)
+                        eq("user_id", userId)
+                    }
+                    select()
+                }.decodeSingle<LobbyMember>()
             fetchMembers().first { it.userId == userId }
         } catch (e: Exception) {
             Log.e("LobbyRepoImpl", "toggleReady: ${e.message}")
@@ -239,11 +256,16 @@ class LobbyRepository(
 
     override suspend fun leaveLobby(isHost: Boolean) {
         try {
-            val userId = supabase.auth.currentSessionOrNull()?.user?.id.toString()
+            val userId =
+                supabase.auth
+                    .currentSessionOrNull()
+                    ?.user
+                    ?.id
+                    .toString()
             val lobbyId =
-                _lobbyStateFlow.value?.id ?: throw IllegalStateException("Lobby not found")
+                _currentLobby.value?.id ?: throw IllegalStateException("Lobby not found")
             val createdAt =
-                _lobbyStateFlow.value?.createdAt
+                _currentLobby.value?.createdAt
                     ?: throw IllegalStateException("Lobby created_at not found")
 
             if (isHost) {
@@ -251,7 +273,7 @@ class LobbyRepository(
                 val remainingMembers = currentMembers.filter { it.userId != userId }
 
                 Log.d("LobbyRepoImpl", "leaveLobby: Remaining members: ${remainingMembers.size}")
-                Log.d("Lobby", "leasdawadaveLobby: ${_lobbyStateFlow.value}")
+                Log.d("Lobby", "leasdawadaveLobby: ${_currentLobby.value}")
 
                 if (remainingMembers.isEmpty()) {
                     supabase.from(LOBBY_TABLE).delete {
@@ -295,8 +317,8 @@ class LobbyRepository(
                 }
             }
             setInApp(false)
-            _lobbyStateFlow.value = null
-            _membersStateFlow.value = emptyList()
+            _currentLobby.value = null
+            _currentLobbyMembers.value = emptyList()
         } catch (e: Exception) {
             Log.e("LobbyRepoImpl", "leaveLobby: ${e.message}")
         }

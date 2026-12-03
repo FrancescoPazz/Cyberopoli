@@ -29,9 +29,7 @@ class LobbyViewModel(
             currentMembers.all { it.isReady }
         }
 
-    fun isHost(user: User?): Boolean {
-        return lobbyState.value?.hostId == user?.id
-    }
+    fun isHost(user: User?): Boolean = lobbyState.value?.hostId == user?.id
 
     fun startLobbyFlow(
         lobbyId: String,

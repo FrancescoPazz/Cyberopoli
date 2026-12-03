@@ -34,20 +34,21 @@ class AuthViewModel(
     ) {
         viewModelScope.launch {
             _authState.value = AuthState.Loading
-            authRepository.signIn(
-                email.trim(),
-                password,
-            ).collect { resp ->
-                when (resp) {
-                    is AuthResponse.Success -> {
-                        _authState.value = AuthState.RegistrationSuccess
-                    }
+            authRepository
+                .signIn(
+                    email.trim(),
+                    password,
+                ).collect { resp ->
+                    when (resp) {
+                        is AuthResponse.Success -> {
+                            _authState.value = AuthState.RegistrationSuccess
+                        }
 
-                    is AuthResponse.Failure -> {
-                        _authState.value = AuthState.Error(resp.message, AuthErrorContext.LOGIN)
+                        is AuthResponse.Failure -> {
+                            _authState.value = AuthState.Error(resp.message, AuthErrorContext.LOGIN)
+                        }
                     }
                 }
-            }
         }
     }
 
@@ -60,23 +61,24 @@ class AuthViewModel(
     ) {
         viewModelScope.launch {
             _authState.value = AuthState.Loading
-            authRepository.signUp(
-                name?.trim(),
-                surname?.trim(),
-                username.trim(),
-                email.trim(),
-                password,
-            ).collect { resp ->
-                when (resp) {
-                    is AuthResponse.Success -> {
-                        _authState.value = AuthState.RegistrationSuccess
-                    }
+            authRepository
+                .signUp(
+                    name?.trim(),
+                    surname?.trim(),
+                    username.trim(),
+                    email.trim(),
+                    password,
+                ).collect { resp ->
+                    when (resp) {
+                        is AuthResponse.Success -> {
+                            _authState.value = AuthState.RegistrationSuccess
+                        }
 
-                    is AuthResponse.Failure -> {
-                        _authState.value = AuthState.Error(resp.message, AuthErrorContext.SIGNUP)
+                        is AuthResponse.Failure -> {
+                            _authState.value = AuthState.Error(resp.message, AuthErrorContext.SIGNUP)
+                        }
                     }
                 }
-            }
         }
     }
 
@@ -101,29 +103,31 @@ class AuthViewModel(
     fun loginAnonymously(name: String) {
         viewModelScope.launch {
             _authState.value = AuthState.Loading
-            authRepository.signInAnonymously(
-                name.trim(),
-            ).collect { resp ->
-                when (resp) {
-                    is AuthResponse.Success -> {
-                        _authState.value = AuthState.AnonymousAuthenticated
-                    }
+            authRepository
+                .signInAnonymously(
+                    name.trim(),
+                ).collect { resp ->
+                    when (resp) {
+                        is AuthResponse.Success -> {
+                            _authState.value = AuthState.AnonymousAuthenticated
+                        }
 
-                    is AuthResponse.Failure -> {
-                        _authState.value =
-                            AuthState.Error(resp.message, AuthErrorContext.ANONYMOUS_LOGIN)
+                        is AuthResponse.Failure -> {
+                            _authState.value =
+                                AuthState.Error(resp.message, AuthErrorContext.ANONYMOUS_LOGIN)
+                        }
                     }
                 }
-            }
         }
     }
 
     fun sendPasswordReset(email: String) {
         viewModelScope.launch {
             val resp =
-                authRepository.resetPassword(
-                    email.trim(),
-                ).single()
+                authRepository
+                    .resetPassword(
+                        email.trim(),
+                    ).single()
             if (resp is AuthResponse.Success) {
                 _authState.value = AuthState.Unauthenticated
             } else if (resp is AuthResponse.Failure) {
@@ -141,10 +145,11 @@ class AuthViewModel(
     ) {
         viewModelScope.launch {
             val ok =
-                authRepository.sendOtp(
-                    email.trim(),
-                    otp.trim(),
-                ).single()
+                authRepository
+                    .sendOtp(
+                        email.trim(),
+                        otp.trim(),
+                    ).single()
             if (ok is AuthResponse.Success) {
                 emailForgotPassword.value = email
                 _authState.value = AuthState.Authenticated

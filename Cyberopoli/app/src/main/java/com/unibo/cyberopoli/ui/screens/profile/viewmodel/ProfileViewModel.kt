@@ -107,7 +107,5 @@ class ProfileViewModel(
         }
     }
 
-    fun hasUsageStatsPermission(): Boolean {
-        return usageStatsHelper.hasUsageStatsPermission()
-    }
+    fun hasUsageStatsPermission(): Boolean = usageStatsHelper.hasUsageStatsPermission()
 }

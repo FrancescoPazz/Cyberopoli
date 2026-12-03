@@ -79,7 +79,8 @@ fun ARBox(players: List<GamePlayer>?) {
             with(density) {
                 configuration.screenWidthDp.dp.toPx() / 2f to configuration.screenHeightDp.dp.toPx() / 2f
             }
-        frame.hitTest(centerX, centerY)
+        frame
+            .hitTest(centerX, centerY)
             .firstOrNull { it.isValid(depthPoint = false, point = false) }
             ?.createAnchorOrNull()
             ?.let { anchor ->

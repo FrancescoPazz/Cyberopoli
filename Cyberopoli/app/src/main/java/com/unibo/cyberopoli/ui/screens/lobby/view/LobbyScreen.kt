@@ -83,11 +83,12 @@ fun LobbyScreen(
             contentAlignment = Alignment.Center,
         ) {
             if (lobbyParams.lobbyAlreadyStarted.value) {
-                Toast.makeText(
-                    navController.context,
-                    resources.getString(R.string.lobby_already_started),
-                    Toast.LENGTH_SHORT,
-                ).show()
+                Toast
+                    .makeText(
+                        navController.context,
+                        resources.getString(R.string.lobby_already_started),
+                        Toast.LENGTH_SHORT,
+                    ).show()
                 navController.navigate(CyberopoliRoute.Home) {
                     launchSingleTop = true
                     restoreState = true

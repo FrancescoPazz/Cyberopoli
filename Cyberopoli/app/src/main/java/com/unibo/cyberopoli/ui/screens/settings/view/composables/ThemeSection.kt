@@ -42,8 +42,7 @@ fun ThemeSection(
                         selected = theme == currentTheme,
                         onClick = { onThemeSelected(theme) },
                         role = Role.RadioButton,
-                    )
-                    .padding(horizontal = 16.dp),
+                    ).padding(horizontal = 16.dp),
         ) {
             RadioButton(
                 selected = theme == currentTheme,

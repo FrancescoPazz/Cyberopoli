@@ -6,4 +6,3 @@ data class ContentPublicationOption(
     val cost: Int,
     val durationTurns: Int,
 )
-

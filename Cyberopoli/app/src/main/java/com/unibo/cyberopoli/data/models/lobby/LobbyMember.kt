@@ -1,10 +1,10 @@
 package com.unibo.cyberopoli.data.models.lobby
 
 import com.unibo.cyberopoli.data.models.auth.User
-import kotlin.time.Clock
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import kotlin.time.Clock
 
 @Serializable
 data class LobbyMemberRaw(

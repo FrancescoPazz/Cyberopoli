@@ -78,26 +78,29 @@ fun ChangePasswordSection(
                         currentPassword.value,
                         newPassword.value,
                         {
-                            Toast.makeText(
-                                context,
-                                resources.getString(R.string.change_success),
-                                Toast.LENGTH_SHORT,
-                            ).show()
+                            Toast
+                                .makeText(
+                                    context,
+                                    resources.getString(R.string.change_success),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                         },
                         {
-                            Toast.makeText(
-                                context,
-                                resources.getString(R.string.change_fail),
-                                Toast.LENGTH_SHORT,
-                            ).show()
+                            Toast
+                                .makeText(
+                                    context,
+                                    resources.getString(R.string.change_fail),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                         },
                     )
                 } else {
-                    Toast.makeText(
-                        context,
-                        resources.getString(R.string.password_not_match),
-                        Toast.LENGTH_SHORT,
-                    ).show()
+                    Toast
+                        .makeText(
+                            context,
+                            resources.getString(R.string.password_not_match),
+                            Toast.LENGTH_SHORT,
+                        ).show()
                 }
             },
             colors =

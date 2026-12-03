@@ -35,10 +35,9 @@ object PlayerColorUtils {
 
     private val shuffledColors = predefinedColors.shuffled()
 
-    fun getPlayerColor(player: GamePlayer): Color {
-        return playerColors.getOrPut(player.userId) {
+    fun getPlayerColor(player: GamePlayer): Color =
+        playerColors.getOrPut(player.userId) {
             val colorIndex = playerColors.size % shuffledColors.size
             shuffledColors[colorIndex]
         }
-    }
 }

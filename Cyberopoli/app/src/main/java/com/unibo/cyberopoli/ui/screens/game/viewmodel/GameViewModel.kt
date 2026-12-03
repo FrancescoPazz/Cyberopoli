@@ -58,7 +58,7 @@ class GameViewModel(
     private val events: StateFlow<List<GameEvent>> = gameRepository.currentGameEvents
     private val assets: StateFlow<List<GameAsset>> = gameRepository.currentGameAssets
 
-    private val _subscriptions = MutableStateFlow<List<GameTypeCell>>(emptyList())
+    private val subscriptions = MutableStateFlow<List<GameTypeCell>>(emptyList())
 
     private val _startAnimation = MutableStateFlow(false)
     val startAnimation: StateFlow<Boolean> = _startAnimation
@@ -78,10 +78,10 @@ class GameViewModel(
     private val _gameOver = mutableStateOf(false)
     val gameOver: State<Boolean> = _gameOver
 
-    private val _skipNext = MutableStateFlow(false)
-    private val _hasVpn = MutableStateFlow(false)
-    private val _playersBlocked = MutableStateFlow<Set<GamePlayer>>(emptySet())
-    private val _previousTurn = MutableStateFlow<String?>(null)
+    private val skipNext = MutableStateFlow(false)
+    private val hasVpn = MutableStateFlow(false)
+    private val playersBlocked = MutableStateFlow<Set<GamePlayer>>(emptySet())
+    private val previousTurn = MutableStateFlow<String?>(null)
 
     private val rollDiceAction =
         GameAction(
@@ -114,21 +114,24 @@ class GameViewModel(
         }
         // Initial turn logic
         viewModelScope.launch {
-            player.combine(game) { playerValue, gameValue -> // Game Flow
-                Pair(playerValue, gameValue)
-            }.filterNotNull().filter { (p, g) -> p != null && g != null }
+            player
+                .combine(game) { playerValue, gameValue ->
+                    // Game Flow
+                    Pair(playerValue, gameValue)
+                }.filterNotNull()
+                .filter { (p, g) -> p != null && g != null }
                 .onEach { (currentPlayer, currentGame) ->
 
                     val isMyTurn = currentGame!!.turn == currentPlayer?.userId
                     val currentActionId = _actionsPermitted.value.firstOrNull()?.id
-                    val turnChanged = _previousTurn.value != currentGame.turn
+                    val turnChanged = previousTurn.value != currentGame.turn
 
                     if (turnChanged) {
-                        _previousTurn.value = currentGame.turn
+                        previousTurn.value = currentGame.turn
 
                         if (isMyTurn) {
-                            if (_skipNext.value) {
-                                _skipNext.value = false
+                            if (skipNext.value) {
+                                skipNext.value = false
                                 _actionsPermitted.value = listOf(waitTurnAction)
                                 _dialog.value =
                                     GameDialogData.Alert(
@@ -156,7 +159,10 @@ class GameViewModel(
         }
 
         viewModelScope.launch {
-            lobby.filterNotNull().map { it.status }.distinctUntilChanged()
+            lobby
+                .filterNotNull()
+                .map { it.status }
+                .distinctUntilChanged()
                 .onEach { newStatus ->
                     if (newStatus == LobbyStatus.FINISHED.value) {
                         _gameOver.value = true
@@ -173,7 +179,9 @@ class GameViewModel(
         }
 
         viewModelScope.launch {
-            events.filterNotNull().distinctUntilChanged()
+            events
+                .filterNotNull()
+                .distinctUntilChanged()
                 .collect { events ->
                     Log.d("GameViewModel", "GameEvents: $events")
                     val latestEvent = events.lastOrNull() ?: return@collect
@@ -181,13 +189,15 @@ class GameViewModel(
                         latestEvent.recipientUserId == player.value?.userId &&
                         latestEvent.senderUserId != player.value?.userId
                     ) {
-                        _skipNext.value = true
+                        skipNext.value = true
                     }
                 }
         }
 
         viewModelScope.launch {
-            assets.filterNotNull().distinctUntilChanged()
+            assets
+                .filterNotNull()
+                .distinctUntilChanged()
                 .collect { assets ->
                     Log.d("GameViewModel", "GameAssets: $assets")
                     syncBoardWithActiveAssets()
@@ -195,7 +205,9 @@ class GameViewModel(
         }
 
         viewModelScope.launch {
-            players.filterNotNull().distinctUntilChanged()
+            players
+                .filterNotNull()
+                .distinctUntilChanged()
                 .collect { currentPlayers ->
                     Log.d("GameViewModel", "GamePlayers: $currentPlayers")
                     syncBoardWithActiveAssets()
@@ -209,11 +221,11 @@ class GameViewModel(
         _diceRoll.value = null
         _dialog.value = null
         _isLoadingQuestion.value = false
-        _skipNext.value = false
-        _hasVpn.value = false
-        _playersBlocked.value = emptySet()
-        _previousTurn.value = null
-        _subscriptions.value = emptyList()
+        skipNext.value = false
+        hasVpn.value = false
+        playersBlocked.value = emptySet()
+        previousTurn.value = null
+        subscriptions.value = emptyList()
         _actionsPermitted.value = emptyList()
         cells.value = createBoard()
     }
@@ -357,7 +369,7 @@ class GameViewModel(
         val gameTypeCell = gameCell.type
         val currentAssets = assets.value
         val isCellOwned = currentAssets.any { it.cellId.toString() == gameCell.id }
-        val amISubscribe = _subscriptions.value.contains(gameTypeCell)
+        val amISubscribe = subscriptions.value.contains(gameTypeCell)
         val amIOwner = currentAssets.any { it.cellId.toString() == gameCell.id && it.ownerId == player.value?.userId }
 
         viewModelScope.launch {
@@ -397,7 +409,7 @@ class GameViewModel(
                 }
 
                 GameTypeCell.VPN -> {
-                    _hasVpn.value = true
+                    hasVpn.value = true
                     gameRepository.addGameEvent(
                         GameEvent(
                             lobbyId = game.value!!.lobbyId,
@@ -480,7 +492,7 @@ class GameViewModel(
                                 )
                         }
                     } else if (!amIOwner) {
-                        if (_hasVpn.value) {
+                        if (hasVpn.value) {
                             _dialog.value =
                                 GameDialogData.Alert(
                                     titleRes = R.string.get_vpn,
@@ -488,11 +500,12 @@ class GameViewModel(
                                 )
                         } else {
                             val cellOwnerId =
-                                assets.value.firstOrNull { asset ->
-                                    asset.cellId.toString() == gameCell.id
-                                }?.ownerId ?: return@launch
+                                assets.value
+                                    .firstOrNull { asset ->
+                                        asset.cellId.toString() == gameCell.id
+                                    }?.ownerId ?: return@launch
 
-                            val isOwnerBlocked = _playersBlocked.value.any { it.userId == cellOwnerId }
+                            val isOwnerBlocked = playersBlocked.value.any { it.userId == cellOwnerId }
 
                             if (isOwnerBlocked) {
                                 _dialog.value =
@@ -556,7 +569,7 @@ class GameViewModel(
                             titleRes = R.string.block_player_choice,
                             players = it,
                             helpTitleRes = R.string.block_content_tooltip_title,
-                            helpMessageRes = R.string.block_content_tooltip_description
+                            helpMessageRes = R.string.block_content_tooltip_description,
                         )
                     }
             }
@@ -588,7 +601,7 @@ class GameViewModel(
                         titleRes = R.string.broken_router,
                         messageRes = R.string.broken_router_desc,
                     )
-                _skipNext.value = true
+                skipNext.value = true
             }
 
             else -> {
@@ -608,7 +621,7 @@ class GameViewModel(
             }
             updatePlayerScore(+10)
 
-            _hasVpn.value = false
+            hasVpn.value = false
             gameRepository.removeGameEvent(
                 GameEvent(
                     lobbyId = game.value!!.lobbyId,
@@ -664,11 +677,14 @@ class GameViewModel(
 
     private fun confirmBlock(target: GamePlayer) {
         viewModelScope.launch {
-            val eventType = if (_dialog.value is GameDialogData.BlockChoice && (_dialog.value as GameDialogData.BlockChoice).helpMessageRes != null) {
-                GameTypeCell.BLOCK_CONTENT
-            } else {
-                GameTypeCell.BLOCK_PLAYER
-            }
+            val eventType =
+                if (_dialog.value is GameDialogData.BlockChoice &&
+                    (_dialog.value as GameDialogData.BlockChoice).helpMessageRes != null
+                ) {
+                    GameTypeCell.BLOCK_CONTENT
+                } else {
+                    GameTypeCell.BLOCK_PLAYER
+                }
 
             gameRepository.addGameEvent(
                 GameEvent(
@@ -681,7 +697,7 @@ class GameViewModel(
                 ),
             )
             if (eventType == GameTypeCell.BLOCK_CONTENT) {
-                _playersBlocked.value += target
+                playersBlocked.value += target
             }
             endTurn()
         }
@@ -754,7 +770,7 @@ class GameViewModel(
                         return@launch
                     }
 
-                    _subscriptions.value += player.value?.let { PERIMETER_CELLS[it.cellPosition]?.type }!!
+                    subscriptions.value += player.value?.let { PERIMETER_CELLS[it.cellPosition]?.type }!!
                     _actionsPermitted.value =
                         listOf(
                             passTurnAction,

@@ -3,7 +3,7 @@ package com.unibo.cyberopoli.data.models.settings
 import android.content.Context
 import com.unibo.cyberopoli.R
 
-fun CyberopoliInstructions(context: Context) =
+fun cyberopoliInstructions(context: Context) =
     listOf(
         Pair(
             context.getString(R.string.instruction_game_title),

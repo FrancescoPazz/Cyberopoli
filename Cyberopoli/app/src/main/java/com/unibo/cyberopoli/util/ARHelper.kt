@@ -1,7 +1,7 @@
 package com.unibo.cyberopoli.util
 
-fun getOffsetForPerimeterIndex(perimeterIndex: Int): Pair<Float, Float> {
-    return when (perimeterIndex) {
+fun getOffsetForPerimeterIndex(perimeterIndex: Int): Pair<Float, Float> =
+    when (perimeterIndex) {
         // First line
         8 -> Pair(-0.066f, -0.0652f)
         9 -> Pair(-0.03675f, -0.0652f)
@@ -28,4 +28,3 @@ fun getOffsetForPerimeterIndex(perimeterIndex: Int): Pair<Float, Float> {
 
         else -> Pair(0f, 0f)
     }
-}

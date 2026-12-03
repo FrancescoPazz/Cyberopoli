@@ -48,7 +48,7 @@ fun GameDialog(
                 TextButton(onClick = { showHelp.value = false }) {
                     Text("OK")
                 }
-            }
+            },
         )
     }
 
@@ -69,21 +69,22 @@ fun GameDialog(
                 Box(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         title,
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .padding(horizontal = 32.dp),
+                        modifier =
+                            Modifier
+                                .align(Alignment.Center)
+                                .padding(horizontal = 32.dp),
                         color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.titleMedium,
                     )
                     if (helpMessage != null) {
                         IconButton(
                             onClick = { showHelp.value = true },
-                            modifier = Modifier.align(Alignment.TopEnd).size(24.dp)
+                            modifier = Modifier.align(Alignment.TopEnd).size(24.dp),
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Info,
                                 contentDescription = "Help",
-                                tint = MaterialTheme.colorScheme.primary
+                                tint = MaterialTheme.colorScheme.primary,
                             )
                         }
                     }

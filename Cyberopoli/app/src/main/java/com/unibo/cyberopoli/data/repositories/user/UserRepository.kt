@@ -20,11 +20,13 @@ class UserRepository(
             supabase.auth.currentUserOrNull()?.id
                 ?: throw IllegalStateException("User not logged in")
         return try {
-            supabase.from("users").select {
-                filter {
-                    eq("id", userId)
-                }
-            }.decodeSingle<User>()
+            supabase
+                .from("users")
+                .select {
+                    filter {
+                        eq("id", userId)
+                    }
+                }.decodeSingle<User>()
         } catch (e: Exception) {
             Log.e("UserRepository", "Exception loading user data", e)
             throw e
@@ -59,12 +61,14 @@ class UserRepository(
     ) {
         val userId = supabase.auth.currentUserOrNull()?.id ?: return
         try {
-            supabase.from("users").update(mapOf("name" to newName, "surname" to newSurname)) {
-                filter {
-                    eq("id", userId)
-                }
-                select()
-            }.decodeSingle<User>()
+            supabase
+                .from("users")
+                .update(mapOf("name" to newName, "surname" to newSurname)) {
+                    filter {
+                        eq("id", userId)
+                    }
+                    select()
+                }.decodeSingle<User>()
         } catch (e: Exception) {
             Log.e("UserRepository", "Error loading user data", e)
         }
