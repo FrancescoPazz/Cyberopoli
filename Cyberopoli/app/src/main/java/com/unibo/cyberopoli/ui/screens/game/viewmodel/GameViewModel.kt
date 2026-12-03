@@ -317,39 +317,42 @@ class GameViewModel(
         _isActionInProgress.value = true
 
         viewModelScope.launch {
-            val currentPlayer = player.value ?: return@launch
-            val me =
-                players.value.firstOrNull { it.userId == currentPlayer.userId } ?: return@launch
+            // Always unlock the board, also when the move is not possible.
+            try {
+                val currentPlayer = player.value ?: return@launch
+                val me =
+                    players.value.firstOrNull { it.userId == currentPlayer.userId } ?: return@launch
 
-            val oldCellPosition = me.cellPosition
-            val diceRolled = _diceRoll.value ?: 0
-            if (diceRolled <= 0) return@launch
+                val oldCellPosition = me.cellPosition
+                val diceRolled = _diceRoll.value ?: 0
+                if (diceRolled <= 0) return@launch
 
-            val path = PERIMETER_PATH
-            val oldPathIndex = path.indexOf(oldCellPosition)
-            if (oldPathIndex == -1) return@launch
+                val path = PERIMETER_PATH
+                val oldPathIndex = path.indexOf(oldCellPosition)
+                if (oldPathIndex == -1) return@launch
 
-            val steps =
-                (1..diceRolled).map { step ->
-                    path[(oldPathIndex + step) % path.size]
+                val steps =
+                    (1..diceRolled).map { step ->
+                        path[(oldPathIndex + step) % path.size]
+                    }
+
+                val animationDelayMs = 200L
+                for (newPos in steps) {
+                    gameRepository.updatePlayerPosition(newPos)
+                    checkAndReleaseAssetAt(newPos, currentPlayer.userId)
+                    delay(animationDelayMs)
                 }
 
-            val animationDelayMs = 200L
-            for (newPos in steps) {
-                gameRepository.updatePlayerPosition(newPos)
-                checkAndReleaseAssetAt(newPos, currentPlayer.userId)
-                delay(animationDelayMs)
+                if (oldPathIndex + diceRolled >= path.size) {
+                    increasePlayerRound()
+                }
+
+                PERIMETER_CELLS[steps.last()]?.let { landedCell ->
+                    handleLanding(landedCell)
+                } ?: Log.e("GameViewModel", "Landed on a cell not in PERIMETER_CELLS: ${steps.last()}")
+            } finally {
+                _isActionInProgress.value = false
             }
-
-            if (oldPathIndex + diceRolled >= path.size) {
-                increasePlayerRound()
-            }
-
-            PERIMETER_CELLS[steps.last()]?.let { landedCell ->
-                handleLanding(landedCell)
-            } ?: Log.e("GameViewModel", "Landed on a cell not in PERIMETER_CELLS: ${steps.last()}")
-
-            _isActionInProgress.value = false
         }
     }
 
