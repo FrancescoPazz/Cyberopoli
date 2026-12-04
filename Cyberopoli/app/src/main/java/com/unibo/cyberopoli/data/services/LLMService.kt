@@ -2,6 +2,7 @@ package com.unibo.cyberopoli.data.services
 
 import android.util.Log
 import io.ktor.client.HttpClient
+import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -15,7 +16,7 @@ import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.utils.io.ByteReadChannel
-import io.ktor.utils.io.readUTF8Line
+import io.ktor.utils.io.readLine
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -23,9 +24,10 @@ import kotlinx.serialization.json.jsonPrimitive
 
 class LLMService(
     private val baseUrl: String = "http://81.57.105.89:9080",
+    engine: HttpClientEngine = OkHttp.create(),
 ) {
     private val client =
-        HttpClient(OkHttp) {
+        HttpClient(engine) {
             install(Logging) {
                 logger =
                     object : io.ktor.client.plugins.logging.Logger {
@@ -66,21 +68,21 @@ class LLMService(
 
         if (!response.status.isSuccess()) {
             val err = response.bodyAsText()
-            throw RuntimeException("Ollama API error ${response.status}: $err")
+            error("Ollama API error ${response.status}: $err")
         }
 
         val channel: ByteReadChannel = response.bodyAsChannel()
         val sb = StringBuilder()
 
         while (!channel.isClosedForRead) {
-            val line = channel.readUTF8Line() ?: break
-            if (line.isBlank()) continue
-
-            try {
-                val jsonObj = Json.parseToJsonElement(line).jsonObject
-                val fragment = jsonObj["response"]?.jsonPrimitive?.content ?: ""
-                sb.append(fragment)
-            } catch (_: Exception) {
+            val line = channel.readLine() ?: break
+            if (line.isNotBlank()) {
+                try {
+                    val jsonObj = Json.parseToJsonElement(line).jsonObject
+                    val fragment = jsonObj["response"]?.jsonPrimitive?.content ?: ""
+                    sb.append(fragment)
+                } catch (_: Exception) {
+                }
             }
         }
 

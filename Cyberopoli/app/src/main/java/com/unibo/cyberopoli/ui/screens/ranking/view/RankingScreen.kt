@@ -26,6 +26,8 @@ import com.unibo.cyberopoli.ui.screens.ranking.view.composables.RankingListCard
 import com.unibo.cyberopoli.ui.screens.ranking.view.composables.Top3RankingSection
 import com.unibo.cyberopoli.ui.screens.ranking.viewmodel.RankingParams
 
+private const val PODIUM_SIZE = 3
+
 @Composable
 fun RankingScreen(
     navController: NavController,
@@ -57,8 +59,8 @@ fun RankingScreen(
                     )
                 }
             } else {
-                val top3 = rankingData.take(3)
-                val others = rankingData.drop(3)
+                val top3 = rankingData.take(PODIUM_SIZE)
+                val others = rankingData.drop(PODIUM_SIZE)
 
                 Column(
                     modifier =

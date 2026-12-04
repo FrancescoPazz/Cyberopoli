@@ -5,10 +5,9 @@ import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -40,37 +39,8 @@ import com.unibo.cyberopoli.ui.screens.settings.view.SettingScreen
 import com.unibo.cyberopoli.ui.screens.settings.viewmodel.SettingsParams
 import com.unibo.cyberopoli.ui.screens.settings.viewmodel.SettingsViewModel
 import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
-import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.KoinContext
-import java.util.Locale
 import java.util.UUID
-
-sealed interface CyberopoliRoute {
-    @Serializable
-    data object Auth : CyberopoliRoute
-
-    @Serializable
-    data object Scan : CyberopoliRoute
-
-    @Serializable
-    data object Settings : CyberopoliRoute
-
-    @Serializable
-    data object Home : CyberopoliRoute
-
-    @Serializable
-    data object Profile : CyberopoliRoute
-
-    @Serializable
-    data object Ranking : CyberopoliRoute
-
-    @Serializable
-    data object Lobby : CyberopoliRoute
-
-    @Serializable
-    data object Game : CyberopoliRoute
-}
 
 @RequiresApi(Build.VERSION_CODES.Q)
 @Composable
@@ -82,52 +52,44 @@ fun CyberopoliNavGraph(navController: NavHostController) {
     val lobbyViewModel = koinViewModel<LobbyViewModel>()
     val gameViewModel = koinViewModel<GameViewModel>()
 
-    val authState = authViewModel.authState.observeAsState()
-    val scannedValue = scanViewModel.scannedValue.observeAsState()
-    val language = settingsViewModel.language.collectAsStateWithLifecycle()
+    val authState = authViewModel.authState.collectAsStateWithLifecycle()
+    val scannedValue = scanViewModel.scannedValue.collectAsStateWithLifecycle()
     val themeState by settingsViewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val navigationState = rememberSaveableStateHolder()
 
-    KoinContext {
-        LaunchedEffect(language.value) {
-            val locale = Locale(language.value)
-            Locale.setDefault(locale)
-            val config = context.resources.configuration
-            config.setLocale(locale)
-            context.resources.updateConfiguration(config, context.resources.displayMetrics)
+    CyberopoliTheme(
+        darkTheme =
+            when (themeState.theme) {
+                Theme.Light -> false
+                Theme.Dark -> true
+                Theme.System -> isSystemInDarkTheme()
+            },
+    ) {
+        if (authState.value == AuthState.Loading) {
+            LoadingScreen()
+            return@CyberopoliTheme
         }
 
-        CyberopoliTheme(
-            darkTheme =
-                when (themeState.theme) {
-                    Theme.Light -> false
-                    Theme.Dark -> true
-                    Theme.System -> isSystemInDarkTheme()
-                },
-        ) {
-            if (authState.value == null || authState.value == AuthState.Loading) {
-                LoadingScreen()
-                return@CyberopoliTheme
-            }
-
-            val startRoute =
-                when (authState.value) {
-                    is AuthState.Authenticated -> {
+        val startRoute =
+            when (authState.value) {
+                is AuthState.Authenticated -> {
+                    LaunchedEffect(Unit) {
+                        profileViewModel.getUser()
+                    }
+                    CyberopoliRoute.Home
+                }
+                else -> {
+                    if (authState.value is AuthState.AnonymousAuthenticated) {
                         LaunchedEffect(Unit) {
                             profileViewModel.getUser()
                         }
-                        CyberopoliRoute.Home
                     }
-                    else -> {
-                        if (authState.value is AuthState.AnonymousAuthenticated) {
-                            LaunchedEffect(Unit) {
-                                profileViewModel.getUser()
-                            }
-                        }
-                        CyberopoliRoute.Auth
-                    }
+                    CyberopoliRoute.Auth
                 }
+            }
 
+        // Keeps what the screens saved (e.g. typed text) while the loading screen briefly replaces them.
+        navigationState.SaveableStateProvider("navigation") {
             NavHost(
                 navController = navController,
                 startDestination = startRoute,
@@ -138,7 +100,7 @@ fun CyberopoliNavGraph(navController: NavHostController) {
                         AuthParams(
                             login = authViewModel::login,
                             signUp = authViewModel::signUp,
-                            authState = authViewModel.authState.observeAsState(),
+                            authState = authState,
                             loginGoogleUser = authViewModel::loginGoogle,
                             loginAnonymously = authViewModel::loginAnonymously,
                             sendPasswordReset = authViewModel::sendPasswordReset,
@@ -161,7 +123,7 @@ fun CyberopoliNavGraph(navController: NavHostController) {
                         SettingsParams(
                             themeState = themeState,
                             logout = authViewModel::logout,
-                            authState = authViewModel.authState,
+                            authState = authState,
                             changeTheme = settingsViewModel::changeTheme,
                             language = settingsViewModel.language,
                             changeLanguage = settingsViewModel::changeLanguage,
@@ -204,7 +166,7 @@ fun CyberopoliNavGraph(navController: NavHostController) {
                 composable<CyberopoliRoute.Lobby> {
                     val isGuest = profileViewModel.user.value?.isGuest ?: true
                     val members by lobbyViewModel.membersState.collectAsStateWithLifecycle()
-                    val lobbyCode = scannedValue.value ?: throw IllegalStateException("Scanned value is null")
+                    val lobbyCode = scannedValue.value ?: error("Scanned value is null")
                     LobbyScreen(
                         navController,
                         LobbyParams(
@@ -257,7 +219,7 @@ fun CyberopoliNavGraph(navController: NavHostController) {
                                 startGame = gameViewModel::startGame,
                                 movePlayer = gameViewModel::movePlayer,
                                 leaveLobby = lobbyViewModel::leaveLobby,
-                                currentTurnIndex = derivedStateOf { turnIndex },
+                                currentTurnIndex = rememberUpdatedState(turnIndex),
                                 onResultDismiss = gameViewModel::onResultDismiss,
                                 refreshUserData = profileViewModel::refreshUserData,
                                 updatePlayerScore = gameViewModel::updatePlayerScore,

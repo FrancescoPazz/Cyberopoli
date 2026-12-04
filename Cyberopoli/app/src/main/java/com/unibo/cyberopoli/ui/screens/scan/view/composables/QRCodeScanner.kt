@@ -56,8 +56,10 @@ fun QRCodeScanner(onQRCodeScanned: (String) -> Unit) {
                 }
 
             val analysisUseCase =
-                ImageAnalysis.Builder()
-                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
+                ImageAnalysis
+                    .Builder()
+                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                    .build()
                     .also { analysis ->
                         analysis.setAnalyzer(
                             executor,

@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.unibo.cyberopoli.R
@@ -46,7 +47,7 @@ fun MostUsedAppsChart(
                         style = MaterialTheme.typography.bodyLarge,
                     )
                     Text(
-                        text = String.format("%.1f h", hours),
+                        text = String.format(LocalLocale.current.platformLocale, "%.1f h", hours),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }

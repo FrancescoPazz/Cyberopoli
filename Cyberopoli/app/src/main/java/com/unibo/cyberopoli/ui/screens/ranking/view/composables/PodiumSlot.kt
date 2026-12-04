@@ -32,6 +32,9 @@ import androidx.compose.ui.unit.sp
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.auth.User
 
+private val PODIUM_HEIGHTS = listOf(120.dp, 90.dp, 60.dp)
+private val DEFAULT_PODIUM_HEIGHT = 40.dp
+
 @SuppressLint("DiscouragedApi")
 @Composable
 fun PodiumSlot(
@@ -42,13 +45,7 @@ fun PodiumSlot(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val podiumHeight =
-        when (rank) {
-            1 -> 120.dp
-            2 -> 90.dp
-            3 -> 60.dp
-            else -> 40.dp
-        }
+    val podiumHeight = PODIUM_HEIGHTS.getOrElse(rank - 1) { DEFAULT_PODIUM_HEIGHT }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,

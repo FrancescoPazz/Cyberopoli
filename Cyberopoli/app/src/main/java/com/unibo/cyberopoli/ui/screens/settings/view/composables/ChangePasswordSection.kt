@@ -17,9 +17,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.ui.components.CyberOutlinedTextField
@@ -30,6 +30,7 @@ fun ChangePasswordSection(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val currentPassword = remember { mutableStateOf("") }
     val newPassword = remember { mutableStateOf("") }
     val confirmPassword = remember { mutableStateOf("") }
@@ -47,7 +48,7 @@ fun ChangePasswordSection(
             value = currentPassword,
             imageVector = Icons.Default.Lock,
             placeholder = stringResource(R.string.old_password),
-            visualTransformation = PasswordVisualTransformation(),
+            isPassword = true,
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -56,7 +57,7 @@ fun ChangePasswordSection(
             value = newPassword,
             imageVector = Icons.Default.Lock,
             placeholder = stringResource(R.string.password),
-            visualTransformation = PasswordVisualTransformation(),
+            isPassword = true,
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -65,38 +66,41 @@ fun ChangePasswordSection(
             value = confirmPassword,
             imageVector = Icons.Default.Lock,
             placeholder = stringResource(R.string.password_confirm),
-            visualTransformation = PasswordVisualTransformation(),
+            isPassword = true,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(
             onClick = {
-                if (newPassword == confirmPassword) {
+                if (newPassword.value == confirmPassword.value) {
                     updatePasswordWithOldPassword(
                         currentPassword.value,
                         newPassword.value,
                         {
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.change_success),
-                                Toast.LENGTH_SHORT,
-                            ).show()
+                            Toast
+                                .makeText(
+                                    context,
+                                    resources.getString(R.string.change_success),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                         },
                         {
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.change_fail),
-                                Toast.LENGTH_SHORT,
-                            ).show()
+                            Toast
+                                .makeText(
+                                    context,
+                                    resources.getString(R.string.change_fail),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                         },
                     )
                 } else {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.password_not_match),
-                        Toast.LENGTH_SHORT,
-                    ).show()
+                    Toast
+                        .makeText(
+                            context,
+                            resources.getString(R.string.password_not_match),
+                            Toast.LENGTH_SHORT,
+                        ).show()
                 }
             },
             colors =

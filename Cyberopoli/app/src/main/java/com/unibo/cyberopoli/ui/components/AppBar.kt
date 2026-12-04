@@ -74,7 +74,7 @@ fun TopBar(
             }
         },
         colors =
-            TopAppBarDefaults.centerAlignedTopAppBarColors(
+            TopAppBarDefaults.topAppBarColors(
                 containerColor =
                     if (currentRoute == CyberopoliRoute.Auth.toString()) {
                         MaterialTheme.colorScheme.background

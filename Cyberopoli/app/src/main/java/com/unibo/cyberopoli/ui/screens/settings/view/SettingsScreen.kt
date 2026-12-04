@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,7 +38,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavController
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.auth.AuthState
-import com.unibo.cyberopoli.data.models.settings.CyberopoliInstructions
+import com.unibo.cyberopoli.data.models.settings.cyberopoliInstructions
 import com.unibo.cyberopoli.ui.components.BottomBar
 import com.unibo.cyberopoli.ui.components.TopBar
 import com.unibo.cyberopoli.ui.navigation.CyberopoliRoute
@@ -53,11 +54,11 @@ fun SettingScreen(
 ) {
     val context = LocalContext.current
     var showLogoutDialog by remember { mutableStateOf(false) }
-    var showLanguageDialog by remember { mutableStateOf(false) }
+    var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
     var showRulesDialog by remember { mutableStateOf(false) }
     var currentRulePage by remember { mutableIntStateOf(0) }
 
-    val rulesPages = CyberopoliInstructions(context)
+    val rulesPages = cyberopoliInstructions(context)
 
     if (showLogoutDialog) {
         AlertDialog(

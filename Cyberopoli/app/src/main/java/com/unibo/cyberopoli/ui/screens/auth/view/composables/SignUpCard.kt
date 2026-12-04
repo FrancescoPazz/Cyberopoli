@@ -13,11 +13,10 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.auth.AuthState
@@ -34,12 +33,12 @@ fun SignUpCard(
         password: String,
     ) -> Unit,
 ) {
-    val name = remember { mutableStateOf("") }
-    val surname = remember { mutableStateOf("") }
-    val username = remember { mutableStateOf("") }
-    val email = remember { mutableStateOf("") }
-    val password = remember { mutableStateOf("") }
-    val confirmPassword = remember { mutableStateOf("") }
+    val name = rememberSaveable { mutableStateOf("") }
+    val surname = rememberSaveable { mutableStateOf("") }
+    val username = rememberSaveable { mutableStateOf("") }
+    val email = rememberSaveable { mutableStateOf("") }
+    val password = rememberSaveable { mutableStateOf("") }
+    val confirmPassword = rememberSaveable { mutableStateOf("") }
     val passwordsMatch = password.value.isNotBlank() && password.value == confirmPassword.value
 
     Column(
@@ -92,7 +91,7 @@ fun SignUpCard(
             placeholder = stringResource(R.string.password),
             imageVector = Icons.Default.Lock,
             singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
+            isPassword = true,
             isRequired = true,
         )
 
@@ -103,7 +102,7 @@ fun SignUpCard(
             placeholder = stringResource(R.string.password_confirm),
             imageVector = Icons.Default.Lock,
             singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
+            isPassword = true,
             isRequired = true,
         )
 

@@ -11,21 +11,21 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.TabRowDefaults.SecondaryIndicator
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -53,8 +53,9 @@ fun AuthScreen(
             stringResource(R.string.guest),
         )
     val context = LocalContext.current
+    val resources = LocalResources.current
     val authState = authParams.authState
-    var selectedTabIndex by remember { mutableIntStateOf(0) }
+    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val signupSuccess = stringResource(R.string.signup_success)
 
     LaunchedEffect(authState.value) {
@@ -65,12 +66,12 @@ fun AuthScreen(
                 val dialogMessage =
                     runCatching {
                         val resId =
-                            context.resources.getIdentifier(
+                            resources.getIdentifier(
                                 dialogId,
                                 "string",
                                 context.packageName,
                             )
-                        if (resId != 0) context.getString(resId) else null
+                        if (resId != 0) resources.getString(resId) else null
                     }.getOrNull()
 
                 val messageToShow = dialogMessage?.takeIf { it.isNotBlank() } ?: state.message
@@ -114,13 +115,13 @@ fun AuthScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            TabRow(
+            SecondaryTabRow(
                 selectedTabIndex = selectedTabIndex,
                 containerColor = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                indicator = { tabPositions ->
+                indicator = {
                     SecondaryIndicator(
-                        modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTabIndex]),
+                        modifier = Modifier.tabIndicatorOffset(selectedTabIndex),
                         color = MaterialTheme.colorScheme.primary,
                     )
                 },

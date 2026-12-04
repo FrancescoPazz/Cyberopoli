@@ -94,11 +94,12 @@ fun ScanScreen(
         rememberLauncherForActivityResult(RequestPermission()) { granted ->
             hasCameraPermission = granted
             if (!granted) {
-                Toast.makeText(
-                    activity,
-                    activity.getString(R.string.camera_permission_denied),
-                    Toast.LENGTH_SHORT,
-                ).show()
+                Toast
+                    .makeText(
+                        activity,
+                        activity.getString(R.string.camera_permission_denied),
+                        Toast.LENGTH_SHORT,
+                    ).show()
             }
         }
 

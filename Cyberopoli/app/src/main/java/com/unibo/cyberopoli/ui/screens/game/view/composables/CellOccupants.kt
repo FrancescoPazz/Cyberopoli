@@ -20,18 +20,19 @@ import com.unibo.cyberopoli.data.models.game.GamePlayer
 import com.unibo.cyberopoli.util.AvatarUtils
 import com.unibo.cyberopoli.util.PlayerColorUtils
 
+private val OCCUPANT_ALIGNMENTS =
+    listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)
+
+const val MAX_CELL_OCCUPANTS = 4
+
 @Composable
-fun CellOccupants(occupants: List<GamePlayer>) {
+fun CellOccupants(
+    occupants: List<GamePlayer>,
+    players: List<GamePlayer>,
+) {
     Box(Modifier.fillMaxSize()) {
         occupants.forEachIndexed { index, player ->
-            val alignment =
-                when (index) {
-                    0 -> Alignment.TopStart
-                    1 -> Alignment.TopEnd
-                    2 -> Alignment.BottomStart
-                    3 -> Alignment.BottomEnd
-                    else -> Alignment.Center
-                }
+            val alignment = OCCUPANT_ALIGNMENTS.getOrElse(index) { Alignment.Center }
 
             Box(
                 modifier =
@@ -39,7 +40,7 @@ fun CellOccupants(occupants: List<GamePlayer>) {
                         .size(24.dp)
                         .align(alignment)
                         .padding(1.dp)
-                        .background(PlayerColorUtils.getPlayerColor(player), shape = CircleShape),
+                        .background(PlayerColorUtils.getPlayerColor(player, players), shape = CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 val avatarRes = AvatarUtils.getAvatarResourceForPlayer(player)

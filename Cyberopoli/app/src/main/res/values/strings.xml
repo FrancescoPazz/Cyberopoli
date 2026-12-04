@@ -666,4 +666,5 @@
     <string name="google_sign_in">Sign in with Google</string>
     <string name="open_settings">Open Settings</string>
     <string name="usage_access_stats"> To show the most used apps and have a personalized gaming experience, grant "Usage Access"</string>
+    <string name="username_taken">This name is already used by another player. Choose a different one.</string>
 </resources>
