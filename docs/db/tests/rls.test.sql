@@ -2,13 +2,14 @@
 -- docs/db/2026-12-04-rls-*.sql applied:  supabase test db
 -- Four users: A (registered, host), B (registered, member), G (guest, member), O (signed in, outsider).
 begin;
-select plan(35);
+select plan(36);
 
 -- Fixtures, created as postgres --------------------------------------------------
 \set A '''aaaaaaaa-0000-0000-0000-000000000001'''
 \set B '''bbbbbbbb-0000-0000-0000-000000000002'''
 \set G '''99999999-0000-0000-0000-000000000003'''
 \set O '''00000000-0000-0000-0000-0000000000f0'''
+\set M '''55555555-0000-0000-0000-000000000005'''
 \set L '''11111111-0000-0000-0000-000000000001'''
 \set L2 '''22222222-0000-0000-0000-000000000002'''
 \set L3 '''33333333-0000-0000-0000-000000000003'''
@@ -21,7 +22,9 @@ values
   (:A, 'authenticated', 'authenticated', 'alice@test.it', '{"provider":"email"}', '{"username":"alice","name":"Alice"}', false, now(), now()),
   (:B, 'authenticated', 'authenticated', 'bob@test.it', '{"provider":"email"}', '{"username":"bob"}', false, now(), now()),
   (:G, 'authenticated', 'authenticated', null, '{}', '{"name":"Guesty"}', true, now(), now()),
-  (:O, 'authenticated', 'authenticated', 'otto@test.it', '{"provider":"email"}', '{"username":"otto"}', false, now(), now());
+  (:O, 'authenticated', 'authenticated', 'otto@test.it', '{"provider":"email"}', '{"username":"otto"}', false, now(), now()),
+  -- The app on main sends no username: its email starts like Alice's username, and the sign-up must still work.
+  (:M, 'authenticated', 'authenticated', 'alice@other.it', '{"provider":"email"}', '{}', false, now(), now());
 -- Guests create their own profile from the app.
 insert into public.users (id, username, is_guest) values (:G, 'guesty', true);
 
@@ -40,6 +43,7 @@ values (:L, :T, :GM, 9, :B, 1, 2);
 select is((select username from public.users where id = :A), 'alice', 'email sign-up creates the profile from its metadata');
 select is((select name from public.users where id = :A), 'Alice', 'the profile keeps the name');
 select is((select count(*)::int from public.users where id = :G), 1, 'anonymous sign-ups get no automatic profile');
+select is((select count(*)::int from public.users where id = :M), 0, 'sign-ups without a username leave the profile to the app');
 select hasnt_column('public', 'users', 'email', 'users no longer stores emails');
 
 -- Without a session -------------------------------------------------------------
@@ -57,8 +61,8 @@ select throws_ok($$select public.is_lobby_member(gen_random_uuid(), now()::times
 -- Alice: registered host of lobby L ------------------------------------------------
 set local role authenticated;
 select set_config('request.jwt.claims', json_build_object('sub', :A, 'role', 'authenticated')::text, true);
-select is((select count(*)::int from public.users), 4, 'signed-in users read every profile');
-select is((select count(*)::int from public.lobbies), 3, 'signed-in users read every lobby');
+select is((select count(*)::int from public.users where id in (:A, :B, :G, :O)), 4, 'signed-in users read every profile');
+select is((select count(*)::int from public.lobbies where id in (:L, :L2, :L3)), 3, 'signed-in users read every lobby');
 select is((select count(*)::int from public.lobby_members where lobby_id = :L), 3, 'members see the members of their lobby');
 select is((select count(*)::int from public.lobby_members where lobby_id = :L2), 0, 'nobody sees the members of other lobbies');
 select is((select count(*)::int from public.game_events), 1, 'members see the events of their match');
