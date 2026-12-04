@@ -88,17 +88,17 @@ class AuthRepository(
                 return@flow
             }
 
-            if (isUsernameTaken(username)) {
-                emit(AuthResponse.Failure(USERNAME_TAKEN))
-                return@flow
-            }
-
-            if (isEmailTaken(email)) {
-                emit(AuthResponse.Failure("Already registered email"))
-                return@flow
-            }
-
             try {
+                if (isUsernameTaken(username)) {
+                    emit(AuthResponse.Failure(USERNAME_TAKEN))
+                    return@flow
+                }
+
+                if (isEmailTaken(email)) {
+                    emit(AuthResponse.Failure("Already registered email"))
+                    return@flow
+                }
+
                 val result =
                     supabase.auth.signUpWith(Email) {
                         this.email = email
@@ -175,7 +175,7 @@ class AuthRepository(
                 try {
                     supabase.from(USERS_TABLE).upsert(user)
                 } catch (e: Exception) {
-                    // Someone took the name in the meantime: don't leave a session without its user.
+                    // The profile couldn't be saved (e.g. the username is taken): don't leave a session without it.
                     supabase.auth.signOut()
                     throw e
                 }
@@ -208,7 +208,13 @@ class AuthRepository(
                         surname = null,
                         isGuest = true,
                     )
-                supabase.from(USERS_TABLE).upsert(user)
+                try {
+                    supabase.from(USERS_TABLE).upsert(user)
+                } catch (e: Exception) {
+                    // Someone took the name between the check and now: don't leave a session without a profile.
+                    supabase.auth.signOut()
+                    throw e
+                }
                 emit(AuthResponse.Success)
             } catch (e: Exception) {
                 emit(AuthResponse.Failure(e.message ?: "Anonymous login error"))

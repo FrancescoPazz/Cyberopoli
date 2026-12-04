@@ -1,6 +1,9 @@
 package com.unibo.cyberopoli.testing
 
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.auth.MemoryCodeVerifierCache
+import io.github.jan.supabase.auth.MemorySessionManager
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.realtime.Realtime
@@ -9,11 +12,17 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.Parameters
 import io.ktor.http.headersOf
 
-/** Supabase backed by canned PostgREST answers; records every request it receives. */
-class FakeSupabase {
+/**
+ * Supabase backed by canned answers; records every request it receives.
+ * PostgREST requests are keyed by table (or `rpc/<function>`), auth requests by their path (`/auth/v1/...`).
+ */
+class FakeSupabase(
+    withAuth: Boolean = false,
+) {
     data class Request(
         val method: HttpMethod,
         val table: String,
@@ -22,15 +31,16 @@ class FakeSupabase {
     )
 
     val requests = mutableListOf<Request>()
-    private val answers = mutableMapOf<Pair<HttpMethod, String>, ArrayDeque<String>>()
+    private val answers = mutableMapOf<Pair<HttpMethod, String>, ArrayDeque<Pair<String, HttpStatusCode>>>()
 
-    /** Queues a JSON answer for the next [method] request on [table]; unanswered requests get `[]`. */
+    /** Queues an answer for the next [method] request on [table]; unanswered requests get `[]` and 200. */
     fun answer(
         method: HttpMethod,
         table: String,
         json: String,
+        status: HttpStatusCode = HttpStatusCode.OK,
     ) {
-        answers.getOrPut(method to table) { ArrayDeque() }.addLast(json)
+        answers.getOrPut(method to table) { ArrayDeque() }.addLast(json to status)
     }
 
     fun requests(
@@ -44,11 +54,21 @@ class FakeSupabase {
                 MockEngine { request ->
                     val table = request.url.encodedPath.removePrefix("/rest/v1/")
                     requests += Request(request.method, table, request.url.parameters, request.body.toByteArray().decodeToString())
-                    val json = answers[request.method to table]?.removeFirstOrNull() ?: "[]"
-                    respond(json, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                    val (json, status) = answers[request.method to table]?.removeFirstOrNull() ?: ("[]" to HttpStatusCode.OK)
+                    respond(json, status, headersOf(HttpHeaders.ContentType, "application/json"))
                 }
             install(Postgrest)
             // Needed to build the realtime flows; their connection fails harmlessly without a server.
             install(Realtime)
+            if (withAuth) {
+                // In memory, without Android storage or lifecycle callbacks, so it runs on the JVM.
+                install(Auth) {
+                    sessionManager = MemorySessionManager()
+                    codeVerifierCache = MemoryCodeVerifierCache()
+                    enableLifecycleCallbacks = false
+                    autoLoadFromStorage = false
+                    alwaysAutoRefresh = false
+                }
+            }
         }
 }
