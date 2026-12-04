@@ -8,6 +8,7 @@ import com.unibo.cyberopoli.data.models.lobby.LobbyMemberRaw
 import com.unibo.cyberopoli.data.models.lobby.LobbyResponse
 import com.unibo.cyberopoli.data.models.lobby.LobbyStatus
 import com.unibo.cyberopoli.data.repositories.game.GAME_PLAYERS_TABLE
+import com.unibo.cyberopoli.util.logErrors
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.annotations.SupabaseExperimental
 import io.github.jan.supabase.auth.auth
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 import com.unibo.cyberopoli.data.repositories.lobby.ILobbyRepository as DomainLobbyRepository
 
 const val LOBBY_TABLE = "lobbies"
@@ -30,7 +32,8 @@ const val LOBBY_MEMBERS_TABLE = "lobby_members"
 @OptIn(SupabaseExperimental::class)
 class LobbyRepository(
     private val supabase: SupabaseClient,
-    private val scope: CoroutineScope = MainScope(),
+    // Realtime subscriptions: a dropped connection or a refused update is logged, not fatal.
+    private val scope: CoroutineScope = MainScope() + logErrors("LobbyRepository"),
 ) : DomainLobbyRepository {
     // Realtime subscriptions of the current session; cancelled before starting new ones and on exit.
     private val observerJobs = mutableListOf<Job>()

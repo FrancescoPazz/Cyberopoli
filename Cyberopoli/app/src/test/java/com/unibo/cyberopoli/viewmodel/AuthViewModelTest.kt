@@ -6,6 +6,7 @@ import com.unibo.cyberopoli.data.models.auth.AuthState
 import com.unibo.cyberopoli.testing.FakeAuthRepository
 import com.unibo.cyberopoli.testing.MainDispatcherRule
 import com.unibo.cyberopoli.ui.screens.auth.viewmodel.AuthViewModel
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -90,4 +91,12 @@ class AuthViewModelTest {
         viewModel.logout()
         assertEquals(AuthState.Unauthenticated, viewModel.authState.value)
     }
+
+    @Test
+    fun anUnexpectedErrorIsShownInsteadOfCrashing() =
+        runTest(main.dispatcher) {
+            repository.failure = IllegalStateException("network down")
+            viewModel.logout()
+            assertEquals(AuthState.Error("network down"), viewModel.authState.value)
+        }
 }

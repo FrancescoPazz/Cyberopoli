@@ -169,4 +169,23 @@ class GameViewModelTest {
 
             assertFalse(viewModel.isActionInProgress.value)
         }
+
+    @Test
+    fun aRefusedEventUnlocksTheBoardInsteadOfCrashing() =
+        runTest(main.dispatcher) {
+            val cellIndex = PERIMETER_PATH.indexOfFirst { PERIMETER_CELLS[it]?.type == GameTypeCell.BLOCK_PLAYER }
+            val start = PERIMETER_PATH[(cellIndex - 3 + PERIMETER_PATH.size) % PERIMETER_PATH.size]
+            val viewModel = GameViewModel(lobbies, games, rollDie = { 3 })
+            games.start(player("me", start), player("other", PERIMETER_PATH[0]))
+            games.eventFailure = IllegalStateException("new row violates row-level security policy")
+
+            viewModel.rollDice()
+            viewModel.movePlayer()
+            advanceUntilIdle()
+            viewModel.onDialogOptionSelected(0)
+            advanceUntilIdle()
+
+            assertTrue(games.currentGameEvents.value.isEmpty())
+            assertFalse(viewModel.isActionInProgress.value)
+        }
 }

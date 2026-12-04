@@ -6,14 +6,21 @@ import com.unibo.cyberopoli.data.models.auth.AuthState
 import com.unibo.cyberopoli.data.models.auth.User
 import com.unibo.cyberopoli.data.repositories.auth.IAuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flow
 
 class FakeAuthRepository : IAuthRepository {
     val state = MutableStateFlow<AuthState>(AuthState.Unauthenticated)
     var response: AuthResponse = AuthResponse.Success
     val calls = mutableListOf<String>()
 
-    private fun answer(call: String) = flowOf(response).also { calls += call }
+    /** When set, every call throws it, like a repository that lets an error escape. */
+    var failure: Exception? = null
+
+    private fun answer(call: String) =
+        flow {
+            failure?.let { throw it }
+            emit(response)
+        }.also { calls += call }
 
     override fun authState() = state
 

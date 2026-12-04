@@ -31,6 +31,7 @@ import com.unibo.cyberopoli.data.models.lobby.LobbyMember
 import com.unibo.cyberopoli.data.models.lobby.LobbyStatus
 import com.unibo.cyberopoli.data.repositories.game.IGameRepository
 import com.unibo.cyberopoli.data.repositories.lobby.ILobbyRepository
+import com.unibo.cyberopoli.util.logErrors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,6 +45,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 import kotlin.math.abs
 
 class GameViewModel(
@@ -51,6 +53,9 @@ class GameViewModel(
     private val gameRepository: IGameRepository,
     private val rollDie: () -> Int = { (1..DICE_FACES).random() },
 ) : ViewModel() {
+    // A failed request (e.g. no network, or the database refusing it) unlocks the board instead of closing the app.
+    private val errors = logErrors("GameViewModel") { _isActionInProgress.value = false }
+
     private var contentPublicationOptions: List<ContentPublicationOption> = emptyList()
 
     val lobby: StateFlow<Lobby?> = lobbyRepository.currentLobby
@@ -115,12 +120,12 @@ class GameViewModel(
     val actionsPermitted: StateFlow<List<GameAction>> = _actionsPermitted.asStateFlow()
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             val generatedHackerStatement = gameRepository.generateDigitalWellBeingStatements()
             hackerStatements.value = hackerStatements.value.plus(generatedHackerStatement)
         }
         // Initial turn logic
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             player
                 .combine(game) { playerValue, gameValue ->
                     // Game Flow
@@ -162,10 +167,10 @@ class GameViewModel(
                         e,
                     )
                     _actionsPermitted.value = emptyList()
-                }.launchIn(viewModelScope)
+                }.launchIn(viewModelScope + errors)
         }
 
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             lobby
                 .filterNotNull()
                 .map { it.status }
@@ -182,10 +187,10 @@ class GameViewModel(
                                 Log.e("GameViewModel", "clearGameData failed: ${e.message}", e)
                             }
                     }
-                }.launchIn(viewModelScope)
+                }.launchIn(viewModelScope + errors)
         }
 
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             events
                 .filterNotNull()
                 .distinctUntilChanged()
@@ -201,7 +206,7 @@ class GameViewModel(
                 }
         }
 
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             assets
                 .filterNotNull()
                 .distinctUntilChanged()
@@ -211,7 +216,7 @@ class GameViewModel(
                 }
         }
 
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             players
                 .filterNotNull()
                 .distinctUntilChanged()
@@ -258,7 +263,7 @@ class GameViewModel(
     private fun nextTurn() {
         if (game.value == null || players.value.isEmpty()) return
 
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             val nextPlayerId = GameRules.nextTurn(players.value, game.value!!.turn) ?: return@launch
             gameRepository.setNextTurn(nextPlayerId)
             if (nextPlayerId == player.value?.userId) {
@@ -271,14 +276,14 @@ class GameViewModel(
         passedLobby: Lobby,
         lobbyMembers: List<LobbyMember>,
     ) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             gameRepository.createOrGetGame(passedLobby, lobbyMembers)
             joinGame()
         }
     }
 
     private fun joinGame() {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             gameRepository.joinGame()
         }
     }
@@ -287,7 +292,7 @@ class GameViewModel(
         if (_isActionInProgress.value) return
         _isActionInProgress.value = true
 
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             _diceRoll.value = rollDie()
             _dialog.value =
                 GameDialogData.Alert(
@@ -312,7 +317,7 @@ class GameViewModel(
     fun movePlayer() {
         _isActionInProgress.value = true
 
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             // Always unlock the board, also when the move is not possible.
             try {
                 val currentPlayer = player.value ?: return@launch
@@ -376,7 +381,7 @@ class GameViewModel(
                 ),
             )
 
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             _actionsPermitted.value = listOf(passTurnAction)
 
             when (landing) {
@@ -539,7 +544,7 @@ class GameViewModel(
     }
 
     private fun increasePlayerRound() {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             gameRepository.increasePlayerRound()
 
             if (GameRules.isLastRound(player.value?.round ?: 0)) {
@@ -562,7 +567,7 @@ class GameViewModel(
     }
 
     fun updatePlayerScore(points: Int) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             gameRepository.updatePlayerScore(points)
         }
     }
@@ -595,7 +600,7 @@ class GameViewModel(
         points: Int,
         ownerId: String,
     ) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             gameRepository.updatePlayerScore(points, ownerId)
         }
     }
@@ -604,7 +609,7 @@ class GameViewModel(
         target: GamePlayer,
         eventType: GameTypeCell,
     ) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             gameRepository.addGameEvent(
                 GameEvent(
                     lobbyId = game.value!!.lobbyId,
@@ -623,7 +628,7 @@ class GameViewModel(
     }
 
     fun onDialogOptionSelected(idx: Int) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             when (val dlg = _dialog.value) {
                 is GameDialogData.MakeContentChoice -> {
                     val selectedPublicationOption = contentPublicationOptions.getOrNull(idx)

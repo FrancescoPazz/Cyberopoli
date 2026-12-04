@@ -11,6 +11,7 @@ import com.unibo.cyberopoli.data.models.game.GameHistory
 import com.unibo.cyberopoli.data.repositories.game.IGameRepository
 import com.unibo.cyberopoli.data.repositories.user.IUserRepository
 import com.unibo.cyberopoli.util.IUsageStatsHelper
+import com.unibo.cyberopoli.util.logErrors
 import kotlinx.coroutines.launch
 
 private const val TOP_APPS_COUNT = 5
@@ -20,6 +21,8 @@ class ProfileViewModel(
     private val gameRepository: IGameRepository,
     private val usageStatsHelper: IUsageStatsHelper,
 ) : ViewModel() {
+    private val errors = logErrors("ProfileViewModel")
+
     val user = mutableStateOf<User?>(null)
 
     private val _topAppsUsage = mutableStateListOf<Pair<String, Double>>()
@@ -29,14 +32,14 @@ class ProfileViewModel(
     val gameHistories: SnapshotStateList<GameHistory> = _gameHistories
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             getTopUsedApps()
             getGameHistory()
         }
     }
 
     fun getUser() {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             try {
                 user.value = userRepository.getUser()
             } catch (e: Exception) {
@@ -46,7 +49,7 @@ class ProfileViewModel(
     }
 
     fun changeAvatar() {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             userRepository.changeAvatar()
         }
     }
@@ -63,7 +66,7 @@ class ProfileViewModel(
     }
 
     fun refreshTopApps() {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             getTopUsedApps()
         }
     }
@@ -74,7 +77,7 @@ class ProfileViewModel(
         onSuccess: () -> Unit,
         onError: (String) -> Unit,
     ) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             try {
                 userRepository.updateUserInfo(newName, newSurname)
                 onSuccess()
@@ -89,7 +92,7 @@ class ProfileViewModel(
         newPassword: String,
         onSuccess: () -> Unit,
         onError: (String) -> Unit,
-    ) = viewModelScope.launch {
+    ) = viewModelScope.launch(errors) {
         try {
             userRepository.changePassword(oldPassword, newPassword)
             onSuccess()
@@ -99,13 +102,13 @@ class ProfileViewModel(
     }
 
     private fun getGameHistory() {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             _gameHistories.addAll(gameRepository.getGamesHistory())
         }
     }
 
     fun refreshUserData() {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             userRepository.getUser()
         }
     }

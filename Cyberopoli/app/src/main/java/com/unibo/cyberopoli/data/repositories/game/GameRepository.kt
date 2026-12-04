@@ -17,6 +17,7 @@ import com.unibo.cyberopoli.data.repositories.auth.USERS_TABLE
 import com.unibo.cyberopoli.data.repositories.lobby.LOBBY_TABLE
 import com.unibo.cyberopoli.data.services.LLMService
 import com.unibo.cyberopoli.util.IUsageStatsHelper
+import com.unibo.cyberopoli.util.logErrors
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.annotations.SupabaseExperimental
 import io.github.jan.supabase.auth.auth
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.util.Locale
@@ -48,7 +50,8 @@ class GameRepository(
     private val supabase: SupabaseClient,
     private val llmService: LLMService,
     private val usageStatsHelper: IUsageStatsHelper,
-    private val scope: CoroutineScope = MainScope(),
+    // Realtime subscriptions: a dropped connection or a refused update is logged, not fatal.
+    private val scope: CoroutineScope = MainScope() + logErrors("GameRepository"),
 ) : DomainGameRepository {
     // Realtime subscriptions of the current session; cancelled before starting new ones and on exit.
     private val observerJobs = mutableListOf<Job>()

@@ -74,7 +74,11 @@ class FakeGameRepository : IGameRepository {
         currentGame.value = currentGame.value?.copy(turn = nextTurnPlayer)
     }
 
+    /** When set, saving an event fails with it, like a request the database refuses. */
+    var eventFailure: Exception? = null
+
     override suspend fun addGameEvent(event: GameEvent): GameEvent {
+        eventFailure?.let { throw it }
         currentGameEvents.value += event
         return event
     }

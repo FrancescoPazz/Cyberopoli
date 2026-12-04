@@ -7,6 +7,7 @@ import com.unibo.cyberopoli.data.models.auth.AuthErrorContext
 import com.unibo.cyberopoli.data.models.auth.AuthResponse
 import com.unibo.cyberopoli.data.models.auth.AuthState
 import com.unibo.cyberopoli.data.repositories.auth.IAuthRepository
+import com.unibo.cyberopoli.util.logErrors
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.single
@@ -15,11 +16,14 @@ import kotlinx.coroutines.launch
 class AuthViewModel(
     private val authRepository: IAuthRepository,
 ) : ViewModel() {
+    // A failure (e.g. no network) shows as an error instead of leaving the form loading or closing the app.
+    private val errors = logErrors("AuthViewModel") { _authState.value = AuthState.Error(it.message ?: "Unexpected error") }
+
     private val _authState = MutableStateFlow<AuthState>(AuthState.Unauthenticated)
     val authState: StateFlow<AuthState> = _authState
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             authRepository.authState().collect { state ->
                 _authState.value = state
             }
@@ -30,7 +34,7 @@ class AuthViewModel(
         email: String,
         password: String,
     ) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             _authState.value = AuthState.Loading
             authRepository
                 .signIn(
@@ -57,7 +61,7 @@ class AuthViewModel(
         email: String,
         password: String,
     ) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             _authState.value = AuthState.Loading
             authRepository
                 .signUp(
@@ -81,7 +85,7 @@ class AuthViewModel(
     }
 
     fun loginGoogle(context: Context) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             _authState.value = AuthState.Loading
             authRepository.signInWithGoogle(context).collect { resp ->
                 when (resp) {
@@ -103,7 +107,7 @@ class AuthViewModel(
         name: String,
         onSuccess: () -> Unit,
     ) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             _authState.value = AuthState.Loading
             authRepository
                 .signInAnonymously(
@@ -125,7 +129,7 @@ class AuthViewModel(
     }
 
     fun sendPasswordReset(email: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             val resp =
                 authRepository
                     .resetPassword(
@@ -146,7 +150,7 @@ class AuthViewModel(
         otp: String,
         newPassword: String,
     ) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             val ok =
                 authRepository
                     .sendOtp(
@@ -168,7 +172,7 @@ class AuthViewModel(
     }
 
     private fun changeForgottenPassword(newPassword: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             val ok = authRepository.changeForgottenPassword(newPassword).single()
             if (ok is AuthResponse.Success) {
                 _authState.value = AuthState.Authenticated
@@ -183,7 +187,7 @@ class AuthViewModel(
     }
 
     fun logout() {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             val resp = authRepository.signOut().single()
             if (resp is AuthResponse.Success) {
                 _authState.value = AuthState.Unauthenticated
