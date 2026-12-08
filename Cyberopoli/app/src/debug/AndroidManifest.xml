@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Design mockups (debug builds only); exported so adb can open them for screenshots. -->
+        <activity
+            android:name="com.unibo.cyberopoli.design.DesignMockupActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Cyberopoli" />
+    </application>
+
+</manifest>
