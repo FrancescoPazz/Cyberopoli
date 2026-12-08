@@ -47,7 +47,7 @@ Sono casi che il design system implica ma che è facile non vedere. Ognuno ha un
 
 1. `git fetch && git checkout develop && git pull`, poi `git checkout -b <branch>`.
 2. I compiti si fanno in ordine, con almeno un commit per compito; in M3 almeno uno per schermata.
-3. Da M1 in poi, ogni compito che cambia l'aspetto aggiorna gli screenshot con `./gradlew recordRoborazziDebug`, e prima del commit si guardano tutte le immagini cambiate.
+3. Da M1 in poi, ogni compito che cambia l'aspetto registra gli screenshot con `./gradlew recordRoborazziDebug`, e prima del commit si guardano tutte le immagini cambiate. Le immagini si committano una volta sola, nell'ultimo compito della milestone: così la storia di git non accumula una serie completa (circa 2,5 MB) per ogni compito.
 4. Push e `gh pr create --base develop`. La descrizione dice cosa cambia e perché, mette affiancati il prima e il dopo delle schermate principali (le immagini di `develop` e quelle del branch) e riporta l'esito dei controlli. Anche la scheda “Files changed” di GitHub mostra il confronto delle immagini.
 5. Le correzioni chieste in revisione vanno sullo stesso branch. La milestone successiva parte da `develop` aggiornato, dopo il merge.
 
@@ -106,9 +106,11 @@ Sono casi che il design system implica ma che è facile non vedere. Ognuno ha un
 - `ui/theme/Color.kt`: i 48 ruoli chiari e scuri della tabella “Schema colori”. Spariscono gli schemi a contrasto medio e alto.
 - `ui/theme/Theme.kt` e `ui/theme/Type.kt`; nuovi `ui/theme/Shape.kt` e `ui/theme/GameColors.kt`.
 - `util/PlayerColorUtils.kt`: i cinque colori della tabella “Colori di gioco”.
+- `ui/components/UserAvatarInfo.kt`: il saluto della Home passa a `titleLarge`, perché contiene il nome utente.
+- `ui/screens/game/view/composables/PlayerLegend.kt`: il nome prende lo spazio rimasto e va a capo, così con Rubik al 200% il punteggio resta intero.
 - Font: `bungee_regular.ttf`, `rubik_regular.ttf`, `rubik_medium.ttf`, `rubik_semibold.ttf` e `rubik_bold.ttf` passano da `app/src/debug/res/font/` a `app/src/main/res/font/`; `Bungee-OFL.txt` e `Rubik-OFL.txt` passano da `app/src/debug/font-licenses/` a `app/src/main/assets/licenses/`; `res/font/ic_font.ttf` e `ic_font_bold.ttf` si eliminano.
 - `res/values/themes.xml`, `res/values/colors.xml` e il nuovo `res/values-night/colors.xml`.
-- Nuovo test `ui/theme/ContrastTest.kt`.
+- Nuovi test `ui/theme/ContrastTest.kt`, `ui/theme/GameColorsTest.kt` (i colori di gioco dei due temi) e `ui/theme/WindowBackgroundTest.kt` (la finestra di avvio uguale a surface, con e senza `night`).
 
 **Interfacce**
 

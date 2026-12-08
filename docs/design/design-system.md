@@ -131,7 +131,7 @@ Per ogni tema sono verificate 26 coppie di testo, tutte almeno a 4,5:1, e 3 copp
 
 ## Tipografia
 
-Le famiglie sono due, entrambe con licenza OFL e già pronte in `Cyberopoli/app/src/debug/res/font/`, come sottoinsieme latino con pesi statici (188 KB in tutto).
+Le famiglie sono due, entrambe con licenza OFL, in `Cyberopoli/app/src/main/res/font/` come sottoinsieme latino con pesi statici (188 KB in tutto). Le licenze sono in `Cyberopoli/app/src/main/assets/licenses/`.
 
 - **Bungee** (`bungee_regular.ttf`) è un carattere da insegna tutto maiuscolo. Si usa solo per testi brevi, fino a tre parole: logotipo, numeri grandi, scritta del turno al centro del tabellone. Mai in bottoni, liste, dialog o paragrafi.
 - **Rubik** (`rubik_regular.ttf`, `rubik_medium.ttf`, `rubik_semibold.ttf`, `rubik_bold.ttf`) si usa per tutto il resto.
