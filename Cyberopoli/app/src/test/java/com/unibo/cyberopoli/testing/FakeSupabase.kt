@@ -15,6 +15,7 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.Parameters
 import io.ktor.http.headersOf
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Supabase backed by canned answers; records every request it receives.
@@ -30,7 +31,8 @@ class FakeSupabase(
         val body: String,
     )
 
-    val requests = mutableListOf<Request>()
+    // The mock engine records requests on its own threads while the test reads them.
+    val requests: MutableList<Request> = CopyOnWriteArrayList()
     private val answers = mutableMapOf<Pair<HttpMethod, String>, ArrayDeque<Pair<String, HttpStatusCode>>>()
 
     /** Queues an answer for the next [method] request on [table]; unanswered requests get `[]` and 200. */
