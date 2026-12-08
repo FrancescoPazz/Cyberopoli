@@ -3,11 +3,11 @@ package com.unibo.cyberopoli.util
 import androidx.compose.ui.graphics.Color
 import com.unibo.cyberopoli.data.models.game.GamePlayer
 
-private const val COLOR_PURPLE = 0xFF6200EA
-private const val COLOR_RED = 0xFFD50000
-private const val COLOR_GREEN = 0xFF00C853
-private const val COLOR_YELLOW = 0xFFFFAB00
-private const val COLOR_BLUE = 0xFF2962FF
+private const val COLOR_PURPLE = 0xFF6D00C0
+private const val COLOR_RED = 0xFFE50019
+private const val COLOR_GREEN = 0xFF00D865
+private const val COLOR_YELLOW = 0xFFFDD400
+private const val COLOR_BLUE = 0xFF008CDC
 
 object PlayerColorUtils {
     private val pawns =
