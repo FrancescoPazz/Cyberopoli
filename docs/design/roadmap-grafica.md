@@ -60,15 +60,16 @@ Sono casi che il design system implica ma che è facile non vedere. Ognuno ha un
 **File**
 
 - `Cyberopoli/gradle/libs.versions.toml`: versione `roborazzi = "1.81.0"`, librerie `io.github.takahirom.roborazzi:roborazzi` e `roborazzi-compose`, plugin `io.github.takahirom.roborazzi`.
-- `Cyberopoli/build.gradle.kts`: il plugin con `apply false`. `Cyberopoli/app/build.gradle.kts`: il plugin e le due librerie come `testImplementation`.
-- Nuovo test `screenshots/ScreenshotTest.kt`.
+- `Cyberopoli/app/build.gradle.kts`: il plugin e le due librerie come `testImplementation`.
+- Nuovi `screenshots/ScreenshotTest.kt` e `screenshots/SampleData.kt` fra i test.
 - Nuova cartella `Cyberopoli/app/src/test/screenshots/` con le immagini registrate.
 
 **Interfacce**
 
 - `enum class Variant(val dark: Boolean, val fontScale: Float)`, con `Light(false, 1f)`, `Dark(true, 1f)` e `LargeText(false, 2f)`.
 - `class ScreenshotTest(private val variant: Variant)`, con `@RunWith(ParameterizedRobolectricTestRunner::class)`, `@GraphicsMode(GraphicsMode.Mode.NATIVE)` e `@Config(qualifiers = "it-w411dp-h914dp-xxhdpi")`: un telefono comune, in italiano perché è la lingua con i testi più lunghi.
-- `private fun snap(name: String, dialog: Boolean = false, content: @Composable () -> Unit)`: imposta la scala del testo con `RuntimeEnvironment.setFontScale`, mostra `content` dentro `CyberopoliTheme(darkTheme = variant.dark)` e salva `onRoot()`, oppure `onNode(isDialog())` per i dialog, in `src/test/screenshots/<name>_<variant>.png` con `resizeScale = 0.5`.
+- `private fun snap(name: String, content: @Composable () -> Unit)`: imposta la scala del testo con `RuntimeEnvironment.setFontScale` prima di avviare l'activity, così vale anche per i dialog, che hanno una finestra loro. Poi mostra `content` dentro `CyberopoliTheme(darkTheme = variant.dark)` e salva tutto lo schermo, dialog compresi, con `captureScreenRoboImage` in `src/test/screenshots/<name>_<variant>.png`, con `resizeScale = 0.5`. Gli orari sono in UTC, così le immagini non cambiano con l'ora legale.
+- Ogni schermata gira sulla sua rotta vera dentro un `NavHost`, così la barra in alto mostra lo stesso titolo dell'app.
 - Un test per immagine: `auth`, `home`, `lobby`, `game`, `gameDialog` (domanda Chance), `questionResult`, `ranking`, `profile`, `settings`, `scan` e `loading`. Con le tre varianti sono 33 immagini.
 - I dati di esempio riusano `testing/Fixtures.kt` (`user`, `lobby`, `member`, `game`, `player`) e le caselle di `BoardConfig.kt`, che si leggono soltanto. Uno dei giocatori si chiama “Bartolomeo_Cyberpunk99”. Gli `State` dei Params sono `mutableStateOf`, le funzioni non fanno nulla.
 
@@ -88,7 +89,7 @@ Sono casi che il design system implica ma che è facile non vedere. Ognuno ha un
 
 **Rischi**
 
-- Il plugin potrebbe non funzionare con AGP 9.5.3. In quel caso resta solo la libreria, e la registrazione si attiva passando la proprietà `roborazzi.test.record` ai test dalla configurazione di Gradle (`testOptions.unitTests.all`).
+- Il plugin potrebbe non funzionare con AGP 9.5.3. In quel caso resta solo la libreria, e la registrazione si attiva passando la proprietà `roborazzi.test.record` ai test dalla configurazione di Gradle (`testOptions.unitTests.all`). In M0 il plugin ha funzionato.
 - Robolectric disegna il testo in modo leggermente diverso su Windows e su Linux. Per questo la CI non confronta le immagini: si registrano e si confrontano in locale, sempre sulla stessa macchina.
 - Gli avatar da 2000 px pesano molto anche nei test. Se la memoria non basta, i test ricevono `maxHeapSize = "2g"`; M3 riduce gli avatar.
 - AR e anteprima della fotocamera non funzionano in Robolectric. L'AR resta fuori, e la scansione si fotografa nello stato senza permesso della fotocamera.
