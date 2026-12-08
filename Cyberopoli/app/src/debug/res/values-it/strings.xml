@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Testi usati solo dai mockup di design nella build di debug. -->
+<resources>
+    <string name="mock_direction_circuito">Circuito</string>
+    <string name="mock_direction_sala">Sala giochi</string>
+    <string name="mock_direction_schermo">Schermo</string>
+    <string name="mock_concept_circuito">Il tabellone è un circuito stampato e ogni mossa è un segnale lungo le piste.</string>
+    <string name="mock_concept_sala">Il gioco è un cabinato da sala giochi illuminato dalle insegne al neon.</string>
+    <string name="mock_concept_schermo">Il gioco vive dentro un telefono: ogni casella è un\'app.</string>
+    <string name="mock_your_turn">Tocca a te</string>
+    <string name="mock_rolled">Hai fatto %1$d</string>
+    <string name="mock_points">%1$d pt</string>
+    <string name="mock_hours">%1$s h</string>
+    <string name="mock_light">Chiaro</string>
+    <string name="mock_dark">Scuro</string>
+    <string name="mock_sample_body">Hai fatto 4. Vai su Facebook e decidi se iscriverti al social.</string>
+</resources>
