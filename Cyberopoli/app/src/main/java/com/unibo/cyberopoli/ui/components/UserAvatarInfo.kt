@@ -35,7 +35,7 @@ import com.unibo.cyberopoli.util.AvatarUtils
 fun UserAvatarInfo(
     user: User,
     showWelcomeMessage: Boolean = false,
-    textStyleHeadline: TextStyle = MaterialTheme.typography.headlineMedium,
+    textStyleHeadline: TextStyle = MaterialTheme.typography.titleLarge,
     textStyleBody: TextStyle = MaterialTheme.typography.bodyLarge,
 ) {
     val avatarRes = AvatarUtils.getAvatarResourceForUser(user)
