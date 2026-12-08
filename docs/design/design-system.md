@@ -90,7 +90,7 @@ Sono i 48 ruoli di `ColorScheme`. I ruoli `*Fixed` sono uguali nei due temi, com
 
 ### Colori di gioco
 
-Questi colori non fanno parte di `ColorScheme`. Vanno in una classe `GameColors`, fornita con una `CompositionLocal` accanto al tema.
+Questi colori non fanno parte di `ColorScheme`. Vanno in una classe `GameColors`, fornita con una `CompositionLocal` accanto al tema. Fanno eccezione i colori dei giocatori, uguali nei due temi: stanno in `util/PlayerColorUtils.kt`, insieme alla forma e al modello 3D di ogni giocatore.
 
 | Token | Chiaro | Scuro | Uso |
 | --- | --- | --- | --- |
@@ -476,7 +476,7 @@ Ogni PR del restyling controlla questi punti:
 - `ui/theme/Shape.kt`, file nuovo, con le forme.
 - `ui/theme/Theme.kt`: `MaterialTheme(colorScheme, motionScheme = MotionScheme.expressive(), shapes, typography)` e la `CompositionLocal` di `GameColors`.
 - `util/PlayerColorUtils.kt`: i nuovi colori dei giocatori.
-- I mockup di debug restano come riferimento fino alla fine delle schermate (M3), poi si cancellano.
+- I mockup di debug restano come riferimento fino alla partita (M4) e si cancellano nella rifinitura (M6).
 
 ## Cosa cambia rispetto ai mockup
 
