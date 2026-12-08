@@ -62,9 +62,10 @@ fun PlayerLegend(
                 Text(
                     text = player.user?.username ?: stringResource(R.string.unknown_player),
                     style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
                 )
 
-                Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
                     text = "${player.score} pts",
