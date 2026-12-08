@@ -5,40 +5,63 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.unibo.cyberopoli.R
 
-val AppFontFamily =
+/** Sign lettering, all capitals: only for texts of up to three words. */
+val Bungee = FontFamily(Font(R.font.bungee_regular))
+
+val Rubik =
     FontFamily(
-        Font(R.font.ic_font),
-        Font(R.font.ic_font_bold, FontWeight.Bold),
+        Font(R.font.rubik_regular, FontWeight.Normal),
+        Font(R.font.rubik_medium, FontWeight.Medium),
+        Font(R.font.rubik_semibold, FontWeight.SemiBold),
+        Font(R.font.rubik_bold, FontWeight.Bold),
     )
 
-// Set of Material typography styles to start with
-val Typography =
-    Typography(
-        bodyLarge =
-            TextStyle(
-                fontFamily = AppFontFamily, // FontFamily.Default,
-                fontWeight = FontWeight.Normal,
-                fontSize = 16.sp,
-                lineHeight = 24.sp,
-                letterSpacing = 0.5.sp,
-            ),
-        /* Other default text styles to override
-       titleLarge = TextStyle(
-           fontFamily = FontFamily.Default,
-           fontWeight = FontWeight.Normal,
-           fontSize = 22.sp,
-           lineHeight = 28.sp,
-           letterSpacing = 0.sp
-       ),
-       labelSmall = TextStyle(
-           fontFamily = FontFamily.Default,
-           fontWeight = FontWeight.Medium,
-           fontSize = 11.sp,
-           lineHeight = 16.sp,
-           letterSpacing = 0.5.sp
-       )
-         */
-    )
+// The type scale table in docs/design/design-system.md, on top of the Material 3 defaults.
+val CyberopoliTypography =
+    Typography().run {
+        Typography(
+            displayLarge = displayLarge.bungee(size = 46, lineHeight = 51),
+            displayMedium = displayMedium.bungee(size = 36, lineHeight = 42),
+            displaySmall = displaySmall.bungee(size = 29, lineHeight = 35),
+            headlineLarge = headlineLarge.bungee(size = 26, lineHeight = 32),
+            headlineMedium = headlineMedium.bungee(size = 22, lineHeight = 29),
+            headlineSmall = headlineSmall.bungee(size = 19, lineHeight = 26),
+            titleLarge = titleLarge.rubik(FontWeight.SemiBold, size = 22, lineHeight = 28, tracking = 0.0),
+            titleMedium = titleMedium.rubik(FontWeight.SemiBold, size = 16, lineHeight = 24, tracking = 0.15),
+            titleSmall = titleSmall.rubik(FontWeight.SemiBold, size = 14, lineHeight = 20, tracking = 0.1),
+            bodyLarge = bodyLarge.rubik(FontWeight.Normal, size = 16, lineHeight = 24, tracking = 0.5),
+            bodyMedium = bodyMedium.rubik(FontWeight.Normal, size = 14, lineHeight = 20, tracking = 0.25),
+            bodySmall = bodySmall.rubik(FontWeight.Normal, size = 12, lineHeight = 16, tracking = 0.4),
+            labelLarge = labelLarge.rubik(FontWeight.Bold, size = 14, lineHeight = 20, tracking = 0.1),
+            labelMedium = labelMedium.rubik(FontWeight.Medium, size = 12, lineHeight = 16, tracking = 0.5),
+            labelSmall = labelSmall.rubik(FontWeight.Medium, size = 11, lineHeight = 16, tracking = 0.5),
+        )
+    }
+
+private fun TextStyle.bungee(
+    size: Int,
+    lineHeight: Int,
+) = copy(
+    fontFamily = Bungee,
+    fontWeight = FontWeight.Normal,
+    fontSize = size.sp,
+    lineHeight = lineHeight.sp,
+    letterSpacing = 0.02.em,
+)
+
+private fun TextStyle.rubik(
+    weight: FontWeight,
+    size: Int,
+    lineHeight: Int,
+    tracking: Double,
+) = copy(
+    fontFamily = Rubik,
+    fontWeight = weight,
+    fontSize = size.sp,
+    lineHeight = lineHeight.sp,
+    letterSpacing = tracking.sp,
+)

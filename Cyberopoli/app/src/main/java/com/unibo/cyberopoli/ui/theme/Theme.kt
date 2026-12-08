@@ -11,7 +11,7 @@ fun CyberopoliTheme(
 ) {
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
-        typography = Typography,
+        typography = CyberopoliTypography,
         content = content,
     )
 }
