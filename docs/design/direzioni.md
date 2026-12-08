@@ -63,7 +63,7 @@ Giallo e verde restano colori chiari e su fondo bianco hanno poco contrasto (1,4
 
 Le palette sono costruite per toni Material 3. Ogni colore ha la luminosità esatta del suo tono, per cui le coppie di M3 mantengono il contrasto con qualunque tinta. Tutti e sei gli schemi (tre direzioni, tema chiaro e scuro) definiscono i 48 ruoli di `ColorScheme` e sono stati verificati: 26 coppie di testo almeno a 4,5:1 e 3 coppie di elementi grafici, fra cui i contorni, almeno a 3:1. Le tabelle più sotto riportano solo i ruoli principali; gli schemi completi sono in `DirectionColors.kt`.
 
-Le icone vengono tutte da Material Symbols, che l'app ha già (`material-icons-extended`). Ogni direzione usa una sola variante, così il tratto è coerente. Nei mockup le caselle social usano pittogrammi al posto dei loghi: la scelta è una delle domande in fondo.
+Le icone vengono tutte da Material Icons, la libreria che l'app ha già (`material-icons-extended`). Ogni direzione usa una sola variante, così il tratto è coerente. Nei mockup le caselle social usano pittogrammi al posto dei loghi: la scelta è una delle domande in fondo.
 
 ### Font, movimento e accessibilità
 
@@ -130,7 +130,7 @@ Rischi: il carattere della direzione sta soprattutto nel tema scuro, mentre il c
 
 - **Font.** Bungee, un carattere da insegna, solo per il logotipo e per titoli brevi come “TOCCA A TE”. Rubik per tutto il resto. Peso: 22 KB più 165 KB.
 - **Forme.** Molto arrotondate (10, 16, 22, 28 e 36 dp), bottoni a pillola e bordi spessi 2–3 dp.
-- **Icone e mascotte.** Icone Material Filled. La mascotte resta a colori e diventa un adesivo con il bordo chiaro; in tema scuro ha un alone neon.
+- **Icone e mascotte.** Icone Material Filled. La mascotte resta a colori e diventa un adesivo con il bordo rosa; in tema scuro ha un alone neon.
 - **Tabellone.** Lampadine lungo il bordo, come le insegne dei cabinati. Le caselle hanno uno zoccolo che le fa sembrare tasti. Il dado è un dado vero, bianco e inclinato. L'azione principale è un pulsante arcade con il suo zoccolo.
 - **Movimento.** Schema expressive, con molle che rimbalzano un poco. Il dado rotola e atterra, il pulsante affonda nello zoccolo quando lo premi e le pedine avanzano a balzi, una casella alla volta. Le lampadine si rincorrono solo quando è il tuo turno.
 - **3D.** Pedine di plastica lucida, con il corpo da pedina classica e la testa nella forma del giocatore. Caselle con cornici al neon e lampadine attorno al tabellone.
