@@ -229,7 +229,7 @@ internal fun MascotArt(modifier: Modifier = Modifier) {
                     if (dark) duotone(s.primaryContainer, s.primary) else duotone(s.onPrimaryContainer, s.primaryContainer),
             )
         Direction.SalaGiochi -> {
-            val outline = if (dark) s.primary else s.primary
+            val outline = s.primary
             Canvas(modifier) {
                 val step = 2.5.dp.toPx()
                 if (dark) {
