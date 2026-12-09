@@ -42,6 +42,8 @@ android {
             // android.util.Log and friends return defaults instead of throwing in JVM tests.
             isReturnDefaultValues = true
             isIncludeAndroidResources = true
+            // Whole-screen screenshots with the 2000 px avatars ran out of the default 512 MB (see the roadmap, M0).
+            all { it.maxHeapSize = "2g" }
         }
     }
     buildFeatures {
