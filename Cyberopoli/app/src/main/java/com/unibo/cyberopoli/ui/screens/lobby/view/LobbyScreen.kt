@@ -72,7 +72,7 @@ fun LobbyScreen(
         bottomBar = {
             if (!lobbyParams.isGuest) BottomBar(navController)
         },
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = MaterialTheme.colorScheme.surface,
     ) { paddingValues ->
         Box(
             modifier =
