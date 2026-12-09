@@ -2,8 +2,22 @@ package com.unibo.cyberopoli.screenshots
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -12,6 +26,17 @@ import androidx.test.core.app.ActivityScenario
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import com.unibo.cyberopoli.R
+import com.unibo.cyberopoli.data.models.game.GameAction
+import com.unibo.cyberopoli.ui.components.ArcadeButton
+import com.unibo.cyberopoli.ui.components.BottomBar
+import com.unibo.cyberopoli.ui.components.EmptyState
+import com.unibo.cyberopoli.ui.components.GameBottomBar
+import com.unibo.cyberopoli.ui.components.PawnGlyph
+import com.unibo.cyberopoli.ui.components.ResultChip
+import com.unibo.cyberopoli.ui.components.Section
+import com.unibo.cyberopoli.ui.components.TopBar
+import com.unibo.cyberopoli.ui.components.Wordmark
 import com.unibo.cyberopoli.ui.navigation.CyberopoliRoute
 import com.unibo.cyberopoli.ui.screens.auth.view.AuthScreen
 import com.unibo.cyberopoli.ui.screens.game.view.GameScreen
@@ -23,6 +48,7 @@ import com.unibo.cyberopoli.ui.screens.ranking.view.RankingScreen
 import com.unibo.cyberopoli.ui.screens.scan.view.ScanScreen
 import com.unibo.cyberopoli.ui.screens.settings.view.SettingScreen
 import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
+import com.unibo.cyberopoli.util.PlayerColorUtils
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -91,6 +117,9 @@ class ScreenshotTest(
     @Test
     fun loading() = snap("loading") { LoadingScreen() }
 
+    @Test
+    fun components() = snap("components") { OnRoute(CyberopoliRoute.Home) { ComponentsSheet(it) } }
+
     // The font scale has to be set before the activity starts, so dialogs (their own window) get it too.
     // Match times are shown in local time: a fixed zone keeps the images the same all year round.
     private fun snap(
@@ -118,6 +147,42 @@ class ScreenshotTest(
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun variants() = Variant.entries.map { arrayOf<Any>(it) }
+    }
+}
+
+// The shared components of the design system on one screen, with the bars around them.
+@Composable
+private fun ComponentsSheet(navController: NavHostController) {
+    Scaffold(
+        topBar = { TopBar(navController, showSettings = true) },
+        bottomBar = { BottomBar(navController) },
+    ) { padding ->
+        Column(
+            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Wordmark()
+            ArcadeButton(stringResource(R.string.roll_dice), {}, icon = painterResource(R.drawable.ic_dice))
+            ArcadeButton(stringResource(R.string.wait_your_turn), {}, icon = painterResource(R.drawable.ic_stop_hand), enabled = false)
+            GameBottomBar(
+                listOf(GameAction("subscribe", R.drawable.ic_subscribe) {}, GameAction("turn_pass", R.drawable.ic_skip) {}),
+                remember { mutableStateOf(false) },
+            )
+            Section(title = stringResource(R.string.profile)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ResultChip(won = true)
+                    ResultChip(won = false)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    val ids = listOf("ada", "bob", "carla", "dan", "eva")
+                    ids.forEach { id ->
+                        val look = PlayerColorUtils.lookFor(id, ids)
+                        PawnGlyph(look.color, look.shape, Modifier.size(32.dp), isCurrent = id == "ada")
+                    }
+                }
+            }
+            EmptyState(stringResource(R.string.better_luck_next_time), stringResource(R.string.home), {})
+        }
     }
 }
 
