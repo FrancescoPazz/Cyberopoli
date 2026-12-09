@@ -48,6 +48,8 @@ fun GameBottomBar(
     isActionInProgress: State<Boolean>,
 ) {
     val enabled = !isActionInProgress.value
+    // Checked again on every tap: a second tap can land before the bar redraws, and most actions do not guard themselves.
+    val perform: (GameAction) -> Unit = { if (!isActionInProgress.value) it.action() }
     Row(
         Modifier
             .fillMaxWidth()
@@ -61,14 +63,14 @@ fun GameBottomBar(
         if (single != null) {
             ArcadeButton(
                 text = actionLabel(single.id),
-                onClick = single.action,
+                onClick = { perform(single) },
                 icon = single.iconRes?.let { painterResource(it) },
                 enabled = enabled && single.id != WAIT_YOUR_TURN,
             )
         } else {
             actions.forEach { action ->
                 FilledTonalButton(
-                    onClick = action.action,
+                    onClick = { perform(action) },
                     enabled = enabled,
                     modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),

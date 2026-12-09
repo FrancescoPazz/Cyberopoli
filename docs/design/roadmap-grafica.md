@@ -165,7 +165,7 @@ Sono casi che il design system implica ma che è facile non vedere. Ognuno ha un
 - `util/PlayerColorUtils.kt`: colore, forma e modello di ogni giocatore in un solo punto.
 - `res/drawable/ic_*.xml` di caselle e azioni: il contenuto diventa il tracciato Material delle tabelle “Icone e pittogrammi”, i nomi restano. `ic_google.xml` non cambia.
 - `res/values/strings.xml` e `res/values-it/strings.xml`.
-- Nuovo test `ui/ComponentsTest.kt`, con i sette test dei compiti più `bottomBarKeepsHiddenLabelsForTalkBack`; `PlayerColorsTest` aggiunge un test per `lookFor`; `ScreenshotTest` aggiunge l'immagine `components`.
+- Nuovo test `ui/ComponentsTest.kt`, con i sette test dei compiti più `bottomBarKeepsHiddenLabelsForTalkBack` e `secondTapBeforeTheBarRedrawsIsIgnored`; `PlayerColorsTest` aggiunge un test per `lookFor`; `ScreenshotTest` aggiunge l'immagine `components`.
 - `app/build.gradle.kts`: i test ricevono `maxHeapSize = "2g"`, la soluzione prevista in M0, perché una volta gli screenshot a schermo intero hanno esaurito i 512 MB di default.
 
 **Interfacce**
