@@ -673,4 +673,9 @@
     <string name="lobby_code">Lobby code</string>
     <string name="copy_code">Copy code</string>
     <string name="code_copied">Code copied</string>
+    <string name="top_three">Top 3</string>
+    <string name="rank_value">#%1$d</string>
+    <string name="points_short">%1$d pts</string>
+    <string name="ranking_entry">Place %1$d: %2$s, points: %3$d</string>
+    <string name="ranking_empty">No ranking to show. Play a match to appear here.</string>
 </resources>

@@ -1,6 +1,8 @@
 package com.unibo.cyberopoli.ui.screens.ranking.viewmodel
 
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,9 +19,17 @@ class RankingViewModel(
     private val _rankingUsers = mutableStateListOf<User>()
     val rankingUsers: SnapshotStateList<User> = _rankingUsers
 
+    // Tells a ranking still on its way from an empty one.
+    private val _isLoading = mutableStateOf(true)
+    val isLoading: State<Boolean> = _isLoading
+
     init {
         viewModelScope.launch(errors) {
-            rankingRepository.loadRanking()?.let { _rankingUsers.addAll(it) }
+            try {
+                rankingRepository.loadRanking()?.let { _rankingUsers.addAll(it) }
+            } finally {
+                _isLoading.value = false
+            }
         }
     }
 }

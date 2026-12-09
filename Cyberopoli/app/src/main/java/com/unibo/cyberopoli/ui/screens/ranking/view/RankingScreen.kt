@@ -1,17 +1,14 @@
 package com.unibo.cyberopoli.ui.screens.ranking.view
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,10 +16,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.unibo.cyberopoli.R
+import com.unibo.cyberopoli.data.models.auth.User
 import com.unibo.cyberopoli.ui.components.BottomBar
+import com.unibo.cyberopoli.ui.components.EmptyState
 import com.unibo.cyberopoli.ui.components.TopBar
+import com.unibo.cyberopoli.ui.navigation.CyberopoliRoute
+import com.unibo.cyberopoli.ui.screens.loading.view.LoadingScreen
 import com.unibo.cyberopoli.ui.screens.ranking.view.composables.MyRankingPositionCard
-import com.unibo.cyberopoli.ui.screens.ranking.view.composables.RankingListCard
+import com.unibo.cyberopoli.ui.screens.ranking.view.composables.RankingListItem
 import com.unibo.cyberopoli.ui.screens.ranking.view.composables.Top3RankingSection
 import com.unibo.cyberopoli.ui.screens.ranking.viewmodel.RankingParams
 
@@ -33,65 +34,46 @@ fun RankingScreen(
     navController: NavController,
     rankingParams: RankingParams,
 ) {
-    val currentUser = rankingParams.user.value
-    val rankingData = rankingParams.rankingData
-
+    val ranking = rankingParams.rankingData
     Scaffold(
         topBar = { TopBar(navController) },
         bottomBar = { BottomBar(navController) },
         containerColor = MaterialTheme.colorScheme.surface,
-        content = { paddingValues ->
-            if (rankingData.isEmpty()) {
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(paddingValues)
-                            .padding(16.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    CircularProgressIndicator(modifier = Modifier.padding(bottom = 16.dp))
-                    Text(
-                        text = stringResource(R.string.loading),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            } else {
-                val top3 = rankingData.take(PODIUM_SIZE)
-                val others = rankingData.drop(PODIUM_SIZE)
-
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(paddingValues)
-                            .verticalScroll(rememberScrollState()),
-                ) {
-                    currentUser?.let {
-                        MyRankingPositionCard(
-                            user = it,
-                            myRank = rankingData.indexOf(it) + 1,
-                            modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
-                        )
-                    }
-
-                    if (top3.isNotEmpty()) {
-                        Top3RankingSection(users = top3)
-                        Spacer(modifier = Modifier.height(16.dp))
-                    }
-
-                    if (others.isNotEmpty()) {
-                        RankingListCard(
-                            users = others,
-                            currentUser = currentUser,
-                            rankOffset = 3,
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
-                }
+    ) { paddingValues ->
+        if (ranking.isNotEmpty()) {
+            RankingList(ranking, rankingParams.user.value, Modifier.padding(paddingValues))
+        } else if (rankingParams.isLoading.value) {
+            LoadingScreen()
+        } else {
+            Box(Modifier.fillMaxSize().padding(paddingValues), contentAlignment = Alignment.Center) {
+                EmptyState(
+                    message = stringResource(R.string.ranking_empty),
+                    actionLabel = stringResource(R.string.new_game_button),
+                    onAction = { navController.navigate(CyberopoliRoute.Scan) },
+                )
             }
-        },
-    )
+        }
+    }
+}
+
+@Composable
+private fun RankingList(
+    ranking: List<User>,
+    currentUser: User?,
+    modifier: Modifier = Modifier,
+) {
+    val me = ranking.indexOfFirst { it.id == currentUser?.id }
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (me >= 0) {
+            item { MyRankingPositionCard(ranking[me], myRank = me + 1, modifier = Modifier.padding(bottom = 12.dp)) }
+        }
+        item { Top3RankingSection(ranking.take(PODIUM_SIZE), Modifier.padding(bottom = 12.dp)) }
+        itemsIndexed(ranking.drop(PODIUM_SIZE)) { index, user ->
+            RankingListItem(user, rank = PODIUM_SIZE + index + 1, isCurrentUser = PODIUM_SIZE + index == me)
+        }
+    }
 }
