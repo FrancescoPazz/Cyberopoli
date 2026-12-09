@@ -107,7 +107,7 @@ fun ScanScreen(
         if (!hasCameraPermission) launcher.launch(Manifest.permission.CAMERA)
     }
     Scaffold(
-        topBar = { TopBar(navController) },
+        topBar = { TopBar(navController, showSettings = scanParams.authState.value !== AuthState.Authenticated) },
         bottomBar = {
             if (scanParams.authState.value === AuthState.Authenticated) {
                 BottomBar(navController)

@@ -94,7 +94,7 @@ fun AuthScreen(
         }
     }
     Scaffold(
-        topBar = { TopBar(navController) },
+        topBar = { TopBar(navController, showSettings = authState.value != AuthState.Authenticated) },
         bottomBar = {
             if (authState.value == AuthState.Authenticated) {
                 BottomBar(navController)
