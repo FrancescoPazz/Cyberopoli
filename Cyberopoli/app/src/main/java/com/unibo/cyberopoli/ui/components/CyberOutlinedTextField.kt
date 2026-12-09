@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Error
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
@@ -29,23 +31,10 @@ fun CyberOutlinedTextField(
     isPassword: Boolean = false,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     isRequired: Boolean = false,
+    errorMessage: String? = null,
 ) {
     val shape = MaterialTheme.shapes.small
     val modifier = Modifier.fillMaxWidth()
-    val requiredColor = MaterialTheme.colorScheme.error
-    val label: @Composable () -> Unit = {
-        Text(
-            buildAnnotatedString {
-                append(placeholder)
-                if (isRequired) {
-                    append(" ")
-                    withStyle(style = SpanStyle(color = requiredColor)) {
-                        append("*")
-                    }
-                }
-            },
-        )
-    }
     val leadingIcon: @Composable () -> Unit = {
         imageVector?.let {
             Icon(
@@ -54,6 +43,10 @@ fun CyberOutlinedTextField(
             )
         }
     }
+
+    // What is wrong with the text, written under the field.
+    val errorIcon: (@Composable () -> Unit)? = errorMessage?.let { { Icon(Icons.Filled.Error, contentDescription = null) } }
+    val errorText: (@Composable () -> Unit)? = errorMessage?.let { { Text(it) } }
 
     if (isPassword) {
         // Secure fields only accept a TextFieldState: keep it in sync with the caller's MutableState.
@@ -66,9 +59,12 @@ fun CyberOutlinedTextField(
         }
         OutlinedSecureTextField(
             state = state,
-            label = { label() },
+            label = { FieldLabel(placeholder, isRequired) },
             placeholder = { Text(placeholder) },
             leadingIcon = leadingIcon,
+            trailingIcon = errorIcon,
+            supportingText = errorText,
+            isError = errorMessage != null,
             shape = shape,
             modifier = modifier,
         )
@@ -76,13 +72,30 @@ fun CyberOutlinedTextField(
         OutlinedTextField(
             value = value.value,
             onValueChange = onValueChange,
-            label = label,
+            label = { FieldLabel(placeholder, isRequired) },
             placeholder = { Text(placeholder) },
             leadingIcon = leadingIcon,
+            trailingIcon = errorIcon,
+            supportingText = errorText,
+            isError = errorMessage != null,
             shape = shape,
             modifier = modifier,
             singleLine = singleLine,
             keyboardOptions = keyboardOptions,
         )
     }
+}
+
+@Composable
+private fun FieldLabel(
+    text: String,
+    isRequired: Boolean,
+) {
+    val requiredColor = MaterialTheme.colorScheme.error
+    Text(
+        buildAnnotatedString {
+            append(text)
+            if (isRequired) withStyle(SpanStyle(color = requiredColor)) { append(" *") }
+        },
+    )
 }

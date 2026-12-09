@@ -84,9 +84,9 @@ private fun match(
     won: Boolean,
 ) = GameHistory(lobbyId = date, lobbyCreatedAt = date, gameId = date, userId = "me", score = score, winner = won)
 
-fun authParams() =
+fun authParams(state: AuthState = AuthState.Unauthenticated) =
     AuthParams(
-        authState = mutableStateOf(AuthState.Unauthenticated),
+        authState = mutableStateOf(state),
         login = { _, _ -> },
         loginGoogleUser = {},
         signUp = { _, _, _, _, _ -> },
