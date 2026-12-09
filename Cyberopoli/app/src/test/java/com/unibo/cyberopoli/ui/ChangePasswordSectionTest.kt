@@ -3,7 +3,8 @@ package com.unibo.cyberopoli.ui
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -25,14 +26,12 @@ class ChangePasswordSectionTest {
         new: String,
         confirm: String,
     ) {
-        compose.setContent {
-            ChangePasswordSection(updatePasswordWithOldPassword = { o, n, _, _ -> requests += o to n })
-        }
+        compose.setContent { ChangePasswordSection(onSubmit = { o, n -> requests += o to n }) }
         val fields = compose.onAllNodes(hasSetTextAction())
         fields[0].performTextInput(old)
         fields[1].performTextInput(new)
         fields[2].performTextInput(confirm)
-        compose.onNode(hasText("Change Password") and hasClickAction()).performClick()
+        compose.onNode(hasText("Change password") and hasClickAction()).performClick()
     }
 
     @Test
@@ -42,8 +41,9 @@ class ChangePasswordSectionTest {
     }
 
     @Test
-    fun differentPasswordsAreNotSubmitted() {
+    fun differentPasswordsAreNotSubmittedAndSaidWrong() {
         fillAndSubmit(old = "old-pw", new = "new-pw", confirm = "typo-pw")
         assertEquals(emptyList<Pair<String, String>>(), requests)
+        compose.onNodeWithText("Passwords do not match").assertExists()
     }
 }
