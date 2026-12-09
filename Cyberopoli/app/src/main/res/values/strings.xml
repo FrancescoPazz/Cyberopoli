@@ -65,7 +65,7 @@
     <string name="my_rank">My rank</string>
     <string name="win">Win</string>
     <string name="loss">Loss</string>
-    <string name="no_games_played">No games played</string>
+    <string name="no_games_played">No matches yet. Play your first one!</string>
     <string name="edit_profile">Edit Profile</string>
     <string name="change_profile_success">Change profile successful</string>
     <string name="change_profile_failed">Change profile failed</string>
@@ -76,9 +76,7 @@
     <string name="waiting">Waiting</string>
     <string name="players_in_lobby">Players in lobby</string>
     <string name="start">Start</string>
-    <string name="games">Matches</string>
     <string name="latest_games">Latest matches</string>
-    <string name="result">Result</string>
     <string name="recent_stats">Recent Stats</string>
     <string name="wins">Wins</string>
     <string name="badges">Badges</string>
@@ -86,23 +84,23 @@
     <string name="loading">Loading</string>
     <string name="turn_of">Turn of</string>
     <string name="players_in_game">Players in game</string>
-    <string name="turn_pass">Pass turn</string>
+    <string name="turn_pass">End turn</string>
     <string name="manage">Manage</string>
-    <string name="roll_dice">Roll Dice</string>
+    <string name="roll_dice">Roll the dice</string>
     <string name="roll_dice_desc">You rolled a die and came up with the number: %1$s</string>
-    <string name="move_on">Move forward</string>
+    <string name="move_on">Move</string>
     <string name="cells">Cells</string>
     <string name="chance">Chance</string>
     <string name="hacker">Hacker</string>
     <string name="internet_points">Internet points</string>
-    <string name="wait_your_turn">Wait your turn</string>
+    <string name="wait_your_turn">Wait for your turn</string>
     <string name="security_question">Security Question</string>
     <string name="security_description">a 3 choice question on computer security</string>
     <string name="hacker_attack">Hacker Attack</string>
     <string name="hacker_attack_description">a hacker attack scenario and propose 3 possible actions</string>
-    <string name="subscribe">Subscribe to the social</string>
+    <string name="subscribe">Subscribe</string>
     <string name="subscribe_desc">If you subscribe to the social, the next times you land on it you can post content that will help you earn points. It costs %1$s Internet points.</string>
-    <string name="make_content">Place a content in the social</string>
+    <string name="make_content">Post content</string>
     <string name="make_content_desc">Choose for how many turns you want to keep the content published on the social network. The longer it stays active, the more it costs.</string>
     <string name="publish_content_one_turn">1 turn - %1$s Internet points</string>
     <string name="publish_content_two_turns">2 turns - %1$s Internet points</string>
@@ -146,11 +144,9 @@
     <string name="welcome_guest">Welcome Guest</string>
     <string name="welcome_back_user">Welcome back, %1$s!</string>
     <string name="log_in_to_play_and_see_stats">Log in to play and see stats</string>
-    <string name="play_now_title">Play Now</string>
-    <string name="new_game_button">New Game</string>
+    <string name="new_game_button">New game</string>
     <string name="join_game_button">Join Game</string>
     <string name="most_used_apps_week">Most used apps this week</string>
-    <string name="no_stats_available">No stats available</string>
     <string name="score_chart">Score Chart</string>
     <string name="account_statistics">Account Statistics</string>
     <string name="total_score">Total Score</string>
@@ -177,7 +173,7 @@
     <string name="choose_language_confirm_desc">Language change was successful</string>
     <string name="italian">Italian</string>
     <string name="english">English</string>
-    <string name="load_all">Load All</string>
+    <string name="load_all">Show all</string>
 
     <string name="hacker_statement_title_1">Constant Notifications</string>
     <string name="hacker_statement_content_1">Notifications keep distracting you while studying. Lose 3 focus points.</string>
@@ -669,7 +665,9 @@
     <string name="instruction_tips_description">Plan your registrations: active networks = strategic points.\n\nWatch other players: you can’t post where there’s already active content!\n\nAnswer quizzes carefully: every answer makes a difference!</string>
     <string name="game_instructions">Game Instructions</string>
     <string name="google_sign_in">Sign in with Google</string>
-    <string name="open_settings">Open Settings</string>
-    <string name="usage_access_stats"> To show the most used apps and have a personalized gaming experience, grant "Usage Access"</string>
+    <string name="open_settings">Open settings</string>
+    <string name="usage_access_stats">To show the most used apps and have a personalized gaming experience, grant “Usage access”</string>
     <string name="username_taken">This name is already used by another player. Choose a different one.</string>
+    <string name="hours_value">%1$.1f h</string>
+    <string name="match_points">Internet points: %1$d</string>
 </resources>
