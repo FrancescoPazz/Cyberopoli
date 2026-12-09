@@ -1,14 +1,16 @@
 package com.unibo.cyberopoli.ui.screens.auth.view.composables
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -24,22 +26,9 @@ fun GuestCard(
 ) {
     val guestName = rememberSaveable { mutableStateOf("") }
 
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        CyberOutlinedTextField(
-            value = guestName,
-            placeholder = stringResource(R.string.name),
-            imageVector = Icons.Default.Person,
-            singleLine = true,
-        )
-
-        AuthButton(
-            text = stringResource(R.string.enter).uppercase(),
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        CyberOutlinedTextField(guestName, stringResource(R.string.name), imageVector = Icons.Default.Person, singleLine = true)
+        Button(
             onClick = {
                 if (guestName.value.isNotBlank()) {
                     loginAnonymously(guestName.value) {
@@ -50,7 +39,9 @@ fun GuestCard(
                     }
                 }
             },
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-        )
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
+            Text(stringResource(R.string.enter))
+        }
     }
 }

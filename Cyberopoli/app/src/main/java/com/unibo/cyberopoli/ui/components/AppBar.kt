@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -30,10 +29,10 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.ui.navigation.CyberopoliRoute
+import com.unibo.cyberopoli.ui.theme.isLargeText
 
 private val routeTitles =
     listOf(
-        CyberopoliRoute.Auth::class to R.string.app_name,
         CyberopoliRoute.Home::class to R.string.home,
         CyberopoliRoute.Lobby::class to R.string.lobby,
         CyberopoliRoute.Game::class to R.string.app_name,
@@ -42,9 +41,6 @@ private val routeTitles =
         CyberopoliRoute.Scan::class to R.string.scan,
         CyberopoliRoute.Settings::class to R.string.settings,
     )
-
-// From this text scale the five labels no longer fit in a fifth of the width each.
-private const val LARGE_TEXT_SCALE = 1.3f
 
 /**
  * The transparent bar on top of every screen.
@@ -105,8 +101,8 @@ fun BottomBar(navController: NavController) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val destination = navBackStackEntry?.destination
     val colors = MaterialTheme.colorScheme
-    // With large text only the current label shows; the others stay in the semantics for TalkBack.
-    val showAllLabels = LocalDensity.current.fontScale < LARGE_TEXT_SCALE
+    // With large text five labels do not fit: only the current one shows, the others stay in the semantics for TalkBack.
+    val showAllLabels = !isLargeText
 
     NavigationBar(containerColor = colors.surfaceContainer, tonalElevation = 0.dp) {
         bottomNavItems.forEach { item ->

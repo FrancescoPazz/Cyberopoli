@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,12 +22,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,6 +45,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.game.GameTypeCell
+import com.unibo.cyberopoli.ui.components.CyberOutlinedButton
 import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
 
 @Composable
@@ -123,23 +121,18 @@ private fun ChoiceButtons(
     options: List<String>,
     onOptionSelected: (Int) -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         options.forEachIndexed { index, label ->
-            val modifier = Modifier.heightIn(min = 48.dp)
             if (index == 0) {
-                Button(onClick = { onOptionSelected(index) }, modifier = modifier) { Text(label, textAlign = TextAlign.Center) }
+                Button(onClick = { onOptionSelected(index) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(label, textAlign = TextAlign.Center)
+                }
             } else {
-                OutlinedButton(
-                    onClick = { onOptionSelected(index) },
-                    modifier = modifier,
-                    border = BorderStroke(2.dp, colors.secondary),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.secondary),
-                ) { Text(label, textAlign = TextAlign.Center) }
+                CyberOutlinedButton(onClick = { onOptionSelected(index) }) { Text(label, textAlign = TextAlign.Center) }
             }
         }
     }
