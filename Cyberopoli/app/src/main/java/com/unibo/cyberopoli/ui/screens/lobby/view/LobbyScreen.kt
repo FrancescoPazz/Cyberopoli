@@ -64,7 +64,7 @@ fun LobbyScreen(
 
     Scaffold(
         topBar = {
-            TopBar(navController) {
+            TopBar(navController, showSettings = lobbyParams.isGuest) {
                 lobbyParams.leaveLobby(user)
                 navController.popBackStack()
             }

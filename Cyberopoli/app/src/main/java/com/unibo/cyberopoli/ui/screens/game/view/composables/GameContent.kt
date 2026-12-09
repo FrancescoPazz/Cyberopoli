@@ -43,7 +43,7 @@ fun GameContent(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             if (!isArMode.value) {
-                TopBar(navController, onBackPressed = {
+                TopBar(navController, showSettings = true, onBackPressed = {
                     gameParams.resetGame()
                     gameParams.leaveLobby(gameParams.user.value!!)
                     navController.navigateUp()
