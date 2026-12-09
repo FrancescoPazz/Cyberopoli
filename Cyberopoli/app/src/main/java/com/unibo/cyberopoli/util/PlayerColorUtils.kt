@@ -9,38 +9,46 @@ private const val COLOR_GREEN = 0xFF00D865
 private const val COLOR_YELLOW = 0xFFFDD400
 private const val COLOR_BLUE = 0xFF008CDC
 
+/** Every player has a shape as well as a colour, so pawns can be told apart without seeing colours. */
+enum class PawnShape { Hexagon, Triangle, Circle, Diamond, Square }
+
+data class PlayerLook(
+    val color: Color,
+    val shape: PawnShape,
+    val model: String,
+)
+
 object PlayerColorUtils {
-    private val pawns =
+    private val looks =
         listOf(
-            Color(COLOR_PURPLE) to "models/purple_pawn.glb",
-            Color(COLOR_RED) to "models/red_pawn.glb",
-            Color(COLOR_GREEN) to "models/green_pawn.glb",
-            Color(COLOR_YELLOW) to "models/yellow_pawn.glb",
-            Color(COLOR_BLUE) to "models/blue_pawn.glb",
+            PlayerLook(Color(COLOR_PURPLE), PawnShape.Hexagon, "models/purple_pawn.glb"),
+            PlayerLook(Color(COLOR_RED), PawnShape.Triangle, "models/red_pawn.glb"),
+            PlayerLook(Color(COLOR_GREEN), PawnShape.Circle, "models/green_pawn.glb"),
+            PlayerLook(Color(COLOR_YELLOW), PawnShape.Diamond, "models/yellow_pawn.glb"),
+            PlayerLook(Color(COLOR_BLUE), PawnShape.Square, "models/blue_pawn.glb"),
         )
 
-    // Players are ranked by id, so every device assigns the same pawn whatever order it received them in.
-    private fun pawnFor(
-        player: GamePlayer,
-        players: List<GamePlayer>,
-    ): Pair<Color, String> {
+    // Players are ranked by id, so every device assigns the same look whatever order it received them in.
+    fun lookFor(
+        userId: String,
+        userIds: List<String>,
+    ): PlayerLook {
         val rank =
-            players
-                .map { it.userId }
+            userIds
                 .distinct()
                 .sorted()
-                .indexOf(player.userId)
+                .indexOf(userId)
                 .coerceAtLeast(0)
-        return pawns[rank % pawns.size]
+        return looks[rank % looks.size]
     }
 
     fun getPlayerColor(
         player: GamePlayer,
         players: List<GamePlayer>,
-    ): Color = pawnFor(player, players).first
+    ): Color = lookFor(player.userId, players.map { it.userId }).color
 
     fun getPawnModelForPlayer(
         player: GamePlayer,
         players: List<GamePlayer>,
-    ): String = pawnFor(player, players).second
+    ): String = lookFor(player.userId, players.map { it.userId }).model
 }
