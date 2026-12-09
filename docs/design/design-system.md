@@ -308,6 +308,7 @@ Tutti a pillola, alti almeno 48 dp, con 24 dp di padding orizzontale: 16 dp se h
 
 - **Aspetto:** contenitore surfaceContainer senza elevazione, indicatore a pillola primary con l'icona in onPrimary. L'etichetta della voce selezionata è primary, le altre onSurfaceVariant (labelMedium).
 - **Voci:** sono cinque: Home, Classifica, Scansiona, Profilo, Opzioni. In italiano “Impostazioni” non sta negli 82 dp di una voce e diventa “Opzioni”, anche come titolo della schermata. In inglese resta “Settings”.
+- **Testo grande:** dal 130% in su le cinque etichette non stanno nella barra. Si vede solo quella della voce attiva, che può finire con un'ellissi; le altre restano nella semantica, così TalkBack legge ancora il nome di ogni voce.
 
 ### Sezioni e riquadro iniziale
 
@@ -368,7 +369,7 @@ Tutti a pillola, alti almeno 48 dp, con 24 dp di padding orizzontale: 16 dp se h
 
 Le regole valgono per `ui/screens/game/view/composables/GameDialog.kt` e `QuestionResultDialog.kt`.
 
-- **Superficie:** forma extraLarge, surfaceContainerHigh, padding 24 dp, larghezza massima 560 dp.
+- **Superficie:** forma extraLarge, surfaceContainerHigh, padding 24 dp, larghezza massima 560 dp. Se il contenuto non sta nello schermo, per esempio con il testo al 200%, il dialog scorre invece di schiacciare le risposte.
 - **Intestazione:**
   - se il dialog nasce da una casella, in alto c'è il suo pittogramma in una piastrella da 48 dp con il container della categoria;
   - poi il titolo in titleLarge onSurface, centrato, e il testo in bodyMedium onSurfaceVariant.
@@ -386,7 +387,7 @@ Le regole valgono per `ui/screens/game/view/composables/GameDialog.kt` e `Questi
 
 ### Altri componenti
 
-- **Campi di testo:** `OutlinedTextField` con forma small, bordo 1 dp outline (2 dp primary con il focus), etichetta in bodyLarge, errori in error con un'icona. Sostituiscono lo stile di `CyberOutlinedTextField`.
+- **Campi di testo:** `OutlinedTextField` con forma small, bordo 1 dp outline (2 dp primary con il focus), etichetta in bodyLarge, errori in error con un'icona. Sostituiscono lo stile di `CyberOutlinedTextField`. In M2 il campo ha preso forma e asterisco; gli errori con l'icona arrivano in M3, con le schermate che li mostrano.
 - **Snackbar e indicatori:** la snackbar è su inverseSurface con forma small. Gli indicatori di progresso sono primary su una traccia surfaceContainerHighest.
 - **Caricamento:** mascotte adesivo da 160 dp, logotipo e indicatore lineare.
 - **Stati vuoti:** mascotte da 96 dp, una frase che dice cosa fare e un bottone per farlo.

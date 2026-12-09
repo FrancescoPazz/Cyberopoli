@@ -154,19 +154,23 @@ Sono casi che il design system implica ma che è facile non vedere. Ognuno ha un
 **File**
 
 - Nuovi in `ui/components/`: `ArcadeButton.kt`, `Section.kt`, `ResultChip.kt`, `Mascot.kt` (mascotte adesivo e logotipo), `EmptyState.kt` e `PawnGlyph.kt`.
-- `ui/components/AppBar.kt`: titoli tradotti, icone e colori della barra di navigazione, barra in alto trasparente, niente icona Impostazioni doppia.
+- `ui/components/AppBar.kt`: titoli tradotti, icone e colori della barra di navigazione, barra in alto trasparente, niente icona Impostazioni doppia. Con il testo grande la barra di navigazione mostra solo l'etichetta della voce attiva.
+- `ui/screens/auth/view/AuthScreen.kt`, `ui/screens/scan/view/ScanScreen.kt`, `ui/screens/lobby/view/LobbyScreen.kt` e `ui/screens/game/view/composables/GameContent.kt`, solo per dire a `TopBar` se mostrare l'ingranaggio.
+- `ui/theme/Theme.kt`: `ColorScheme.isDark`, con cui i componenti accendono gli aloni del tema scuro.
 - `ui/components/CyberOutlinedTextField.kt`: lo stile dei campi di testo, con l'asterisco in error al posto di `Color.Red`.
 - `ui/components/GameBottomBar.kt`: pulsante arcade o due bottoni tonali al posto della `NavigationBar`.
-- `ui/screens/game/view/composables/GameDialog.kt`, `QuestionResultDialog.kt` e `LoadingQuestionDialog.kt`, più il nuovo `CellColors.kt` nella stessa cartella.
+- `ui/screens/game/view/composables/GameDialog.kt`, `QuestionResultDialog.kt` e `LoadingQuestionDialog.kt`, più i nuovi `CellColors.kt` e `DialogStyle.kt` nella stessa cartella (detekt vuole l'enum in un file suo).
 - `ui/screens/game/view/GameScreen.kt`, solo per passare a `GameDialog` lo stile e la casella e per sostituire gli “OK” scritti nel codice.
 - `ui/screens/game/view/composables/GameCell.kt`, solo per disegnare il pittogramma con `Icon` nel colore della categoria. Il resto del tabellone cambia in M4.
 - `util/PlayerColorUtils.kt`: colore, forma e modello di ogni giocatore in un solo punto.
 - `res/drawable/ic_*.xml` di caselle e azioni: il contenuto diventa il tracciato Material delle tabelle “Icone e pittogrammi”, i nomi restano. `ic_google.xml` non cambia.
 - `res/values/strings.xml` e `res/values-it/strings.xml`.
-- Nuovo test `ui/ComponentsTest.kt`; `ScreenshotTest` aggiunge l'immagine `components`.
+- Nuovo test `ui/ComponentsTest.kt`, con i sette test dei compiti più `bottomBarKeepsHiddenLabelsForTalkBack`; `PlayerColorsTest` aggiunge un test per `lookFor`; `ScreenshotTest` aggiunge l'immagine `components`.
+- `app/build.gradle.kts`: i test ricevono `maxHeapSize = "2g"`, la soluzione prevista in M0, perché una volta gli screenshot a schermo intero hanno esaurito i 512 MB di default.
 
 **Interfacce**
 
+- `fun TopBar(navController: NavController, showSettings: Boolean = false, onBackPressed: (() -> Unit)? = null)`. L'ingranaggio compare solo dove manca la barra di navigazione (accesso e scansione senza account, lobby da ospite) e in partita, finché M4 non rifà quella barra.
 - `fun ArcadeButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: Painter? = null, enabled: Boolean = true)`: forma, stati e misure della sezione “Pulsante arcade”. La pressione usa `MaterialTheme.motionScheme.fastSpatialSpec()`.
 - `fun Section(modifier: Modifier = Modifier, title: String? = null, content: @Composable ColumnScope.() -> Unit)`. Prende il posto di `CyberopoliCard` e `CyberopoliGradientCard`, che si eliminano in M3 quando non hanno più usi.
 - `fun ResultChip(won: Boolean, modifier: Modifier = Modifier)`.
