@@ -72,7 +72,7 @@
     <string name="exit">Esci</string>
     <string name="lobby_loading">Caricamento lobby in corso…</string>
     <string name="waiting">In attesa</string>
-    <string name="players_in_lobby">Giocatori in lobby</string>
+    <string name="players_in_lobby">Giocatori in lobby: %1$d</string>
     <string name="start">Inizia</string>
     <string name="latest_games">Ultime partite</string>
     <string name="recent_stats">Statistiche recenti</string>
@@ -670,4 +670,7 @@
     <string name="username_taken">Questo nome è già usato da un altro giocatore. Scegline un altro.</string>
     <string name="hours_value">%1$.1f h</string>
     <string name="match_points">Punti Internet: %1$d</string>
+    <string name="lobby_code">Codice lobby</string>
+    <string name="copy_code">Copia il codice</string>
+    <string name="code_copied">Codice copiato</string>
 </resources>
