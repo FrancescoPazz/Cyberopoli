@@ -114,6 +114,10 @@
     <string name="content_blocked_desc">You blocked this player\'s content! You don\'t have to pay the fee this time.</string>
     <string name="correct_answer">Correct answer!</string>
     <string name="wrong_answer">Wrong answer!</string>
+    <string name="right_answer">Right answer</string>
+    <string name="your_answer">Your answer</string>
+    <string name="ok">OK</string>
+    <string name="help">Help</string>
     <string name="points_earned">You earned </string>
     <string name="points_lost">You lost </string>
     <string name="block_player_choice">Choose a player to block</string>

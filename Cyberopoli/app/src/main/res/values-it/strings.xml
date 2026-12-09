@@ -112,6 +112,10 @@
     <string name="content_blocked_desc">Hai bloccato i contenuti di questo giocatore! Non devi pagare la tariffa questa volta.</string>
     <string name="correct_answer">Risposta Corretta!</string>
     <string name="wrong_answer">Risposta Sbagliata!</string>
+    <string name="right_answer">Risposta giusta</string>
+    <string name="your_answer">La tua risposta</string>
+    <string name="ok">OK</string>
+    <string name="help">Aiuto</string>
     <string name="points_earned">Hai guadagnato </string>
     <string name="points_lost">Hai perso </string>
     <string name="block_player_choice">Scegli un giocatore da bloccare</string>
