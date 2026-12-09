@@ -673,4 +673,9 @@
     <string name="lobby_code">Codice lobby</string>
     <string name="copy_code">Copia il codice</string>
     <string name="code_copied">Codice copiato</string>
+    <string name="top_three">Top 3</string>
+    <string name="rank_value">%1$d°</string>
+    <string name="points_short">%1$d pt</string>
+    <string name="ranking_entry">%1$d° posto: %2$s, punti: %3$d</string>
+    <string name="ranking_empty">Nessuna classifica da mostrare. Gioca una partita per comparire qui.</string>
 </resources>

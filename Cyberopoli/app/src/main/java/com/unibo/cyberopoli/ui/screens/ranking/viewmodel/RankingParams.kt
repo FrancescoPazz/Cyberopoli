@@ -7,4 +7,5 @@ import com.unibo.cyberopoli.data.models.auth.User
 data class RankingParams(
     val user: State<User?>,
     val rankingData: SnapshotStateList<User>,
+    val isLoading: State<Boolean>,
 )

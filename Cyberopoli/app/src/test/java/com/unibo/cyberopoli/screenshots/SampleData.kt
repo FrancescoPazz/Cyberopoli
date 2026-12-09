@@ -170,7 +170,8 @@ fun gameParams(dialog: GameDialogData? = null) =
         startGame = { _, _ -> },
     )
 
-fun rankingParams() = RankingParams(user = mutableStateOf(me), rankingData = ranking.toMutableStateList())
+fun rankingParams() =
+    RankingParams(user = mutableStateOf(me), rankingData = ranking.toMutableStateList(), isLoading = mutableStateOf(false))
 
 fun profileParams() =
     ProfileParams(

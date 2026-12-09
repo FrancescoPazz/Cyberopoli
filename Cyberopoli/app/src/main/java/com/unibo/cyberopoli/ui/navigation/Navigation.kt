@@ -160,6 +160,7 @@ fun CyberopoliNavGraph(navController: NavHostController) {
                         RankingParams(
                             rankingData = rankingVm.rankingUsers,
                             user = profileViewModel.user,
+                            isLoading = rankingVm.isLoading,
                         ),
                     )
                 }
