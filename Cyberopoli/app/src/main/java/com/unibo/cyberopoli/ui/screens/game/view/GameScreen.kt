@@ -7,9 +7,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.game.GameDialogData
+import com.unibo.cyberopoli.data.models.game.GameTypeCell
 import com.unibo.cyberopoli.ui.components.AppLifecycleTracker
 import com.unibo.cyberopoli.ui.components.AppLifecycleTrackerScreenContext
 import com.unibo.cyberopoli.ui.navigation.CyberopoliRoute
+import com.unibo.cyberopoli.ui.screens.game.view.composables.DialogStyle
 import com.unibo.cyberopoli.ui.screens.game.view.composables.GameContent
 import com.unibo.cyberopoli.ui.screens.game.view.composables.GameDialog
 import com.unibo.cyberopoli.ui.screens.game.view.composables.GameStarterEffect
@@ -68,7 +70,7 @@ fun GameScreen(
             GameDialog(
                 title = dialogTitle,
                 message = dialogMessage,
-                options = listOf("OK"),
+                options = listOf(stringResource(R.string.ok)),
                 onOptionSelected = {
                     navController.navigate(CyberopoliRoute.Profile) {
                         launchSingleTop = true
@@ -109,7 +111,7 @@ fun GameScreen(
                     Triple(
                         data.titleString ?: stringResource(data.titleRes),
                         data.contentString ?: stringResource(data.contentRes),
-                        listOf("OK"),
+                        listOf(stringResource(R.string.ok)),
                     )
 
                 is GameDialogData.BlockChoice -> {
@@ -178,7 +180,7 @@ fun GameScreen(
                             )
                         }
                             ?: stringResource(data.messageRes),
-                        data.optionsRes?.map { stringResource(it) } ?: listOf("OK"),
+                        data.optionsRes?.map { stringResource(it) } ?: listOf(stringResource(R.string.ok)),
                     )
             }
 
@@ -188,10 +190,16 @@ fun GameScreen(
                 onDismiss = { gameParams.onResultDismiss() },
             )
         } else {
+            val playerCell =
+                gameParams.cells.value
+                    ?.getOrNull(player?.cellPosition ?: -1)
+                    ?.type
             GameDialog(
                 title = title,
                 message = message,
                 options = options,
+                style = data.dialogStyle(),
+                cellType = data.cellType(playerCell),
                 helpTitle = helpTitle,
                 helpMessage = helpMessage,
                 onOptionSelected = { index ->
@@ -204,3 +212,20 @@ fun GameScreen(
         }
     }
 }
+
+// Questions list their answers one per row; the other dialogs are a choice.
+private fun GameDialogData.dialogStyle() =
+    when (this) {
+        is GameDialogData.ChanceQuestion, is GameDialogData.BlockChoice -> DialogStyle.Answers
+        else -> DialogStyle.Choice
+    }
+
+// The cell a dialog comes from; offers to subscribe or post come from the cell the player stands on.
+private fun GameDialogData.cellType(playerCell: GameTypeCell?): GameTypeCell? =
+    when (this) {
+        is GameDialogData.ChanceQuestion -> GameTypeCell.CHANCE
+        is GameDialogData.BlockChoice -> blockType
+        is GameDialogData.HackerStatement -> GameTypeCell.HACKER
+        is GameDialogData.SubscribeChoice, is GameDialogData.MakeContentChoice -> playerCell
+        else -> null
+    }
