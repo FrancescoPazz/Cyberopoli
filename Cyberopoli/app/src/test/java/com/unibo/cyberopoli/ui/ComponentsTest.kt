@@ -1,12 +1,16 @@
 package com.unibo.cyberopoli.ui
 
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -139,6 +143,37 @@ class ComponentsTest {
     }
 
     @Test
+    fun secondTapBeforeTheBarRedrawsIsIgnored() {
+        // Not observable on purpose: the bar still shows enabled buttons, as in the instant before it redraws.
+        val inProgress =
+            object : State<Boolean> {
+                override var value = false
+            }
+        val taps = mutableListOf<String>()
+        val actions = mutableStateOf(listOf("move_on"))
+        compose.setContent {
+            CyberopoliTheme {
+                val shown =
+                    actions.value.map { id ->
+                        GameAction(id, null) {
+                            taps += id
+                            inProgress.value = true
+                        }
+                    }
+                GameBottomBar(shown, inProgress)
+            }
+        }
+
+        compose.onNodeWithText("Move forward").performClick().performClick()
+        assertEquals(listOf("move_on"), taps)
+
+        inProgress.value = false
+        actions.value = listOf("subscribe", "turn_pass")
+        compose.onNodeWithText("Pass turn").performClick().performClick()
+        assertEquals(listOf("move_on", "turn_pass"), taps)
+    }
+
+    @Test
     @Config(qualifiers = "it")
     fun bottomBarSaysOpzioniInItalian() {
         compose.setContent { CyberopoliTheme { BottomBar(rememberNavController()) } }
@@ -149,9 +184,16 @@ class ComponentsTest {
     @Test
     @Config(qualifiers = "it", fontScale = 2f)
     fun bottomBarKeepsHiddenLabelsForTalkBack() {
-        // At 200% only the current label is drawn, but every item still has its name.
-        compose.setContent { CyberopoliTheme { BottomBar(rememberNavController()) } }
+        // At 200% only the current label is drawn, but every item that can be tapped still has its name.
+        var fontScale = 0f
+        compose.setContent {
+            fontScale = LocalDensity.current.fontScale
+            CyberopoliTheme { BottomBar(rememberNavController()) }
+        }
 
-        listOf("Home", "Classifica", "Scansiona", "Profilo", "Opzioni").forEach { compose.onNodeWithText(it).assertExists() }
+        listOf("Home", "Classifica", "Scansiona", "Profilo", "Opzioni").forEach { name ->
+            compose.onNode(hasText(name) and hasClickAction()).assertExists()
+        }
+        assertEquals(2f, fontScale)
     }
 }
