@@ -137,8 +137,8 @@ class ComponentsTest {
             }
         }
 
-        val subscribe = compose.onNodeWithText("Subscribe to the social").getUnclippedBoundsInRoot().width
-        val pass = compose.onNodeWithText("Pass turn").getUnclippedBoundsInRoot().width
+        val subscribe = compose.onNodeWithText("Subscribe").getUnclippedBoundsInRoot().width
+        val pass = compose.onNodeWithText("End turn").getUnclippedBoundsInRoot().width
         assertEquals(subscribe, pass)
     }
 
@@ -164,12 +164,12 @@ class ComponentsTest {
             }
         }
 
-        compose.onNodeWithText("Move forward").performClick().performClick()
+        compose.onNodeWithText("Move").performClick().performClick()
         assertEquals(listOf("move_on"), taps)
 
         inProgress.value = false
         actions.value = listOf("subscribe", "turn_pass")
-        compose.onNodeWithText("Pass turn").performClick().performClick()
+        compose.onNodeWithText("End turn").performClick().performClick()
         assertEquals(listOf("move_on", "turn_pass"), taps)
     }
 

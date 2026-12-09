@@ -63,7 +63,7 @@
     <string name="monthly">Mensile</string>
     <string name="filters">Filtri</string>
     <string name="my_rank">La mia posizione</string>
-    <string name="no_games_played">Nessuna partita giocata</string>
+    <string name="no_games_played">Non hai ancora giocato. Comincia la tua prima partita!</string>
     <string name="edit_profile">Modifica Profilo</string>
     <string name="change_profile_success">Modifica profilo avvenuta con successo</string>
     <string name="change_profile_failed">Modifica profilo fallita</string>
@@ -74,9 +74,7 @@
     <string name="waiting">In attesa</string>
     <string name="players_in_lobby">Giocatori in lobby</string>
     <string name="start">Inizia</string>
-    <string name="games">Partite</string>
     <string name="latest_games">Ultime partite</string>
-    <string name="result">Risultato</string>
     <string name="recent_stats">Statistiche recenti</string>
     <string name="wins">Vittorie</string>
     <string name="badges">Badge</string>
@@ -98,9 +96,9 @@
     <string name="security_description">una domanda a 3 scelte sulla sicurezza informatica</string>
     <string name="hacker_attack">Attacco hacker</string>
     <string name="hacker_attack_description">uno scenario di attacco hacker e proponi 3 azioni possibili</string>
-    <string name="subscribe">Iscriviti al social</string>
+    <string name="subscribe">Iscriviti</string>
     <string name="subscribe_desc">Se ti iscrivi al social, le volte successive che lo visiterai potrai pubblicare contenuti che ti aiuteranno a guadagnare punti. Costa %1$s punti Internet.</string>
-    <string name="make_content">Piazza un contenuto nel sociale</string>
+    <string name="make_content">Pubblica un contenuto</string>
     <string name="make_content_desc">Scegli per quanti turni mantenere il contenuto pubblicato nel social. Più a lungo resta attivo, più costa.</string>
     <string name="publish_content_one_turn">1 turno - %1$s punti Internet</string>
     <string name="publish_content_two_turns">2 turni - %1$s punti Internet</string>
@@ -144,13 +142,11 @@
     <string name="welcome_guest">Benvenuto Ospite</string>
     <string name="welcome_back_user">Bentornato/a, %1$s!</string>
     <string name="log_in_to_play_and_see_stats">Accedi per giocare e vedere le statistiche</string>
-    <string name="play_now_title">Gioca Ora</string>
-    <string name="new_game_button">Nuova Partita</string>
+    <string name="new_game_button">Nuova partita</string>
     <string name="join_game_button">Unisciti Partita</string>
     <string name="win">Vinta</string>
     <string name="loss">Persa</string>
-    <string name="most_used_apps_week">App più usate settimanali</string>
-    <string name="no_stats_available">Nessuna statistica disponibile</string>
+    <string name="most_used_apps_week">App più usate questa settimana</string>
     <string name="score_chart">Grafico Punteggio</string>
     <string name="account_statistics">Statistiche Account</string>
     <string name="total_score">Punteggio Totale</string>
@@ -177,7 +173,7 @@
     <string name="choose_language_confirm_desc">Cambio della lingua avvenuto correttamente</string>
     <string name="italian">Italiano</string>
     <string name="english">Inglese</string>
-    <string name="load_all">Carica tutti</string>
+    <string name="load_all">Mostra tutte</string>
 
     <string name="hacker_statement_title_1">Notifica continua</string>
     <string name="hacker_statement_content_1">Le notifiche ti distraggono continuamente mentre studi. Perdi 3 punti di concentrazione.</string>
@@ -669,7 +665,9 @@
     <string name="instruction_tips_description">Pianifica le tue registrazioni: social attivi = punti strategici.\n\nOcchio agli altri giocatori: non puoi postare dove c\'è già un contenuto attivo!\n\nRispondi con attenzione ai quiz: ogni risposta fa la differenza!</string>
     <string name="game_instructions">Istruzioni di gioco</string>
     <string name="google_sign_in">Accedi con Google</string>
-    <string name="open_settings">Apri Impostazioni</string>
+    <string name="open_settings">Apri impostazioni</string>
     <string name="usage_access_stats">Per mostrare le app più usate e avere un\'esperienza di gioco personalizzata, concedi “Accesso utilizzo”</string>
     <string name="username_taken">Questo nome è già usato da un altro giocatore. Scegline un altro.</string>
+    <string name="hours_value">%1$.1f h</string>
+    <string name="match_points">Punti Internet: %1$d</string>
 </resources>
