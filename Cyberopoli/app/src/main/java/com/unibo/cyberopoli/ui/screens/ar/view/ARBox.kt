@@ -85,7 +85,10 @@ fun ARBox(players: List<GamePlayer>?) {
             engine = engine,
             modelLoader = modelLoader,
             materialLoader = materialLoader,
-            planeRenderer = true,
+            // The dots on the surfaces are there to help place the board.
+            planeRenderer = boardAnchor == null,
+            // A neon sign does not go out in a dark room.
+            emissiveFollowsLightEstimate = false,
             onTrackingFailureChanged = { trackingFailure = it },
             onSessionUpdated = { _, frame -> currentFrame = frame },
             sessionConfiguration = sessionConfig,
