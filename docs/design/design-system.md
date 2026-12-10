@@ -255,10 +255,10 @@ L'icona dell'app si rifà nella milestone di rifinitura (M6): testa della mascot
 | Momento | Cosa si vede | Come |
 | --- | --- | --- |
 | Lancio del dado | il dado gira al centro del tabellone, atterra con un rimbalzo e mostra il numero | rotazione di circa 600 ms, atterraggio con `defaultSpatialSpec` |
-| Movimento | la pedina avanza casella per casella con un piccolo balzo, e le caselle del percorso si accendono al passaggio | un balzo con `fastSpatialSpec` per casella, al massimo 1,5 s in tutto |
+| Movimento | la pedina avanza casella per casella con un piccolo balzo, e le caselle del percorso si accendono al passaggio | un balzo per casella, l'ultimo con `fastSpatialSpec`; al massimo 1,5 s in tutto |
 | Arrivo | la casella di destinazione si riempie del suo colore | `defaultEffectsSpec` |
 | Pulsante arcade | la faccia scende di 4 dp nello zoccolo quando la premi | `fastSpatialSpec` |
-| Il tuo turno | le lampadine si rincorrono finché non agisci | `rememberInfiniteTransition`, un passo ogni 120 ms |
+| Il tuo turno | le lampadine si rincorrono a coppie finché non lanci il dado | `rememberInfiniteTransition`, un passo ogni 120 ms: ogni lampadina lampeggia circa due volte al secondo, sotto il limite di tre delle WCAG |
 | Cambio turno | il chip del giocatore di turno si accende | `defaultEffectsSpec` |
 | Dialog | entra ingrandendosi da 0,9 con una dissolvenza | `defaultSpatialSpec` e `defaultEffectsSpec` |
 
@@ -332,13 +332,14 @@ Tutti a pillola, alti almeno 48 dp, con 24 dp di padding orizzontale: 16 dp se h
 
 - **Chip:** uno per giocatore, fino a quattro, tutti della stessa larghezza. Forma medium, surfaceContainerHigh, bordo 2 dp outlineVariant. Il giocatore di turno ha primaryContainer e un bordo 2 dp primary.
 - **Contenuto:** avatar tondo da 40 dp con la pedina da 20 dp in basso a destra; nome in labelLarge, punti in labelMedium con cifre tabellari.
-- **TalkBack:** una sola descrizione per chip, per esempio “Ada, 120 punti, è il suo turno”.
+- **Testo ingrandito:** dal 130% i chip sono due per riga, con l'avatar accanto al nome e ai punti.
+- **TalkBack:** una sola descrizione per chip, per esempio “Ada, punti: 120, è il suo turno”.
 
 ### Pedina 2D
 
 - **Aspetto:** la forma del giocatore (esagono, triangolo, cerchio, rombo, quadrato), con un contorno onSurface da 2,5 dp e un riflesso bianco al 60% in alto a sinistra.
 - **Dimensioni:** il 40% del lato della casella per il giocatore di turno, il 34% per gli altri.
-- **Posizione:** negli angoli della casella, con 2 dp di margine, fino a quattro pedine per casella.
+- **Posizione:** negli angoli della casella, con 2 dp di margine, fino a quattro pedine per casella. Ogni giocatore tiene sempre lo stesso angolo.
 - **Giocatore di turno:** in più ha un alone del suo colore al 30%.
 
 ### Tabellone 2D
@@ -355,8 +356,8 @@ Tutti a pillola, alti almeno 48 dp, con 24 dp di padding orizzontale: 16 dp se h
   - destinazione: faccia piena nel colore della categoria e icona nel suo colore “on”.
 - **Centro (3 × 3 celle):**
   - il dado, largo 1,25 celle;
-  - sotto, “Tocca a te” oppure “Turno di Bea”, in Bungee headlineSmall secondary (neon in tema scuro);
-  - poi “Hai fatto 4” in bodyMedium onSurfaceVariant;
+  - sotto, “Tocca a te” oppure “Turno di Bea”, in Bungee headlineSmall secondary (neon in tema scuro), su tre righe al massimo: il testo si rimpicciolisce per starci, così un nome lungo non si taglia;
+  - durante il tuo turno, quando il dado si ferma, “Hai fatto 4” in bodyMedium onSurfaceVariant;
   - la scritta del turno è una live region, così TalkBack annuncia ogni cambio.
 
 ### Dado
