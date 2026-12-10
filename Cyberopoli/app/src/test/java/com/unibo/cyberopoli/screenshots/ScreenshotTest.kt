@@ -33,6 +33,7 @@ import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.game.GameAction
 import com.unibo.cyberopoli.testing.game
+import com.unibo.cyberopoli.testing.player
 import com.unibo.cyberopoli.ui.components.ArcadeButton
 import com.unibo.cyberopoli.ui.components.BottomBar
 import com.unibo.cyberopoli.ui.components.EmptyState
@@ -117,6 +118,14 @@ class ScreenshotTest(
         val wait = GameAction("wait_your_turn", R.drawable.ic_stop_hand) {}
         val params = gameParams().copy(game = mutableStateOf(game(turn = "bart")), gameAction = mutableStateOf(listOf(wait)))
         snap("game_other_turn") { OnRoute(CyberopoliRoute.Game) { GameScreen(it, params) } }
+    }
+
+    @Test
+    fun fivePlayers() {
+        assumeTrue(variant == Variant.Light)
+        val players = gameParams().players.value.orEmpty() + player("Elena", cellPosition = 8, score = 30)
+        val params = gameParams().copy(players = mutableStateOf(players))
+        snap("game_five_players") { OnRoute(CyberopoliRoute.Game) { GameScreen(it, params) } }
     }
 
     @Test
