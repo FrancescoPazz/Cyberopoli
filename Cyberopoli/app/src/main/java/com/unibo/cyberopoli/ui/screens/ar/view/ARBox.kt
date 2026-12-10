@@ -4,9 +4,7 @@ import android.util.Log
 import android.view.MotionEvent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,18 +14,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.google.ar.core.Anchor
 import com.google.ar.core.Config
 import com.google.ar.core.Frame
 import com.google.ar.core.Session
 import com.google.ar.core.TrackingFailureReason
-import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.game.GamePlayer
+import com.unibo.cyberopoli.ui.screens.ar.view.composables.ArControls
 import com.unibo.cyberopoli.ui.screens.ar.view.composables.Reticle
 import com.unibo.cyberopoli.util.PlayerColorUtils
 import com.unibo.cyberopoli.util.getOffsetForPerimeterIndex
@@ -53,6 +49,7 @@ fun ARBox(players: List<GamePlayer>?) {
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
 
+    val boxColor = MaterialTheme.colorScheme.secondary
     val density = LocalDensity.current
     val configuration = LocalConfiguration.current
 
@@ -118,13 +115,13 @@ fun ARBox(players: List<GamePlayer>?) {
                             scaleToUnits = BOARD_SIZE_METERS,
                             isEditable = true,
                             apply = {
-                                // White bounding box shown only while the board is being moved/scaled.
+                                // Bounding box shown only while the board is being moved/scaled.
                                 val boundingBox =
                                     CubeNode(
                                         engine = engine,
                                         size = extents,
                                         center = center,
-                                        materialInstance = materialLoader.createColorInstance(Color.White),
+                                        materialInstance = materialLoader.createColorInstance(boxColor),
                                     ).apply { isVisible = false }
                                 addChildNode(boundingBox)
                                 onEditingChanged = { boundingBox.isVisible = it.isNotEmpty() }
@@ -149,17 +146,6 @@ fun ARBox(players: List<GamePlayer>?) {
 
         Reticle(modifier = Modifier.align(Alignment.Center))
 
-        FloatingActionButton(
-            onClick = { placeBoardAtCenter() },
-            modifier =
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(start = 24.dp, bottom = 140.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.place_board),
-                modifier = Modifier.padding(8.dp),
-            )
-        }
+        ArControls(trackingFailure, onPlaceBoard = { placeBoardAtCenter() }, Modifier.align(Alignment.BottomCenter))
     }
 }

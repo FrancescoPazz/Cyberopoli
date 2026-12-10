@@ -689,4 +689,9 @@
     <string name="player_status">%1$s, punti: %2$d</string>
     <string name="player_status_turn">%1$s, punti: %2$d, è il suo turno</string>
     <string name="close_ar">Chiudi AR</string>
+    <string name="ar_too_dark">C\'è poca luce: accendi una lampada.</string>
+    <string name="ar_too_fast">Muovi il telefono più lentamente.</string>
+    <string name="ar_too_plain">Inquadra una superficie con più dettagli, come un tavolo di legno o un tappeto.</string>
+    <string name="ar_camera_taken">Un\'altra app sta usando la fotocamera: chiudila e riprova.</string>
+    <string name="ar_stuck">L\'AR si è fermata: chiudila e riaprila.</string>
 </resources>
