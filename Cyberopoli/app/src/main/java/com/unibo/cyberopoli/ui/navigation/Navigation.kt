@@ -203,6 +203,7 @@ fun CyberopoliNavGraph(navController: NavHostController) {
                         navController = navController,
                         gameParams =
                             GameParams(
+                                lobbyCode = scannedValue.value.orEmpty(),
                                 game = game,
                                 lobby = lobby,
                                 members = members,

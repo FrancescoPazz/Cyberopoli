@@ -142,6 +142,7 @@ fun wrongAnswerResult(): GameDialogData.QuestionResult {
 
 fun gameParams(dialog: GameDialogData? = null) =
     GameParams(
+        lobbyCode = "AS03PH",
         game = mutableStateOf(game(turn = "me")),
         user = mutableStateOf(me),
         endTurn = {},

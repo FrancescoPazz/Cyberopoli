@@ -7,12 +7,14 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.unibo.cyberopoli.data.models.game.createBoard
 import com.unibo.cyberopoli.testing.player
 import com.unibo.cyberopoli.ui.screens.game.view.composables.GameMap
+import com.unibo.cyberopoli.ui.screens.game.view.composables.PlayerLegend
 import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
 import org.junit.Rule
 import org.junit.Test
@@ -68,6 +70,14 @@ class GameBoardTest {
     fun cellsWithNothingOnThemAreNotRead() {
         showBoard(turn = "Ada")
         compose.onAllNodesWithContentDescription("Common").assertCountEquals(0)
+    }
+
+    @Test
+    fun aPlayerIsReadInOneSentence() {
+        compose.setContent { CyberopoliTheme { PlayerLegend(players, currentPlayerId = "Ada") } }
+        compose.onNodeWithContentDescription("Ada, points: 50, their turn").assertExists()
+        compose.onNodeWithContentDescription("Bea, points: 50").assertExists()
+        compose.onAllNodesWithText("50 pts").assertCountEquals(0)
     }
 
     private val announced = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)

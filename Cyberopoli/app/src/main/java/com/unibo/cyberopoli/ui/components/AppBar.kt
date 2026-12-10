@@ -1,5 +1,7 @@
 package com.unibo.cyberopoli.ui.components
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
@@ -19,11 +21,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -42,8 +48,11 @@ private val routeTitles =
         CyberopoliRoute.Settings::class to R.string.settings,
     )
 
+private val BarHeight = 64.dp
+private val BarPadding = 8.dp
+
 /**
- * The transparent bar on top of every screen.
+ * The transparent bar on top of every screen, with an optional [subtitle] and the screen's own [actions].
  * [showSettings] adds the Settings button, for screens that are shown without the navigation bar.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,6 +60,8 @@ private val routeTitles =
 fun TopBar(
     navController: NavController,
     showSettings: Boolean = false,
+    subtitle: String? = null,
+    actions: @Composable RowScope.() -> Unit = {},
     onBackPressed: (() -> Unit)? = null,
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -59,10 +70,9 @@ fun TopBar(
     CenterAlignedTopAppBar(
         title = {
             val title = destination?.let { d -> routeTitles.firstOrNull { d.hasRoute(it.first) }?.second }
-            if (title != null) {
-                Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
-            }
+            if (title != null) BarTitle(stringResource(title), subtitle)
         },
+        expandedHeight = barHeight(hasSubtitle = subtitle != null),
         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
         navigationIcon = {
             if (navController.previousBackStackEntry != null) {
@@ -72,6 +82,7 @@ fun TopBar(
             }
         },
         actions = {
+            actions()
             if (showSettings) {
                 IconButton(onClick = { navController.navigate(CyberopoliRoute.Settings) }) {
                     Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings))
@@ -79,6 +90,34 @@ fun TopBar(
             }
         },
     )
+}
+
+@Composable
+private fun BarTitle(
+    title: String,
+    subtitle: String?,
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(title, style = MaterialTheme.typography.titleLarge)
+        if (subtitle != null) {
+            Text(
+                subtitle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+// The bar cuts what does not fit: with large text, two lines need more than its usual height.
+@Composable
+private fun barHeight(hasSubtitle: Boolean): Dp {
+    if (!hasSubtitle) return BarHeight
+    val type = MaterialTheme.typography
+    val lines = with(LocalDensity.current) { type.titleLarge.lineHeight.toDp() + type.labelMedium.lineHeight.toDp() }
+    return max(BarHeight, lines + BarPadding * 2)
 }
 
 data class BottomNavItem(

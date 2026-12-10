@@ -11,6 +11,7 @@ import com.unibo.cyberopoli.data.models.lobby.Lobby
 import com.unibo.cyberopoli.data.models.lobby.LobbyMember
 
 data class GameParams(
+    val lobbyCode: String,
     val game: State<Game?>,
     val user: State<User?>,
     val endTurn: () -> Unit,

@@ -29,7 +29,6 @@ import com.google.ar.core.TrackingFailureReason
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.game.GamePlayer
 import com.unibo.cyberopoli.ui.screens.ar.view.composables.Reticle
-import com.unibo.cyberopoli.ui.screens.game.view.composables.PlayerLegend
 import com.unibo.cyberopoli.util.PlayerColorUtils
 import com.unibo.cyberopoli.util.getOffsetForPerimeterIndex
 import dev.romainguy.kotlin.math.Float3
@@ -149,16 +148,6 @@ fun ARBox(players: List<GamePlayer>?) {
         }
 
         Reticle(modifier = Modifier.align(Alignment.Center))
-
-        players?.let {
-            PlayerLegend(
-                players = it,
-                modifier =
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(16.dp),
-            )
-        }
 
         FloatingActionButton(
             onClick = { placeBoardAtCenter() },
