@@ -29,8 +29,17 @@ Da ripetere su un dispositivo reale prima di ogni release. Copre ciò che i test
 ## Modalità AR (telefono compatibile ARCore)
 - [ ] "Posiziona tabellone" su una superficie piana
 - [ ] Le pedine si spostano a ogni mossa senza che il tabellone si muova
-- [ ] Spostamento/rotazione/scala del tabellone con le dita, riquadro bianco durante il movimento
+- [ ] Spostamento/rotazione/scala del tabellone con le dita, riquadro trasparente durante il movimento e pedine che seguono il tabellone
 - [ ] Uscita e rientro dalla modalità AR
+
+## Grafica
+- [ ] TalkBack: una partita si gioca tutta con i gesti; ogni cambio di turno viene annunciato e ogni casella dice il suo nome e chi c'è sopra
+- [ ] Testo al 200%: partita, dialog e barra in basso si leggono senza parole tagliate
+- [ ] "Rimuovi animazioni" attivo: dado e pedine arrivano subito allo stato finale, le lampadine stanno ferme
+- [ ] Tema chiaro e scuro: la finestra di avvio segue il sistema, l'app segue la sua impostazione
+- [ ] Icona: la testa della mascotte; con le icone a tema (Android 13) la sua sagoma
+- [ ] AR di sera e di giorno: i neon restano accesi e le pedine hanno gli stessi colori della legenda
+- [ ] AR: i puntini sulle superfici spariscono quando il tabellone è posato; allontanandosi, caselle e scritte non sfarfallano
 
 ## Impostazioni e sistema
 - [ ] Cambio lingua: testo aggiornato subito e dopo il riavvio dell'app

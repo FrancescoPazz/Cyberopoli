@@ -11,8 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 APP = ROOT / "Cyberopoli/app/src/main"
 MODELS = APP / "assets/models"
 
-# How bright the neon parts are on the screen, out of 1. To be tuned on a phone in a lit room: above 0.8 SceneView washes
-# their colour out.
+# How bright the neon parts are on the screen, out of 1: above 0.8 SceneView washes their colour out.
 NEON_BRIGHTNESS = 0.8
 
 # Below this angle two faces are one rounded surface, above it there is an edge.

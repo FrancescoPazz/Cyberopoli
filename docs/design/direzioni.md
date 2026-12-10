@@ -5,21 +5,8 @@ Questo documento propone tre direzioni visive per Cyberopoli. Tutte restano nel 
 Serve una scelta: una delle tre oppure una combinazione. Dalla direzione scelta nasce `design-system.md`, che fissa i token per la roadmap.
 
 - **Data:** 8 dicembre 2026, branch `docs/ui-restyling`, partito da `develop` al commit `1308fa9`.
-- **Mockup:** sono in Compose, in `Cyberopoli/app/src/debug/java/com/unibo/cyberopoli/design/`. Esistono solo nella build di debug, quindi non finiscono nell'APK di release, e verranno cancellati quando le schermate vere saranno rifatte.
+- **Mockup:** erano in Compose, solo nella build di debug. Sono stati cancellati alla fine del restyling e restano [nella storia di git](https://github.com/FrancescoPazz/Cyberopoli/tree/01004da/Cyberopoli/app/src/debug/java/com/unibo/cyberopoli/design).
 - **Screenshot:** emulatore 1080×2400 a 420 dpi, app in italiano.
-
-## Come vedere i mockup
-
-In Android Studio, `MockupPreviews.kt` contiene tre anteprime: Home, Partita e foglio di stile, ognuna con le varianti per direzione e tema.
-
-Su un emulatore o un telefono con la build di debug installata:
-
-```sh
-adb shell am start -n com.unibo.cyberopoli/.design.DesignMockupActivity \
-  --es direction Circuito --es screen home --ez dark true
-```
-
-`direction` può essere `Circuito`, `SalaGiochi` o `Schermo`; `screen` può essere `home`, `game` o `style`. I mockup sono statici: toccarli non ha effetto e non hanno animazioni, che qui sono descritte a parole.
 
 ## Le tre direzioni in breve
 
