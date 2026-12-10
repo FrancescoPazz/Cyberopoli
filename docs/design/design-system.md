@@ -2,7 +2,7 @@
 
 Questo documento fissa le regole visive del restyling. Parte dalla direzione Sala giochi, scelta l'8 dicembre 2026 fra le tre di [direzioni.md](direzioni.md), con i pittogrammi al posto dei loghi delle app. Le milestone della roadmap prendono i valori da qui: se un valore deve cambiare, si aggiorna prima questo documento. La logica di gioco non cambia.
 
-- **Riferimenti:** l'[audit](audit.md) per i problemi di partenza e i mockup della direzione `SalaGiochi` in `Cyberopoli/app/src/debug/java/com/unibo/cyberopoli/design/` per l'aspetto.
+- **Riferimenti:** l'[audit](audit.md) per i problemi di partenza e i mockup della direzione `SalaGiochi` per l'aspetto, che restano [nella storia di git](https://github.com/FrancescoPazz/Cyberopoli/tree/01004da/Cyberopoli/app/src/debug/java/com/unibo/cyberopoli/design).
 - **Percorsi:** i file Kotlin sono indicati a partire da `Cyberopoli/app/src/main/java/com/unibo/cyberopoli/`, risorse e modelli a partire da `Cyberopoli/app/src/main/`.
 - **Ambito:** l'app è solo verticale e pensata per il telefono.
 
@@ -239,7 +239,14 @@ La mascotte è `res/drawable/logo.png` e diventa un adesivo:
 
 “Cyberopoli” è testo, non un'immagine: Bungee headlineSmall, che lo mostra in maiuscolo. In tema chiaro è primary con un'ombra primary al 35% (blur 8); in scuro è primary schiarito al 55% con un'ombra primary al 95% (blur 26). Compare nella barra della Home, nell'accesso e nel caricamento.
 
-L'icona dell'app si rifà nella milestone di rifinitura (M6): testa della mascotte su primaryContainer e livello monocromatico per le icone a tema di Android 13, che oggi manca.
+### Icona dell'app
+
+![L'icona di prima, quella nuova e la sua versione a tema](icona.webp)
+
+È l'unico posto in cui la mascotte si ritaglia: a 48 dp la figura intera diventa una macchia.
+
+- **Icona:** il busto della mascotte sul primaryContainer del tema scuro (`#8C0055`). Il fondo non segue il tema dell'app, come tutte le icone. Sta in `res/mipmap-anydpi/ic_launcher.xml`, e il primo piano è una sola immagine, `res/drawable-nodpi/ic_launcher_foreground.webp`.
+- **Icona a tema** (Android 13): cilindro, maschera e papillon in un colore solo, scelto dal sistema. È il vettore `res/drawable/ic_launcher_monochrome.xml`.
 
 ## Movimento
 
@@ -339,7 +346,7 @@ Tutti a pillola, alti almeno 48 dp, con 24 dp di padding orizzontale: 16 dp se h
 
 - **Aspetto:** la forma del giocatore (esagono, triangolo, cerchio, rombo, quadrato), con un contorno onSurface da 2,5 dp e un riflesso bianco al 60% in alto a sinistra.
 - **Dimensioni:** il 40% del lato della casella per il giocatore di turno, il 34% per gli altri.
-- **Posizione:** negli angoli della casella, con 2 dp di margine, fino a quattro pedine per casella. Ogni giocatore tiene sempre lo stesso angolo.
+- **Posizione:** negli angoli della casella, con 2 dp di margine, e al centro per il quinto giocatore. Ognuno tiene sempre lo stesso posto.
 - **Giocatore di turno:** in più ha un alone del suo colore al 30%.
 
 ### Tabellone 2D
@@ -413,10 +420,12 @@ In AR il tabellone è il cabinato di notte e non cambia con il tema dell'app.
 
 I materiali sono PBR di glTF, senza texture. I valori lineari vanno in `baseColorFactor`: prima i file contenevano valori sRGB in campi lineari, e le pedine risultavano più chiare del colore del giocatore.
 
-Le parti emissive hanno bisogno di due accorgimenti, entrambi in `design/blender/scripts/kit.py`:
+Le parti emissive hanno bisogno di due accorgimenti nei modelli, entrambi in `design/blender/scripts/kit.py`:
 
-- **L'emissione non è il colore della tabella.** In AR SceneView applica il tone mapping Filmic, un canale alla volta e nello spazio Rec. 2020. Con i valori della tabella e l'emissione a 2, il lime degli imprevisti diventa il giallo di un giocatore; a 1 i colori escono pastello. Lo script fa il conto al contrario, così sullo schermo arriva il colore della palette all'80% della luminosità. Quell'80% è `NEON_BRIGHTNESS`, da calibrare su un telefono in una stanza illuminata.
+- **L'emissione non è il colore della tabella.** In AR SceneView applica il tone mapping Filmic, un canale alla volta e nello spazio Rec. 2020. Con i valori della tabella e l'emissione a 2, il lime degli imprevisti diventa il giallo di un giocatore; a 1 i colori escono pastello. Lo script fa il conto al contrario, così sullo schermo arriva il colore della palette all'80% della luminosità. Quell'80% è `NEON_BRIGHTNESS`, verificato su un telefono alla luce di una lampada.
 - **Il colore base è un metallo nero e ruvido,** che non riflette nulla: altrimenti la luce della stanza si somma al neon e lo schiarisce.
+
+Serve anche un'impostazione in `ARBox.kt`, `emissiveFollowsLightEstimate = false`: di suo SceneView abbassa l'emissione insieme alla luce della stanza, fino a un quinto, e di sera il rosa del tabellone diventava bordeaux. Un'insegna al neon fa il contrario.
 
 Per lo stesso motivo base e caselle sono quasi del tutto metalliche (metallic 0,8): come dielettrici, i riflessi della stanza le fanno diventare grigie.
 
@@ -492,7 +501,7 @@ Ogni PR del restyling controlla questi punti:
 - `ui/theme/Shape.kt`, file nuovo, con le forme.
 - `ui/theme/Theme.kt`: `MaterialTheme(colorScheme, motionScheme = MotionScheme.expressive(), shapes, typography)` e la `CompositionLocal` di `GameColors`.
 - `util/PlayerColorUtils.kt`: i nuovi colori dei giocatori.
-- I mockup di debug restano come riferimento fino alla partita (M4) e si cancellano nella rifinitura (M6).
+- I mockup di debug sono rimasti come riferimento fino alla rifinitura (M6), che li ha cancellati.
 
 ## Cosa cambia rispetto ai mockup
 

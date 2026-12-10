@@ -359,7 +359,7 @@ Sono casi che il design system implica ma che è facile non vedere. Ognuno ha un
 
 **Rischi**
 
-- Durante lo sviluppo non c'è un telefono con ARCore: l'ultima verifica la fa chi revisiona.
+- Durante lo sviluppo di M5 non c'era un telefono con ARCore: la verifica è arrivata con M6.
 - SceneView scala il modello sulla dimensione più grande: un elemento che esce dai 7 × 7 rimpicciolisce tutto e sposta i centri delle celle. `ModelAssetsTest` lo impedisce.
 - La luminosità dei neon si calibra a vista: è `NEON_BRIGHTNESS`, in `kit.py`.
 - Nei nodi Blender lavora con colori lineari, ma nell'interfaccia mostra sRGB. Gli script scrivono i valori lineari della tabella, e il test li controlla.
@@ -372,7 +372,7 @@ Sono casi che il design system implica ma che è facile non vedere. Ognuno ha un
 
 **File**
 
-- Icona: `res/mipmap-anydpi-v26/ic_launcher.xml` e `ic_launcher_round.xml` con lo strato `<monochrome>`, le immagini del primo piano nelle cartelle `mipmap-*` e il fondo primaryContainer. Si eliminano `res/drawable/ic_launcher_background.xml` e `ic_launcher_foreground.xml`, avanzi del modello di progetto di Android Studio.
+- Icona: `res/mipmap-anydpi/ic_launcher.xml` con lo strato `<monochrome>`, una sola immagine di primo piano in `drawable-nodpi` e il fondo primaryContainer. Si eliminano `ic_launcher_round.xml`, che il manifest non usa, le icone per densità delle cartelle `mipmap-*`, che da Android 8 (il minimo dell'app) non si leggono mai, e `res/drawable/ic_launcher_background.xml` e `ic_launcher_foreground.xml`, avanzi del modello di progetto di Android Studio.
 - Mockup: si eliminano `app/src/debug/java/com/unibo/cyberopoli/design/`, la loro activity nel manifest di debug, e i font e le licenze rimasti in `app/src/debug/`.
 - Le risorse che lint segnala come inutilizzate.
 - `README.md`, `README.it.md`, `docs/screenshots/{en,it}/` e `docs/manual-test-checklist.md`.
@@ -381,10 +381,11 @@ Sono casi che il design system implica ma che è facile non vedere. Ognuno ha un
 
 - [ ] Icona adattiva: testa della mascotte su primaryContainer e sagoma monocromatica per le icone a tema di Android 13. Spariscono gli avvisi `MonochromeLauncherIcon` e `IconDuplicates`.
 - [ ] Rimozione dei mockup di debug.
-- [ ] Risorse inutilizzate. Prima di eliminare una stringa se ne cerca il nome anche come testo, perché alcune si leggono con `getIdentifier` e lint non le vede.
+- [ ] Correzioni emerse provando l'AR su un telefono, un Galaxy S22: il neon non si spegne più insieme alla luce della stanza (`emissiveFollowsLightEstimate = false`), e i puntini delle superfici spariscono quando il tabellone è posato. In 2D la quinta pedina di una casella va al centro, invece di nascondersi sotto la prima.
+- [ ] Risorse inutilizzate. Prima di eliminare una stringa se ne cerca il nome anche come testo, perché alcune si leggono con `getIdentifier` e lint non le vede: quelle restano, segnate con `tools:ignore` e un commento.
 - [ ] Giro finale sull'emulatore: una partita con TalkBack, testo al 200%, animazioni disattivate, i due temi. L'esito va nella PR.
 - [ ] `docs/manual-test-checklist.md`: una sezione “Grafica” con i controlli che restano manuali, cioè TalkBack, animazioni disattivate e AR su telefono.
-- [ ] README EN e IT: screenshot nuovi negli stessi punti, fatti come quelli del 3 dicembre (emulatore e ospiti “Ada” e “Bea”); badge con i colori della palette nuova; una sezione sul design che rimanda a `docs/design/`; i crediti dei font OFL.
+- [ ] README EN e IT: screenshot nuovi negli stessi punti, più Home e Classifica; badge con i colori della palette nuova; una sezione sul design che rimanda a `docs/design/`; i crediti dei font OFL. Gli screenshot vengono dall'emulatore, con le schermate vere e dati di esempio: non serve un account e nel database non si crea nessun utente.
 - [ ] Controlli, PR.
 
 **Criteri di accettazione**
@@ -395,7 +396,6 @@ Sono casi che il design system implica ma che è facile non vedere. Ognuno ha un
 
 **Rischi**
 
-- Home, Profilo e Classifica richiedono un account registrato. Per gli screenshot del README serve un account di prova con email, da chiedere.
 - La pulizia delle risorse è il punto delicato, per via delle stringhe lette per nome: si cercano con grep una per una.
 
 ## Fuori da questa roadmap
