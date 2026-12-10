@@ -32,6 +32,7 @@ import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.game.GameAction
+import com.unibo.cyberopoli.testing.game
 import com.unibo.cyberopoli.ui.components.ArcadeButton
 import com.unibo.cyberopoli.ui.components.BottomBar
 import com.unibo.cyberopoli.ui.components.EmptyState
@@ -111,6 +112,34 @@ class ScreenshotTest(
     fun game() = snap("game") { OnRoute(CyberopoliRoute.Game) { GameScreen(it, gameParams()) } }
 
     @Test
+    fun anotherPlayersTurn() {
+        assumeTrue(variant != Variant.Dark)
+        val wait = GameAction("wait_your_turn", R.drawable.ic_stop_hand) {}
+        val params = gameParams().copy(game = mutableStateOf(game(turn = "bart")), gameAction = mutableStateOf(listOf(wait)))
+        snap("game_other_turn") { OnRoute(CyberopoliRoute.Game) { GameScreen(it, params) } }
+    }
+
+    @Test
+    fun dieInTheAir() {
+        assumeTrue(variant == Variant.Dark)
+        val roll = mutableStateOf<Int?>(null)
+        val params = gameParams().copy(diceRoll = roll)
+        snap("game_die_spinning", midway = 300L to { roll.value = 4 }) { OnRoute(CyberopoliRoute.Game) { GameScreen(it, params) } }
+    }
+
+    @Test
+    fun pawnOnItsWay() {
+        assumeTrue(variant == Variant.Light)
+        snapMove("game_pawn_moving", millis = 440)
+    }
+
+    @Test
+    fun pawnArrived() {
+        assumeTrue(variant == Variant.Dark)
+        snapMove("game_pawn_arrived", millis = 2000)
+    }
+
+    @Test
     fun gameDialog() = snap("game_dialog") { OnRoute(CyberopoliRoute.Game) { GameScreen(it, gameParams(chanceQuestion())) } }
 
     @Test
@@ -142,8 +171,21 @@ class ScreenshotTest(
 
     // The font scale has to be set before the activity starts, so dialogs (their own window) get it too.
     // Match times are shown in local time: a fixed zone keeps the images the same all year round.
+    // Ada, who rolled four, on her way to the cell where Carlo is.
+    private fun snapMove(
+        name: String,
+        millis: Long,
+    ) {
+        val players = mutableStateOf(gameParams().players.value)
+        val params = gameParams().copy(diceRoll = mutableStateOf(4), players = players)
+        val move = { players.value = players.value?.map { if (it.userId == "me") it.copy(cellPosition = 26) else it } }
+        snap(name, midway = millis to move) { OnRoute(CyberopoliRoute.Game) { GameScreen(it, params) } }
+    }
+
+    // [midway] stops the clock, changes something and catches the animation that many milliseconds later.
     private fun snap(
         name: String,
+        midway: Pair<Long, () -> Unit>? = null,
         content: @Composable () -> Unit,
     ) {
         val zone = TimeZone.getDefault()
@@ -153,6 +195,13 @@ class ScreenshotTest(
             ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
                 scenario.onActivity { it.setContent { CyberopoliTheme(darkTheme = variant.dark, content = content) } }
                 compose.waitForIdle()
+                midway?.let { (millis, change) ->
+                    compose.mainClock.autoAdvance = false
+                    change()
+                    compose.waitForIdle()
+                    compose.mainClock.advanceTimeBy(millis)
+                    compose.waitForIdle()
+                }
                 captureScreenRoboImage(
                     "src/test/screenshots/${name}_${variant.name.lowercase()}.png",
                     RoborazziOptions(recordOptions = RoborazziOptions.RecordOptions(resizeScale = 0.5)),
