@@ -1,0 +1,74 @@
+package com.unibo.cyberopoli.ui
+
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.unibo.cyberopoli.data.models.game.createBoard
+import com.unibo.cyberopoli.testing.player
+import com.unibo.cyberopoli.ui.screens.game.view.composables.GameMap
+import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class GameBoardTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val players =
+        listOf(
+            player("Ada", cellPosition = 10),
+            player("Bea", cellPosition = 8),
+            player("Carlo", cellPosition = 8),
+        )
+
+    private fun showBoard(
+        turn: String,
+        diceRoll: Int? = null,
+    ) = compose.setContent {
+        CyberopoliTheme { GameMap(createBoard(), players, currentPlayerId = turn, myId = "Ada", diceRoll = diceRoll) }
+    }
+
+    @Test
+    fun yourTurnIsAnnounced() {
+        showBoard(turn = "Ada")
+        compose.onNodeWithText("Your turn").assert(announced)
+    }
+
+    @Test
+    fun theTurnOfAnotherPlayerIsAnnouncedByName() {
+        showBoard(turn = "Bea")
+        compose.onNodeWithText("Bea's turn").assert(announced)
+    }
+
+    @Test
+    fun theRolledNumberIsWritten() {
+        showBoard(turn = "Ada", diceRoll = 4)
+        compose.onNodeWithText("You rolled 4").assertExists()
+        compose.onNodeWithContentDescription("Die: 4").assertExists()
+    }
+
+    @Test
+    fun aCellSaysItsNameAndWhoIsThere() {
+        showBoard(turn = "Ada")
+        compose.onNodeWithContentDescription("Start, here: Bea, Carlo").assertExists()
+        compose.onNodeWithContentDescription("Chance, here: Ada").assertExists()
+        compose.onNodeWithContentDescription("TikTok").assertExists()
+    }
+
+    @Test
+    fun cellsWithNothingOnThemAreNotRead() {
+        showBoard(turn = "Ada")
+        compose.onAllNodesWithContentDescription("Common").assertCountEquals(0)
+    }
+
+    private val announced = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+}

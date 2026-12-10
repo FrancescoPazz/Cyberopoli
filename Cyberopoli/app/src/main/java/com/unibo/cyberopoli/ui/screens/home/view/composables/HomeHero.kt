@@ -14,9 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
@@ -30,12 +27,8 @@ import com.unibo.cyberopoli.ui.components.ArcadeButton
 import com.unibo.cyberopoli.ui.components.MascotSticker
 import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
 import com.unibo.cyberopoli.ui.theme.gameColors
-import com.unibo.cyberopoli.ui.theme.isDark
 import com.unibo.cyberopoli.ui.theme.isLargeText
-
-// In the dark theme the points are secondary lit towards white, so the glow around them reads as neon.
-private const val NEON_LIGHT = 0.25f
-private const val NEON_BLUR = 24f
+import com.unibo.cyberopoli.ui.theme.neon
 
 /** The front of the cabinet: who is playing, their points, and the button that starts a game. */
 @Composable
@@ -75,7 +68,6 @@ private fun Greeting(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val dark = colors.isDark
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             stringResource(R.string.welcome_back_user, user.username),
@@ -86,11 +78,7 @@ private fun Greeting(
             Text(stringResource(R.string.internet_points), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
             Text(
                 "%,d".format(LocalLocale.current.platformLocale, user.totalScore),
-                style =
-                    MaterialTheme.typography.displaySmall.copy(
-                        color = if (dark) lerp(colors.secondary, Color.White, NEON_LIGHT) else colors.secondary,
-                        shadow = if (dark) Shadow(colors.secondary, blurRadius = NEON_BLUR) else null,
-                    ),
+                style = MaterialTheme.typography.displaySmall.neon(),
             )
         }
     }

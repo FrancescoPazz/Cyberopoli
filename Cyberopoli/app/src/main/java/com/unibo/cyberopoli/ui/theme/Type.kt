@@ -1,6 +1,12 @@
 package com.unibo.cyberopoli.ui.theme
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -65,3 +71,19 @@ private fun TextStyle.rubik(
     lineHeight = lineHeight.sp,
     letterSpacing = tracking.sp,
 )
+
+// In the dark theme neon text is secondary lit towards white, with a secondary glow around it.
+private const val NEON_LIGHT = 0.25f
+private const val NEON_BLUR = 24f
+
+/** This style in secondary, which glows like a neon sign in the dark theme. */
+@Composable
+@ReadOnlyComposable
+fun TextStyle.neon(): TextStyle {
+    val colors = MaterialTheme.colorScheme
+    return if (colors.isDark) {
+        copy(color = lerp(colors.secondary, Color.White, NEON_LIGHT), shadow = Shadow(colors.secondary, blurRadius = NEON_BLUR))
+    } else {
+        copy(color = colors.secondary)
+    }
+}

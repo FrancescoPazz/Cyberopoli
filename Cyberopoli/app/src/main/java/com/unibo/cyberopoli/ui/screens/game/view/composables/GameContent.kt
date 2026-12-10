@@ -22,9 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import com.unibo.cyberopoli.data.models.game.BOARD_COLS
-import com.unibo.cyberopoli.data.models.game.BOARD_ROWS
-import com.unibo.cyberopoli.data.models.game.PERIMETER_PATH
 import com.unibo.cyberopoli.ui.components.GameBottomBar
 import com.unibo.cyberopoli.ui.components.TopBar
 import com.unibo.cyberopoli.ui.screens.ar.view.ARBox
@@ -108,11 +105,12 @@ fun GameContent(
             ) {
                 players?.let {
                     GameMap(
-                        gameCells = gameParams.cells.value!!,
-                        rows = BOARD_ROWS,
-                        cols = BOARD_COLS,
-                        borderPath = PERIMETER_PATH,
+                        cells = gameParams.cells.value!!,
                         players = it,
+                        currentPlayerId = gameParams.game.value?.turn,
+                        myId = player?.userId,
+                        diceRoll = gameParams.diceRoll.value,
+                        modifier = Modifier.padding(12.dp),
                     )
 
                     PlayerLegend(players = it)
