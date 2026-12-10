@@ -1,6 +1,11 @@
 package com.unibo.cyberopoli.ui
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -15,11 +20,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.unibo.cyberopoli.screenshots.gameParams
 import com.unibo.cyberopoli.testing.game
 import com.unibo.cyberopoli.testing.player
+import com.unibo.cyberopoli.ui.screens.game.view.composables.ArHeader
 import com.unibo.cyberopoli.ui.screens.game.view.composables.GameMap
 import com.unibo.cyberopoli.ui.screens.game.view.composables.PlayerLegend
 import com.unibo.cyberopoli.ui.screens.game.view.composables.rememberBoardMotion
 import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -98,6 +106,26 @@ class GameBoardTest {
         val chips = compose.onAllNodesWithContentDescription("points: 50", substring = true).fetchSemanticsNodes()
         assertEquals(five.size, chips.size)
         assertEquals(1, chips.distinctBy { it.boundsInRoot.top }.size)
+    }
+
+    @Test
+    fun backClosesArBeforeItLeavesTheMatch() {
+        var isInAr by mutableStateOf(true)
+        var hasLeft = false
+        lateinit var back: OnBackPressedDispatcher
+        compose.setContent {
+            back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            // As in GameScreen, which holds all of this.
+            BackHandler { hasLeft = true }
+            if (isInAr) CyberopoliTheme { ArHeader(gameParams(), onClose = { isInAr = false }) }
+        }
+        compose.runOnIdle { back.onBackPressed() }
+        compose.waitForIdle()
+        assertFalse(isInAr)
+        assertFalse(hasLeft)
+
+        compose.runOnIdle { back.onBackPressed() }
+        assertTrue(hasLeft)
     }
 
     private val announced = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
