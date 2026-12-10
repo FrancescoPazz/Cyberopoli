@@ -133,7 +133,7 @@ Per ogni tema sono verificate 26 coppie di testo, tutte almeno a 4,5:1, e 3 copp
 
 Le famiglie sono due, entrambe con licenza OFL, in `Cyberopoli/app/src/main/res/font/` come sottoinsieme latino con pesi statici (188 KB in tutto). Le licenze sono in `Cyberopoli/app/src/main/assets/licenses/`.
 
-- **Bungee** (`bungee_regular.ttf`) è un carattere da insegna tutto maiuscolo. Si usa solo per testi brevi, fino a tre parole: logotipo, numeri grandi, scritta del turno al centro del tabellone. Mai in bottoni, liste, dialog o paragrafi.
+- **Bungee** (`bungee_regular.ttf`) è un carattere da insegna tutto maiuscolo. Si usa solo per testi brevi, fino a tre parole: logotipo, numeri grandi, codice della lobby, scritta del turno al centro del tabellone. Mai in bottoni, liste, dialog o paragrafi. Un `AlertDialog` di Material prende il titolo da headlineSmall, che qui è Bungee: il titolo va quindi in titleLarge in modo esplicito. Un codice con lettere minuscole resta in Rubik Bold, perché Bungee le disegna maiuscole e la lobby le distingue.
 - **Rubik** (`rubik_regular.ttf`, `rubik_medium.ttf`, `rubik_semibold.ttf`, `rubik_bold.ttf`) si usa per tutto il resto.
 
 | Stile | Font | Peso | Dimensione / interlinea (sp) | Spaziatura |
@@ -387,7 +387,7 @@ Le regole valgono per `ui/screens/game/view/composables/GameDialog.kt` e `Questi
 
 ### Altri componenti
 
-- **Campi di testo:** `OutlinedTextField` con forma small, bordo 1 dp outline (2 dp primary con il focus), etichetta in bodyLarge, errori in error con un'icona. Sostituiscono lo stile di `CyberOutlinedTextField`. In M2 il campo ha preso forma e asterisco; gli errori con l'icona arrivano in M3, con le schermate che li mostrano.
+- **Campi di testo:** `OutlinedTextField` con forma small, bordo 1 dp outline (2 dp primary con il focus), etichetta in bodyLarge, errori in error con un'icona. Sostituiscono lo stile di `CyberOutlinedTextField`. In M2 il campo ha preso forma e asterisco, in M3 gli errori con l'icona.
 - **Snackbar e indicatori:** la snackbar è su inverseSurface con forma small. Gli indicatori di progresso sono primary su una traccia surfaceContainerHighest.
 - **Caricamento:** mascotte adesivo da 160 dp, logotipo e indicatore lineare.
 - **Stati vuoti:** mascotte da 96 dp, una frase che dice cosa fare e un bottone per farlo.
