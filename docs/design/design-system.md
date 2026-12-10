@@ -402,43 +402,57 @@ In AR il tabellone è il cabinato di notte e non cambia con il tema dell'app.
 - I modelli sono glTF, con Y in alto e trasformazioni applicate.
 - **Tabellone:**
   - misura 7 × 7 unità, una per cella, con l'origine al centro;
-  - `ARBox.kt` lo scala a 0,2 m sulla dimensione più grande, quindi niente deve uscire dai 7 × 7 né superare 7 unità di altezza: cornice e lampadine stanno nell'anello esterno, cioè righe e colonne 0 e 6;
-  - la base appoggia a y = 0 e il piano delle caselle sta a un'altezza nota. In `ARBox.kt` le pedine si posano a quell'altezza, convertita in metri, e non più a y = 0, dove oggi affondano di 8 mm.
-- **Centro delle celle:** il centro della cella in riga r e colonna c è a x = (c − 3) · 0,2/7 m e z = (r − 3) · 0,2/7 m. Gli offset di `util/ARHelper.kt` si ricalcolano da qui.
+  - `ArBoard.kt` lo scala a 0,2 m sulla dimensione più grande, quindi niente deve uscire dai 7 × 7 né superare 7 unità di altezza: cornice e lampadine stanno nell'anello esterno, cioè righe e colonne 0 e 6;
+  - la base appoggia a y = 0 e il piano delle caselle sta a 0,4 unità, cioè 11,4 mm. Le pedine si posano lì: prima stavano a y = 0 e affondavano di 8 mm.
+- **Centro delle celle:** il centro della cella in riga r e colonna c è a x = c − 3 e z = r − 3, in unità del tabellone. `util/ARHelper.kt` usa questa formula, e le pedine sono figlie del tabellone: lo seguono quando si sposta, si ruota o si ridimensiona.
 - **Pedine:**
-  - l'origine è al centro della base, e `ARBox.kt` le scala di 0,02, quindi 1 unità corrisponde a 20 mm;
+  - l'origine è al centro della base, e sul tabellone si scalano di 0,7, quindi 1 unità corrisponde a 20 mm;
   - sono alte 1 unità (20 mm) e hanno la base di 0,6 unità (12 mm), così quattro pedine stanno in una casella da 28,6 mm.
 
 ### Materiali
 
-I materiali sono PBR di glTF. La forza dell'emissione si imposta con `KHR_materials_emissive_strength`, che gltfio supporta: si parte da 2 e si calibra su un telefono in una stanza illuminata.
+I materiali sono PBR di glTF, senza texture. I valori lineari vanno in `baseColorFactor`: prima i file contenevano valori sRGB in campi lineari, e le pedine risultavano più chiare del colore del giocatore.
+
+Le parti emissive hanno bisogno di due accorgimenti, entrambi in `design/blender/scripts/kit.py`:
+
+- **L'emissione non è il colore della tabella.** In AR SceneView applica il tone mapping Filmic, un canale alla volta e nello spazio Rec. 2020. Con i valori della tabella e l'emissione a 2, il lime degli imprevisti diventa il giallo di un giocatore; a 1 i colori escono pastello. Lo script fa il conto al contrario, così sullo schermo arriva il colore della palette all'80% della luminosità. Quell'80% è `NEON_BRIGHTNESS`, da calibrare su un telefono in una stanza illuminata.
+- **Il colore base è un metallo nero e ruvido,** che non riflette nulla: altrimenti la luce della stanza si somma al neon e lo schiarisce.
+
+Per lo stesso motivo base e caselle sono quasi del tutto metalliche (metallic 0,8): come dielettrici, i riflessi della stanza le fanno diventare grigie.
 
 | Parte | Materiale | Colore sRGB | Lineare |
 | --- | --- | --- | --- |
-| Base del tabellone | dielettrico, roughness 0,6 | `#120B19` | (0,006, 0,003, 0,010) |
-| Caselle | dielettrico con smusso e zoccolo, roughness 0,5 | `#2E2737` | (0,027, 0,020, 0,038) |
-| Cornici: partenza e protezione | emissivo | `#FF3EA5` | (1,000, 0,048, 0,376) |
+| Base del tabellone | metallic 0,8, roughness 0,6 | `#120B19` | (0,006, 0,003, 0,010) |
+| Caselle e lampadine spente | metallic 0,8, roughness 0,5; le caselle hanno smusso e zoccolo | `#2E2737` | (0,027, 0,020, 0,038) |
+| Cornici di partenza e protezione, bordo del tabellone, logotipo | emissivo | `#FF3EA5` | (1,000, 0,048, 0,376) |
 | Cornici: social | emissivo | `#1FE5FF` | (0,014, 0,784, 1,000) |
 | Cornici: imprevisto | emissivo | `#B4FF39` | (0,456, 1,000, 0,041) |
 | Cornici: pericolo | emissivo | `#FF6A3D` | (1,000, 0,144, 0,047) |
 | Lampadine, una sì e una no | emissivo | `#FFE08A` | (1,000, 0,745, 0,254) |
-| Pittogrammi | emissivo, colore della categoria | una sola texture atlas PNG, non WebP perché SceneView la ricodifica | |
+| Pittogrammi | emissivo | colore della categoria; sono geometria, presa dai tracciati di `res/drawable` | |
 
-Le pedine sono di plastica lucida (metallic 0, roughness 0,25), con un anello emissivo alla base nello stesso colore. I valori lineari vanno in `baseColorFactor` ed `emissiveFactor`: oggi i file contengono valori sRGB in campi lineari, e le pedine risultano più chiare del colore del giocatore.
+Le pedine sono di plastica lucida (metallic 0, roughness 0,25). Poggiano su un disco `ink` con un anello emissivo, che ha la tinta del giocatore alla massima luminosità.
 
 | Giocatore | sRGB | Lineare | Testa |
 | --- | --- | --- | --- |
-| Viola | `#6D00C0` | (0,153, 0,000, 0,527) | prisma esagonale |
+| Viola | `#6D00C0` | (0,153, 0,000, 0,527) | prisma esagonale, basso e largo: di lato non deve sembrare il cubo |
 | Rosso | `#E50019` | (0,784, 0,000, 0,010) | cono a base triangolare |
 | Verde | `#00D865` | (0,000, 0,687, 0,130) | sfera |
 | Giallo | `#FDD400` | (0,982, 0,658, 0,000) | ottaedro allungato |
 | Blu | `#008CDC` | (0,000, 0,262, 0,716) | cubo smussato |
 
+| Prima | Dopo |
+| --- | --- |
+| ![Il tabellone di prima: una lastra bianca, con le pedine fuori dalle caselle](modelli/tabellone-prima.webp) | ![Il tabellone nuovo: il cabinato di notte, con le pedine al centro delle caselle](modelli/tabellone-dopo.webp) |
+| ![Le pedine di prima, tutte uguali: quelle del rosso e del giallo si vedono viola](modelli/pedine-prima.webp) | ![Le pedine nuove, ognuna con la sua forma](modelli/pedine-dopo.webp) |
+
+Le immagini vengono dall'emulatore, con il motore e il tone mapping che SceneView usa in AR.
+
 ### Limiti
 
-- Ogni pedina ha al massimo 5.000 triangoli e pesa al massimo 300 KB, con una sola mesh per file. Oggi alcuni file contengono anche le pedine degli altri colori.
+- Ogni pedina ha al massimo 5.000 triangoli e pesa al massimo 300 KB, con una sola mesh per file. Prima alcuni file contenevano anche le pedine degli altri colori, e il giallo si vedeva rosso o viola.
 - Il tabellone pesa al massimo 1,5 MB.
-- I file mantengono gli stessi nomi, `models/{purple,red,green,yellow,blue}_pawn.glb` e `models/board2.glb`, così i percorsi in `PlayerColorUtils.kt` e `ARBox.kt` non cambiano.
+- I file mantengono gli stessi nomi, `models/{purple,red,green,yellow,blue}_pawn.glb` e `models/board2.glb`, così i percorsi in `PlayerColorUtils.kt` e `ArBoard.kt` non cambiano.
 
 ## Testi
 
