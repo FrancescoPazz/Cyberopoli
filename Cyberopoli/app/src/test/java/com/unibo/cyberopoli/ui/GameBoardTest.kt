@@ -19,6 +19,7 @@ import com.unibo.cyberopoli.ui.screens.game.view.composables.GameMap
 import com.unibo.cyberopoli.ui.screens.game.view.composables.PlayerLegend
 import com.unibo.cyberopoli.ui.screens.game.view.composables.rememberBoardMotion
 import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -88,6 +89,15 @@ class GameBoardTest {
         compose.onNodeWithContentDescription("Ada, points: 50, their turn").assertExists()
         compose.onNodeWithContentDescription("Bea, points: 50").assertExists()
         compose.onAllNodesWithText("50 pts").assertCountEquals(0)
+    }
+
+    @Test
+    fun fivePlayersStayInOneRow() {
+        val five = listOf("Ada", "Bea", "Carlo", "Dino", "Elena").map { player(it, cellPosition = 8) }
+        compose.setContent { CyberopoliTheme { PlayerLegend(five, currentPlayerId = "Ada") } }
+        val chips = compose.onAllNodesWithContentDescription("points: 50", substring = true).fetchSemanticsNodes()
+        assertEquals(five.size, chips.size)
+        assertEquals(1, chips.distinctBy { it.boundsInRoot.top }.size)
     }
 
     private val announced = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)

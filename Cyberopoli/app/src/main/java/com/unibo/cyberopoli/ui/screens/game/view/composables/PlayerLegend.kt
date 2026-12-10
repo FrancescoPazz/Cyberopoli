@@ -35,7 +35,7 @@ import com.unibo.cyberopoli.ui.theme.isLargeText
 import com.unibo.cyberopoli.util.PlayerColorUtils
 import com.unibo.cyberopoli.util.PlayerLook
 
-private const val CHIPS_PER_ROW = 4
+private const val CHIPS_PER_ROW = 5
 private const val CHIPS_PER_ROW_LARGE_TEXT = 2
 
 /** One chip per player, all as wide: who they are, their pawn and their points. The player on turn is lit. */
