@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.unibo.cyberopoli.data.models.game.DICE_FACES
 import com.unibo.cyberopoli.data.models.game.GameCell
 import com.unibo.cyberopoli.data.models.game.GamePlayer
 
@@ -44,5 +45,21 @@ fun GameMap(
                 players = players,
             )
         }
+    }
+}
+
+/** The cells a pawn goes through along [borderPath] to get from [from] to [to]; a move no die can make is a single jump. */
+internal fun stepsBetween(
+    borderPath: List<Int>,
+    from: Int,
+    to: Int,
+): List<Int> {
+    val start = borderPath.indexOf(from)
+    val end = borderPath.indexOf(to)
+    val distance = (end - start).mod(borderPath.size)
+    return when {
+        from == to -> emptyList()
+        start < 0 || end < 0 || distance > DICE_FACES -> listOf(to)
+        else -> List(distance) { borderPath[(start + 1 + it) % borderPath.size] }
     }
 }
