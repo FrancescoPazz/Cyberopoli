@@ -40,12 +40,11 @@
     <string name="scan">Scansiona</string>
     <string name="lobby">Lobby</string>
     <string name="invalid_code">Codice non valido</string>
-    <string name="qrcode_hint">Scansiona il codice QR per accedere alla lobby oppure inserisci manualmente il codice.</string>
-    <string name="camera_permission_required">È necessario il permesso per usare la fotocamera per scansionare il codice QR.</string>
-    <string name="request_camera">Richiedi permesso fotocamera</string>
+    <string name="qrcode_hint">Scansiona il codice QR di una lobby oppure scrivi il suo codice.</string>
+    <string name="camera_permission_required">Per scansionare un codice QR l’app deve usare la fotocamera.</string>
+    <string name="request_camera">Consenti la fotocamera</string>
     <string name="camera_permission_denied">Permesso fotocamera negato</string>
-    <string name="enter_code">Inserisci codice</string>
-    <string name="enter_random_code">Entra con codice casuale</string>
+    <string name="enter_random_code">Entra con un codice casuale</string>
     <string name="lobby_code_value">Codice lobby: %1$s</string>
     <string name="notifications">Notifiche</string>
     <string name="enable_notifications">Abilita notifiche</string>
@@ -663,7 +662,7 @@
     <string name="game_instructions">Istruzioni di gioco</string>
     <string name="google_sign_in">Accedi con Google</string>
     <string name="open_settings">Apri impostazioni</string>
-    <string name="usage_access_stats">Per mostrare le app più usate e avere un\'esperienza di gioco personalizzata, concedi “Accesso utilizzo”</string>
+    <string name="usage_access_stats">Per giocare concedi “Accesso utilizzo”: la partita si basa sulle app che usi di più.</string>
     <string name="username_taken">Questo nome è già usato da un altro giocatore. Scegline un altro.</string>
     <string name="hours_value">%1$.1f h</string>
     <string name="match_points">Punti Internet: %1$d</string>

@@ -39,13 +39,12 @@
     <string name="settings">Settings</string>
     <string name="scan">Scan</string>
     <string name="lobby">Lobby</string>
-    <string name="invalid_code">Invalid Code</string>
-    <string name="qrcode_hint">Scan the QR Code to access the lobby or insert manually the code.</string>
-    <string name="camera_permission_required">Camera permission is required to scan the QR code.</string>
-    <string name="request_camera">Request Camera Permission</string>
+    <string name="invalid_code">Invalid code</string>
+    <string name="qrcode_hint">Scan the QR code of a lobby, or type its code.</string>
+    <string name="camera_permission_required">To scan a QR code the app needs the camera.</string>
+    <string name="request_camera">Allow the camera</string>
     <string name="camera_permission_denied">Camera permission denied</string>
-    <string name="enter_code">Enter Code</string>
-    <string name="enter_random_code">Enter with random code</string>
+    <string name="enter_random_code">Enter with a random code</string>
     <string name="lobby_code_value">Lobby code: %1$s</string>
     <string name="notifications">Notifications</string>
     <string name="enable_notifications">Enable Notifications</string>
@@ -663,7 +662,7 @@
     <string name="game_instructions">Game instructions</string>
     <string name="google_sign_in">Sign in with Google</string>
     <string name="open_settings">Open settings</string>
-    <string name="usage_access_stats">To show the most used apps and have a personalized gaming experience, grant “Usage access”</string>
+    <string name="usage_access_stats">To play, grant “Usage access”: a match is built on the apps you use most.</string>
     <string name="username_taken">This name is already used by another player. Choose a different one.</string>
     <string name="hours_value">%1$.1f h</string>
     <string name="match_points">Internet points: %1$d</string>

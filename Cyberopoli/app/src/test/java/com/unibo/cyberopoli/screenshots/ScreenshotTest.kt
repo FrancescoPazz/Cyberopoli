@@ -1,5 +1,9 @@
 package com.unibo.cyberopoli.screenshots
 
+import android.app.AppOpsManager
+import android.app.AppOpsManager.OPSTR_GET_USAGE_STATS
+import android.content.Context
+import android.os.Process
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
@@ -54,6 +58,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.util.TimeZone
@@ -111,8 +116,14 @@ class ScreenshotTest(
     @Test
     fun settings() = snap("settings") { OnRoute(CyberopoliRoute.Settings) { SettingScreen(it, settingsParams(variant.dark)) } }
 
+    // Robolectric grants usage access by default: without it the screen also explains why.
     @Test
-    fun scan() = snap("scan") { OnRoute(CyberopoliRoute.Scan) { ScanScreen(it, scanParams()) } }
+    fun scan() {
+        val context = RuntimeEnvironment.getApplication()
+        val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        shadowOf(appOps).setMode(OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName, AppOpsManager.MODE_IGNORED)
+        snap("scan") { OnRoute(CyberopoliRoute.Scan) { ScanScreen(it, scanParams()) } }
+    }
 
     @Test
     fun loading() = snap("loading") { LoadingScreen() }
