@@ -641,7 +641,7 @@
     <string name="chance_question_option_50_3">Usarlo appena svegli senza limiti</string>
     <string name="chance_question_option_50_4">Controllarlo ogni pochi secondi</string>
 
-    <string name="instruction_game_title">Benvenuto in Cyberopoli</string>
+    <string name="instruction_game_title">Il gioco</string>
     <string name="instruction_game_description">Benvenuto in Cyberopoli, il gioco strategico ispirato a Monopoly ma ambientato nel mondo digitale e dei social network!\nAccedi come utente o gioca come ospite per divertirti in partite dinamiche e competitive.</string>
     <string name="instruction_access_title">Accesso al gioco</string>
     <string name="instruction_access_description">Utenti registrati:\n\nAccedi alla tua homepage per visualizzare:\n- Classifica globale\n- Storico partite\n- Statistiche di gioco\n\nOspiti:\n\nAccedi a una partita scansionando un codice QR fornito dall\'host della lobby.\n\nNon avrai accesso alla classifica o ai progressi salvati.</string>

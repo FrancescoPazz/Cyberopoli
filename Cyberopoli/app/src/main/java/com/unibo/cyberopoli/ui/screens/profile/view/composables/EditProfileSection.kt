@@ -124,7 +124,7 @@ private fun OutcomeDialog(
                 Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = colors.tertiary)
             }
         },
-        title = { Text(stringResource(outcome.title)) },
+        title = { Text(stringResource(outcome.title), style = MaterialTheme.typography.titleLarge) },
         text = { Text(stringResource(outcome.message)) },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
     )

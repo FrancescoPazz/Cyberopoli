@@ -42,7 +42,7 @@ fun LogoutDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.logout_confirm)) },
+        title = { Text(stringResource(R.string.logout_confirm), style = MaterialTheme.typography.titleLarge) },
         text = { Text(stringResource(R.string.logout_desc)) },
         confirmButton = { TextButton(onClick = onLogout) { Text(stringResource(R.string.logout)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
@@ -53,7 +53,7 @@ fun LogoutDialog(
 fun LanguageDialog(onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = {},
-        title = { Text(stringResource(R.string.choose_language_confirm)) },
+        title = { Text(stringResource(R.string.choose_language_confirm), style = MaterialTheme.typography.titleLarge) },
         text = { Text(stringResource(R.string.choose_language_confirm_desc)) },
         confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.ok)) } },
         properties = DialogProperties(dismissOnClickOutside = false, dismissOnBackPress = false),
@@ -69,7 +69,13 @@ fun RulesDialog(onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(pages[page].first, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) },
+        title = {
+            Text(
+                pages[page].first,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.titleLarge,
+            )
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(pages[page].second, Modifier.weight(1f, fill = false).verticalScroll(remember(page) { ScrollState(0) }))

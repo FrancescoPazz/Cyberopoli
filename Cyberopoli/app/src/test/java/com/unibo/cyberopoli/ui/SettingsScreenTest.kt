@@ -105,6 +105,6 @@ class SettingsScreenTest {
         compose.onAllNodes(isDialog()).assertCountEquals(0)
 
         scrollAndTap("Game instructions")
-        compose.onNodeWithText("Welcome to Cyberopoli").assertExists()
+        compose.onNodeWithText("The game").assertExists()
     }
 }

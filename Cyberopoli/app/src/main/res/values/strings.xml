@@ -641,7 +641,7 @@
     <string name="chance_question_option_50_3">Using it immediately after waking up without limits</string>
     <string name="chance_question_option_50_4">Checking it every few seconds</string>
 
-    <string name="instruction_game_title">Welcome to Cyberopoli</string>
+    <string name="instruction_game_title">The game</string>
     <string name="instruction_game_description">Welcome to Cyberopoli, the strategic game inspired by Monopoly but set in the digital world and social networks!\nLog in as a user or play as a guest to enjoy dynamic and competitive matches.</string>
     <string name="instruction_access_title">Access to the game</string>
     <string name="instruction_access_description">Registered users:\n\nLog in to your homepage to see:\n- Global leaderboard\n- Match history\n- Game stats\n\nGuests:\n\nJoin a match by scanning a QR code provided by the lobby host.\n\nYou will not have access to the leaderboard or saved progress.</string>
