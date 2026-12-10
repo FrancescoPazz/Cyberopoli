@@ -4,11 +4,9 @@ import android.util.Log
 import android.view.MotionEvent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -22,25 +20,17 @@ import com.google.ar.core.Frame
 import com.google.ar.core.Session
 import com.google.ar.core.TrackingFailureReason
 import com.unibo.cyberopoli.data.models.game.GamePlayer
+import com.unibo.cyberopoli.ui.screens.ar.view.composables.ArBoard
 import com.unibo.cyberopoli.ui.screens.ar.view.composables.ArControls
 import com.unibo.cyberopoli.ui.screens.ar.view.composables.Reticle
-import com.unibo.cyberopoli.util.PlayerColorUtils
-import com.unibo.cyberopoli.util.getOffsetForPerimeterIndex
-import dev.romainguy.kotlin.math.Float3
 import io.github.sceneview.ar.ARSceneView
 import io.github.sceneview.ar.arcore.createAnchorOrNull
 import io.github.sceneview.ar.arcore.isValid
-import io.github.sceneview.node.CubeNode
 import io.github.sceneview.node.Node
 import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberMaterialLoader
-import io.github.sceneview.rememberModelInstance
 import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.rememberOnGestureListener
-
-private const val BOARD_MODEL = "models/board2.glb"
-private const val BOARD_SIZE_METERS = 0.2f
-private const val PAWN_SCALE = 0.02f
 
 @Composable
 fun ARBox(players: List<GamePlayer>?) {
@@ -48,7 +38,6 @@ fun ARBox(players: List<GamePlayer>?) {
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
 
-    val boxColor = MaterialTheme.colorScheme.secondary
     // Where the reticle is: the middle of the camera picture, which the bottom bar makes shorter than the screen.
     var viewSize by remember { mutableStateOf(IntSize.Zero) }
 
@@ -104,37 +93,7 @@ fun ARBox(players: List<GamePlayer>?) {
         ) {
             boardAnchor?.let { anchor ->
                 AnchorNode(anchor = anchor) {
-                    rememberModelInstance(modelLoader, BOARD_MODEL)?.let { board ->
-                        ModelNode(
-                            modelInstance = board,
-                            scaleToUnits = BOARD_SIZE_METERS,
-                            isEditable = true,
-                            apply = {
-                                // Bounding box shown only while the board is being moved/scaled.
-                                val boundingBox =
-                                    CubeNode(
-                                        engine = engine,
-                                        size = extents,
-                                        center = center,
-                                        materialInstance = materialLoader.createColorInstance(boxColor),
-                                    ).apply { isVisible = false }
-                                addChildNode(boundingBox)
-                                onEditingChanged = { boundingBox.isVisible = it.isNotEmpty() }
-                            },
-                        )
-                    }
-                    players?.forEach { player ->
-                        key(player.userId) {
-                            val (x, z) = getOffsetForPerimeterIndex(player.cellPosition)
-                            rememberModelInstance(modelLoader, PlayerColorUtils.getPawnModelForPlayer(player, players))?.let { pawn ->
-                                ModelNode(
-                                    modelInstance = pawn,
-                                    position = Float3(x, 0f, z),
-                                    scale = Float3(PAWN_SCALE),
-                                )
-                            }
-                        }
-                    }
+                    ArBoard(players.orEmpty())
                 }
             }
         }
