@@ -52,7 +52,6 @@
     <string name="light">Chiaro</string>
     <string name="system">Sistema</string>
     <string name="theme">Tema</string>
-    <string name="avatar">Avatar</string>
     <string name="change_avatar">Cambia avatar</string>
     <string name="share">Condividi</string>
     <string name="daily">Giornaliero</string>
@@ -77,7 +76,7 @@
     <string name="badges">Badge</string>
     <string name="level">Livello</string>
     <string name="loading">Caricamento</string>
-    <string name="turn_of">Turno di </string>
+    <string name="turn_of">Turno di %1$s</string>
     <string name="players_in_game">Giocatori in gioco</string>
     <string name="turn_pass">Passa il turno</string>
     <string name="manage">Gestisci</string>
@@ -681,4 +680,11 @@
     <string name="change_password_success_desc">Usa quella nuova al prossimo accesso.</string>
     <string name="change_password_failed_desc">Controlla la password attuale e la connessione, poi riprova.</string>
     <string name="page_of">Pagina %1$d/%2$d</string>
+    <string name="your_turn">Tocca a te</string>
+    <string name="you_rolled">Hai fatto %1$d</string>
+    <string name="die_shows">Dado: %1$d</string>
+    <string name="die_blank">Dado non ancora lanciato</string>
+    <string name="cell_start">Partenza</string>
+    <string name="cell_published_content">Contenuto pubblicato</string>
+    <string name="cell_with_players">%1$s, qui: %2$s</string>
 </resources>
