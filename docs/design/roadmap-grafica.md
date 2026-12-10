@@ -322,32 +322,32 @@ Sono casi che il design system implica ma che è facile non vedere. Ognuno ha un
 
 **File**
 
-- Nuovi `design/blender/scripts/board.py` e `design/blender/scripts/pawns.py`, per Blender 5.3 in background. In testa a ogni script c'è il comando per lanciarlo.
+- Nuovi `design/blender/scripts/board.py` e `design/blender/scripts/pawns.py`, per Blender 5.3 in background, e `kit.py`, con le forme, i materiali e l'esportazione che hanno in comune. In testa ai due script c'è il comando per lanciarli.
 - Sostituiti, con gli stessi nomi: `assets/models/board2.glb` e `assets/models/{purple,red,green,yellow,blue}_pawn.glb`.
 - `assets/models/board.blend` e `assets/models/cells_img/` si spostano insieme in `design/blender/legacy/`, così il `.blend` ritrova le sue texture. `board.blend1`, `board.glb` e `chess_pawn.glb` si eliminano.
-- `util/ARHelper.kt` e `ui/screens/ar/view/ARBox.kt`.
+- `util/ARHelper.kt`, `ui/screens/ar/view/ARBox.kt` e il nuovo `ui/screens/ar/view/composables/ArBoard.kt`, con il tabellone e le pedine.
 - Nuovi test `ar/ARHelperTest.kt` e `ar/ModelAssetsTest.kt`.
 
 **Interfacce**
 
-- `blender -b --factory-startup -P design/blender/scripts/board.py`, e lo stesso comando con `pawns.py`, scrivono i GLB direttamente in `assets/models/`. L'esportazione è glTF binario, con Y in alto, trasformazioni e modificatori applicati e `KHR_materials_emissive_strength` per le parti emissive.
+- `blender -b --factory-startup -P design/blender/scripts/board.py`, e lo stesso comando con `pawns.py`, scrivono i GLB direttamente in `assets/models/`. L'esportazione è glTF binario, con Y in alto e con trasformazioni e modificatori applicati. Con gli stessi script e la stessa versione di Blender i file escono identici byte per byte.
 - Le celle del tabellone sono nodi `cell_<indice>_<TIPO>`, così il test può confrontarle con `BoardConfig.kt`.
-- I pittogrammi del tabellone vengono dai `pathData` di `res/drawable/ic_*.xml` (M2): lo script li importa come SVG e li disegna in un atlante PNG da 1024 × 1024 px, diviso in 4 × 4 riquadri da 256 px.
-- In `ARHelper.kt`, `fun cellCenter(cellIndex: Int): Pair<Float, Float>` restituisce ((c − 3) · s, (r − 3) · s), con r = indice / 7, c = indice % 7 e s = 0,2 / 7 m. `fun slotOffset(slot: Int): Pair<Float, Float>` restituisce (±s/4, ±s/4) per i posti da 0 a 3. Le due funzioni sostituiscono `getOffsetForPerimeterIndex` e la tabella misurata a mano, e il KDoc riporta la formula.
-- In `ARBox.kt`, `internal const val BOARD_TILE_TOP_UNITS` è l'altezza del piano delle caselle scelta in `board.py`. Le pedine si posano a `BOARD_TILE_TOP_UNITS · 0,2 / 7` m. Se più pedine sono sulla stessa casella, prendono i posti di `slotOffset` nell'ordine dei loro id.
+- I pittogrammi del tabellone vengono dai `pathData` di `res/drawable/ic_*.xml` (M2): lo script li importa come SVG e li trasforma in geometria. Al posto dell'atlante PNG previsto non c'è nessuna texture: i bordi restano netti anche con la vista radente e non si occupa memoria della GPU.
+- In `ARHelper.kt`, `fun cellCenter(cellIndex: Int): Pair<Float, Float>` restituisce (c − 3, r − 3), con r = indice / 7 e c = indice % 7: le distanze sono in celle, l'unità del modello. `fun pawnPosition(player: GamePlayer, players: List<GamePlayer>): Pair<Float, Float>` è il posto di una pedina: il centro della sua cella se è sola, altrimenti uno dei quattro posti a (±0,25, ±0,25) dal centro, nell'ordine degli id; una quinta pedina sta al centro. Le due funzioni sostituiscono `getOffsetForPerimeterIndex` e la tabella misurata a mano.
+- In `ArBoard.kt`, `fun SceneScope.ArBoard(players: List<GamePlayer>)` è il tabellone con le pedine, e `internal const val BOARD_TILE_TOP` è l'altezza del piano delle caselle scelta in `board.py`. Le pedine sono figlie del nodo del tabellone e non più dell'ancora: prima, ruotando o ridimensionando il tabellone con le dita, restavano dov'erano. Essendo un `SceneScope`, `ArBoard` si può provare in una `SceneView` normale, sull'emulatore e senza ARCore.
 
 **Compiti**
 
-- [ ] Scrivere per primo `ARHelperTest`: la cella 24, al centro, sta in (0, 0); la cella 8 sta in (−2s, −2s) e la 40 in (2s, 2s); i quattro posti sono diversi, e una pedina in un posto resta dentro la cella (s/4 più il raggio di 6 mm non supera s/2).
-- [ ] `ARHelper.kt` e `ARBox.kt`. Il test passa.
+- [ ] Scrivere per primo `ARHelperTest`: la cella 24, al centro, sta in (0, 0); la cella 8 sta in (−2, −2) e la 40 in (2, 2); quattro pedine sulla stessa cella restano dentro la cella e non si toccano; l'ordine in cui un telefono riceve i giocatori non cambia i posti.
+- [ ] `ARHelper.kt`, `ARBox.kt` e `ArBoard.kt`. Il test passa.
 - [ ] Pulizia degli assets.
 - [ ] Scrivere `ModelAssetsTest`, che legge intestazione e JSON dei GLB in `src/main/assets/models/` con kotlinx.serialization, già nel progetto. Con i modelli di oggi il test fallisce. Controlla:
-  - pedine: file sotto i 300 KB, una sola mesh, al massimo 5.000 triangoli, colore base uguale al valore lineare della tabella con una tolleranza di 0,002, un materiale emissivo con `KHR_materials_emissive_strength`;
-  - tabellone: file sotto 1,5 MB, ingombro entro ±3,5 unità in x e in z e fra 0 e 7 in y, base a y = 0, piano delle caselle a `BOARD_TILE_TOP_UNITS`, nodi delle celle uguali a `BoardConfig.kt`;
-  - tutti: nessun nodo con trasformazioni diverse dall'identità, e solo immagini PNG.
+  - pedine: file sotto i 300 KB, una sola mesh, al massimo 5.000 triangoli, base larga 0,6 e altezza 1, colore base uguale al valore lineare della tabella con una tolleranza di 0,002, un materiale emissivo;
+  - tabellone: file sotto 1,5 MB, ingombro entro ±3,5 unità in x e in z e fra 0 e 7 in y, base a y = 0, nodi delle celle uguali a `BoardConfig.kt`, ogni casella centrata in `cellCenter` e con il piano a `BOARD_TILE_TOP`;
+  - tutti: nessun nodo con trasformazioni diverse dall'identità, nessuna immagine, e negli assets nessun modello che l'app non legge.
 - [ ] `pawns.py`: corpo di plastica lucida (metallic 0, roughness 0,25), teste della tabella dei giocatori, anello emissivo alla base, colori lineari.
-- [ ] `board.py`: base, caselle smussate con zoccolo, cornici emissive per categoria, lampadine accese a una sì e una no, atlante dei pittogrammi, emissione a forza 2.
-- [ ] Render di controllo in Blender con le scale e gli offset di `ARBox.kt`, dall'alto e radente come quelli dell'audit: le pedine stanno al centro delle celle e appoggiano sulle caselle. Le immagini vanno nella PR.
+- [ ] `board.py`: base, caselle smussate con zoccolo, cornici emissive per categoria, lampadine accese a una sì e una no, pittogrammi e logotipo al centro.
+- [ ] Render di controllo in Blender, dall'alto e radenti come quelli dell'audit, e poi `ArBoard` sull'emulatore dentro una `SceneView` provvisoria con la vista dell'AR (`rememberARView`): è lo stesso motore del telefono, quindi si vedono i colori veri. Le pedine stanno al centro delle celle e appoggiano sulle caselle. Le immagini vanno nella PR.
 - [ ] Controlli, PR. La PR chiede la verifica su un telefono con ARCore: posizione delle pedine, colori confrontati con i chip della UI, luminosità dell'emissione, assenza di sfarfallio.
 
 **Criteri di accettazione**
@@ -361,7 +361,7 @@ Sono casi che il design system implica ma che è facile non vedere. Ognuno ha un
 
 - Durante lo sviluppo non c'è un telefono con ARCore: l'ultima verifica la fa chi revisiona.
 - SceneView scala il modello sulla dimensione più grande: un elemento che esce dai 7 × 7 rimpicciolisce tutto e sposta i centri delle celle. `ModelAssetsTest` lo impedisce.
-- La forza dell'emissione si calibra a vista. Sta in una costante di `board.py` e `pawns.py`.
+- La luminosità dei neon si calibra a vista: è `NEON_BRIGHTNESS`, in `kit.py`.
 - Nei nodi Blender lavora con colori lineari, ma nell'interfaccia mostra sRGB. Gli script scrivono i valori lineari della tabella, e il test li controlla.
 
 ## M6: rifinitura e README
@@ -420,6 +420,7 @@ Il design system non le fissava. Le ho prese io, e si possono cambiare in revisi
 - Nel podio primary, secondary e tertiary prendono il posto di oro, argento e bronzo.
 - Gli errori di accesso passano a una Snackbar, e nella lobby il codice si può copiare.
 - Il dialog della casella aspetta la fine dello spostamento.
-- In AR fino a quattro pedine sulla stessa casella stanno in una griglia 2 × 2.
+- In AR fino a quattro pedine sulla stessa casella stanno in una griglia 2 × 2, e una quinta sta al centro.
+- In AR i pittogrammi sono geometria e non una texture, e al centro del tabellone c'è il logotipo.
 - Il vecchio `board.blend` resta in `design/blender/legacy/` come riferimento.
 - I mockup di debug si cancellano in M6 e non alla fine di M3, perché servono anche per la partita. Il design system è aggiornato di conseguenza.
