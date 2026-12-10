@@ -689,4 +689,9 @@
     <string name="player_status">%1$s, points: %2$d</string>
     <string name="player_status_turn">%1$s, points: %2$d, their turn</string>
     <string name="close_ar">Close AR</string>
+    <string name="ar_too_dark">It is too dark: turn on a light.</string>
+    <string name="ar_too_fast">Move the phone more slowly.</string>
+    <string name="ar_too_plain">Point the camera at a surface with more detail, such as a wooden table or a rug.</string>
+    <string name="ar_camera_taken">Another app is using the camera: close it and try again.</string>
+    <string name="ar_stuck">AR has stopped: close it and open it again.</string>
 </resources>
