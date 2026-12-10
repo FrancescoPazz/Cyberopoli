@@ -2,13 +2,11 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:ARBox.kt$@Composable fun ARBox(players: List&lt;GamePlayer&gt;?)</ID>
     <ID>CyclomaticComplexMethod:GameScreen.kt$@Composable fun GameScreen( navController: NavHostController, gameParams: GameParams, )</ID>
     <ID>CyclomaticComplexMethod:GameViewModel.kt$GameViewModel$fun onDialogOptionSelected(idx: Int)</ID>
     <ID>LargeClass:GameRepository.kt$GameRepository : DomainGameRepository</ID>
     <ID>LargeClass:GameViewModel.kt$GameViewModel : ViewModel</ID>
     <ID>LongMethod:ARBox.kt$@Composable fun ARBox(players: List&lt;GamePlayer&gt;?)</ID>
-    <ID>LongMethod:GameContent.kt$@Composable fun GameContent( navController: NavHostController, gameParams: GameParams, )</ID>
     <ID>LongMethod:GameRepository.kt$GameRepository$override suspend fun generateDigitalWellBeingStatements(): List&lt;GameDialogData.HackerStatement&gt;</ID>
     <ID>LongMethod:GameRepository.kt$GameRepository$override suspend fun joinGame(): GamePlayer?</ID>
     <ID>LongMethod:GameScreen.kt$@Composable fun GameScreen( navController: NavHostController, gameParams: GameParams, )</ID>
