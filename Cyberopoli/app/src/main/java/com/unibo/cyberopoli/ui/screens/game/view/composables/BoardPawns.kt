@@ -8,9 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.unibo.cyberopoli.data.models.game.BOARD_COLS
+import androidx.compose.ui.unit.round
 import com.unibo.cyberopoli.data.models.game.GamePlayer
 import com.unibo.cyberopoli.ui.components.PawnGlyph
 import com.unibo.cyberopoli.util.PlayerColorUtils
@@ -21,12 +22,16 @@ private val Corners = listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.Bot
 private const val CURRENT_PAWN = 0.40f
 private const val OTHER_PAWN = 0.34f
 
-/** The pawns, in a layer above the cells. Each player keeps to the same corner, so a shared cell never hides anybody. */
+/**
+ * The pawns, in a layer above the cells so they can hop from one to the next.
+ * Each player keeps to the same corner, so a shared cell never hides anybody.
+ */
 @Composable
 internal fun BoardPawns(
     players: List<GamePlayer>,
     currentPlayerId: String?,
     side: Dp,
+    positionOf: (GamePlayer) -> Offset,
     modifier: Modifier = Modifier,
 ) {
     val ids = players.map { it.userId }.sorted()
@@ -38,7 +43,7 @@ internal fun BoardPawns(
                 val look = PlayerColorUtils.lookFor(player.userId, ids)
                 Box(
                     Modifier
-                        .offset(side * (player.cellPosition % BOARD_COLS), side * (player.cellPosition / BOARD_COLS))
+                        .offset { (positionOf(player) * side.toPx()).round() }
                         .size(side)
                         .padding(2.dp),
                     contentAlignment = Corners[ids.indexOf(player.userId) % Corners.size],

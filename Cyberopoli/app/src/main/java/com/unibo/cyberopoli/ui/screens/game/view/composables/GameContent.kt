@@ -38,9 +38,10 @@ import com.unibo.cyberopoli.ui.screens.ar.view.ARBox
 import com.unibo.cyberopoli.ui.screens.game.viewmodel.GameParams
 
 @Composable
-fun GameContent(
+internal fun GameContent(
     navController: NavHostController,
     gameParams: GameParams,
+    motion: BoardMotion,
 ) {
     var isArMode by remember { mutableStateOf(false) }
 
@@ -52,7 +53,7 @@ fun GameContent(
         bottomBar = {
             GameBottomBar(
                 actions = gameParams.gameAction.value!!,
-                isActionInProgress = gameParams.isActionInProgress,
+                isActionInProgress = motion.isBusy,
             )
         },
         containerColor = Color.Transparent,
@@ -61,7 +62,7 @@ fun GameContent(
         if (isArMode) {
             ArGame(gameParams, onClose = { isArMode = false }, Modifier.padding(padding))
         } else {
-            BoardGame(gameParams, Modifier.padding(padding))
+            BoardGame(gameParams, motion, Modifier.padding(padding))
         }
     }
 }
@@ -103,10 +104,9 @@ private fun GameTopBar(
 @Composable
 private fun BoardGame(
     gameParams: GameParams,
+    motion: BoardMotion,
     modifier: Modifier = Modifier,
 ) {
-    val players = gameParams.players.value.orEmpty()
-    val currentPlayerId = gameParams.game.value?.turn
     Column(
         modifier
             .fillMaxSize()
@@ -115,15 +115,8 @@ private fun BoardGame(
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        PlayerLegend(players, currentPlayerId)
-        GameMap(
-            cells = gameParams.cells.value!!,
-            players = players,
-            currentPlayerId = currentPlayerId,
-            myId = gameParams.player.value?.userId,
-            diceRoll = gameParams.diceRoll.value,
-            modifier = Modifier.padding(vertical = 16.dp).widthIn(max = 560.dp),
-        )
+        PlayerLegend(gameParams.players.value.orEmpty(), gameParams.game.value?.turn)
+        GameMap(gameParams, motion, Modifier.padding(vertical = 16.dp).widthIn(max = 560.dp))
         Spacer(Modifier)
     }
 }

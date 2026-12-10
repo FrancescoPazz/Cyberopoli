@@ -1,5 +1,6 @@
 package com.unibo.cyberopoli.ui
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -11,10 +12,12 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.unibo.cyberopoli.data.models.game.createBoard
+import com.unibo.cyberopoli.screenshots.gameParams
+import com.unibo.cyberopoli.testing.game
 import com.unibo.cyberopoli.testing.player
 import com.unibo.cyberopoli.ui.screens.game.view.composables.GameMap
 import com.unibo.cyberopoli.ui.screens.game.view.composables.PlayerLegend
+import com.unibo.cyberopoli.ui.screens.game.view.composables.rememberBoardMotion
 import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
 import org.junit.Rule
 import org.junit.Test
@@ -35,8 +38,15 @@ class GameBoardTest {
     private fun showBoard(
         turn: String,
         diceRoll: Int? = null,
-    ) = compose.setContent {
-        CyberopoliTheme { GameMap(createBoard(), players, currentPlayerId = turn, myId = "Ada", diceRoll = diceRoll) }
+    ) {
+        val params =
+            gameParams().copy(
+                game = mutableStateOf(game(turn)),
+                player = mutableStateOf(players.first()),
+                players = mutableStateOf(players),
+                diceRoll = mutableStateOf(diceRoll),
+            )
+        compose.setContent { CyberopoliTheme { GameMap(params, rememberBoardMotion(params)) } }
     }
 
     @Test

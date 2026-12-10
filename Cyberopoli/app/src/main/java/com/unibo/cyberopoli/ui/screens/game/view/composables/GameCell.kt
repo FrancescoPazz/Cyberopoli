@@ -1,5 +1,6 @@
 package com.unibo.cyberopoli.ui.screens.game.view.composables
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -51,19 +53,26 @@ internal fun GameCell(
     val icon = cell.type.resource ?: return
     val colors = MaterialTheme.colorScheme
     val accent = cellColors(cell.type)
-    val face =
+    val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
+    val face by animateColorAsState(
         when {
             state == CellState.Reached -> accent.color
             colors.isDark -> colors.surfaceContainerHigh
             else -> accent.container
-        }
-    val tint =
+        },
+        spec,
+        label = "cellFace",
+    )
+    val tint by animateColorAsState(
         when {
             state == CellState.Reached -> accent.onColor
             colors.isDark -> accent.color
             else -> accent.onContainer
-        }
-    val rim = if (state == CellState.Idle) accent.color else MaterialTheme.gameColors.ink
+        },
+        spec,
+        label = "cellIcon",
+    )
+    val rim by animateColorAsState(if (state == CellState.Idle) accent.color else MaterialTheme.gameColors.ink, spec, label = "cellRim")
     Box(modifier.size(side).padding(TileMargin)) {
         Box(Modifier.fillMaxSize().padding(top = PlinthHeight).background(lerp(accent.color, Color.Black, PLINTH_SHADE), TileShape))
         Box(

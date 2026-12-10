@@ -17,6 +17,7 @@ import com.unibo.cyberopoli.ui.screens.game.view.composables.GameDialog
 import com.unibo.cyberopoli.ui.screens.game.view.composables.GameStarterEffect
 import com.unibo.cyberopoli.ui.screens.game.view.composables.LoadingQuestionDialog
 import com.unibo.cyberopoli.ui.screens.game.view.composables.QuestionResultDialog
+import com.unibo.cyberopoli.ui.screens.game.view.composables.rememberBoardMotion
 import com.unibo.cyberopoli.ui.screens.game.viewmodel.GameParams
 import com.unibo.cyberopoli.ui.screens.loading.view.LoadingScreen
 
@@ -31,6 +32,7 @@ fun GameScreen(
     val players by gameParams.players
     val dialogData by gameParams.dialogData
     val isLoadingQuestion by gameParams.isLoadingQuestion
+    val motion = rememberBoardMotion(gameParams)
 
     AppLifecycleTracker(
         context = AppLifecycleTrackerScreenContext.GAME,
@@ -87,14 +89,16 @@ fun GameScreen(
         GameContent(
             navController = navController,
             gameParams = gameParams,
+            motion = motion,
         )
     }
 
-    if (isLoadingQuestion) {
+    // What the roll or the cell has to say comes once the die has landed and the pawn has arrived.
+    if (isLoadingQuestion && !motion.isMoving) {
         LoadingQuestionDialog()
     }
 
-    dialogData?.let { data ->
+    dialogData?.takeUnless { motion.isMoving }?.let { data ->
         var helpTitle: String? = null
         var helpMessage: String? = null
 
