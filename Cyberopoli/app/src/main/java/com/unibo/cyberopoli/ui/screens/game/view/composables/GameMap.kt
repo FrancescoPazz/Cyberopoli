@@ -44,6 +44,7 @@ import com.unibo.cyberopoli.ui.theme.neon
 private const val CENTRE_START = 2
 private const val CENTRE_CELLS = 3
 private const val DIE_CELLS = 1.25f
+private const val ROLL_DICE = "roll_dice"
 private const val TURN_LINE_HEIGHT = 1.35f
 
 // What is published next to a cell is read between that cell and the next.
@@ -67,8 +68,9 @@ internal fun GameMap(
             .semantics { isTraversalGroup = true },
     ) {
         val side = maxWidth / BOARD_COLS
-        // They run until the player on turn rolls the die.
-        BoardBulbs(isRunning = isMyTurn && gameParams.diceRoll.value == null, Modifier.fillMaxSize())
+        // They run while it is up to this player to roll the die.
+        val isRolling = isMyTurn && gameParams.gameAction.value?.any { it.id == ROLL_DICE } == true
+        BoardBulbs(isRunning = isRolling, Modifier.fillMaxSize())
         gameParams.cells.value.orEmpty().forEachIndexed { index, cell ->
             if (cell.type != GameTypeCell.COMMON) {
                 val description = cellDescription(cell, players.filter { it.cellPosition == index })
