@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -27,7 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.game.BOARD_COLS
 import com.unibo.cyberopoli.data.models.game.DICE_FACES
@@ -36,26 +37,28 @@ import com.unibo.cyberopoli.data.models.game.GamePlayer
 import com.unibo.cyberopoli.data.models.game.GameTypeCell
 import com.unibo.cyberopoli.data.models.game.PERIMETER_PATH
 import com.unibo.cyberopoli.data.models.game.getAssetPositionFromPerimeterPosition
+import com.unibo.cyberopoli.ui.screens.game.viewmodel.GameParams
 import com.unibo.cyberopoli.ui.theme.neon
 
 // The middle of the board: 3 × 3 cells, with the die 1.25 cells wide.
 private const val CENTRE_START = 2
 private const val CENTRE_CELLS = 3
 private const val DIE_CELLS = 1.25f
+private const val TURN_LINE_HEIGHT = 1.35f
 
 // What is published next to a cell is read between that cell and the next.
 private const val PUBLISHED_AFTER = 0.5f
 
 /** The board: the cells around the frame, the die and whose turn it is in the middle, and the pawns above everything. */
 @Composable
-fun GameMap(
-    cells: List<GameCell>,
-    players: List<GamePlayer>,
-    currentPlayerId: String?,
-    myId: String?,
-    diceRoll: Int?,
+internal fun GameMap(
+    gameParams: GameParams,
+    motion: BoardMotion,
     modifier: Modifier = Modifier,
 ) {
+    val players = gameParams.players.value.orEmpty()
+    val currentPlayerId = gameParams.game.value?.turn
+    val isMyTurn = currentPlayerId != null && currentPlayerId == gameParams.player.value?.userId
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -64,8 +67,9 @@ fun GameMap(
             .semantics { isTraversalGroup = true },
     ) {
         val side = maxWidth / BOARD_COLS
-        BoardBulbs(Modifier.fillMaxSize())
-        cells.forEachIndexed { index, cell ->
+        // They run until the player on turn rolls the die.
+        BoardBulbs(isRunning = isMyTurn && gameParams.diceRoll.value == null, Modifier.fillMaxSize())
+        gameParams.cells.value.orEmpty().forEachIndexed { index, cell ->
             if (cell.type != GameTypeCell.COMMON) {
                 val description = cellDescription(cell, players.filter { it.cellPosition == index })
                 GameCell(
@@ -78,23 +82,28 @@ fun GameMap(
                                 contentDescription = description
                                 traversalIndex = traversalOrder(index)
                             },
+                    state = motion.cellState(index),
                 )
             }
         }
         BoardCentre(
-            turn = turnText(players, currentPlayerId, myId),
-            diceRoll = diceRoll,
+            isMyTurn = isMyTurn,
+            turn = if (isMyTurn) stringResource(R.string.your_turn) else players.firstOrNull { it.userId == currentPlayerId }.turn(),
+            diceRoll = gameParams.diceRoll.value,
+            motion = motion,
             side = side,
             modifier = Modifier.offset(side * CENTRE_START, side * CENTRE_START).size(side * CENTRE_CELLS),
         )
-        BoardPawns(players, currentPlayerId, side, Modifier.fillMaxSize())
+        BoardPawns(players, currentPlayerId, side, motion::positionOf, Modifier.fillMaxSize())
     }
 }
 
 @Composable
 private fun BoardCentre(
+    isMyTurn: Boolean,
     turn: String,
     diceRoll: Int?,
+    motion: BoardMotion,
     side: Dp,
     modifier: Modifier = Modifier,
 ) {
@@ -105,23 +114,24 @@ private fun BoardCentre(
                 isTraversalGroup = true
                 traversalIndex = -1f
             }.padding(4.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val style = MaterialTheme.typography.headlineSmall
-        Die(diceRoll, Modifier.size(side * DIE_CELLS))
+        Die(diceRoll, Modifier.size(side * DIE_CELLS), motion::spin)
         Text(
             turn,
             modifier = Modifier.weight(1f, fill = false).semantics { liveRegion = LiveRegionMode.Polite },
-            style = style.neon(),
+            style = style.neon().copy(lineHeight = TURN_LINE_HEIGHT.em),
             textAlign = TextAlign.Center,
-            autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = style.fontSize),
+            autoSize = TextAutoSize.StepBased(minFontSize = with(LocalDensity.current) { 12.dp.toSp() }, maxFontSize = style.fontSize),
             overflow = TextOverflow.Ellipsis,
-            maxLines = 2,
+            maxLines = 3,
         )
-        if (diceRoll != null) {
+        if (isMyTurn) {
+            // Its line is there before the number is, so the die does not jump when it comes out.
             Text(
-                stringResource(R.string.you_rolled, diceRoll),
+                motion.landedRoll?.let { stringResource(R.string.you_rolled, it) }.orEmpty(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
@@ -131,18 +141,7 @@ private fun BoardCentre(
 }
 
 @Composable
-private fun turnText(
-    players: List<GamePlayer>,
-    currentPlayerId: String?,
-    myId: String?,
-): String {
-    val current = players.firstOrNull { it.userId == currentPlayerId }
-    return when {
-        current == null -> ""
-        current.userId == myId -> stringResource(R.string.your_turn)
-        else -> stringResource(R.string.turn_of, current.name())
-    }
-}
+private fun GamePlayer?.turn(): String = if (this == null) "" else stringResource(R.string.turn_of, name())
 
 @Composable
 private fun cellDescription(

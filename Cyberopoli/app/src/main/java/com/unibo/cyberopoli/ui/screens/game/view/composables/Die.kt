@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -27,10 +28,14 @@ import com.unibo.cyberopoli.data.models.game.DICE_FACES
 import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
 import com.unibo.cyberopoli.ui.theme.gameColors
 import com.unibo.cyberopoli.ui.theme.isDark
+import kotlin.math.PI
+import kotlin.math.sin
 
 private val PlinthHeight = 4.dp
 private val BorderWidth = 2.5.dp
 private const val TILT = -8f
+private const val QUARTER_TURN = 90f
+private const val LIFT = 0.25f
 private const val CORNER = 0.22f
 private const val PIP_RADIUS = 0.085f
 
@@ -50,18 +55,29 @@ private val Faces =
         listOf(Offset(LOW, LOW), Offset(HIGH, LOW), Offset(LOW, MID), Offset(HIGH, MID), Offset(LOW, HIGH), Offset(HIGH, HIGH)),
     )
 
-/** The die of the board, tilted on its plinth. Its face is blank until it is rolled. */
+/**
+ * The die of the board, tilted on its plinth. Its face is blank until it is rolled.
+ * [spin] is how far it has turned, in quarters: the number shows when it is about to stop.
+ */
 @Composable
 fun Die(
     value: Int?,
     modifier: Modifier = Modifier,
+    spin: () -> Float = { DIE_LANDED },
 ) {
     val colors = MaterialTheme.colorScheme
     val game = MaterialTheme.gameColors
     val pip = if (colors.isDark) colors.primaryContainer else colors.primary
+    val plinth = lerp(colors.primary, Color.Black, PLINTH_SHADE)
     val description = if (value != null) stringResource(R.string.die_shows, value) else stringResource(R.string.die_blank)
     Canvas(modifier.semantics { contentDescription = description }) {
-        rotate(TILT) { drawDie(Faces[value ?: 0], game.dieFace, game.ink, pip, plinth = lerp(colors.primary, Color.Black, PLINTH_SHADE)) }
+        val turned = spin()
+        val face = if (value == null || turned >= DIE_SETTLING) value ?: 0 else 1 + turned.toInt() % DICE_FACES
+        // Thrown in the air and back: it grows and shrinks as it turns.
+        val lift = 1 + LIFT * sin(PI.toFloat() * turned / DIE_LANDED)
+        scale(lift) {
+            rotate(TILT + turned * QUARTER_TURN) { drawDie(Faces[face], game.dieFace, game.ink, pip, plinth) }
+        }
     }
 }
 
