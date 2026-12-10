@@ -53,6 +53,7 @@ import com.unibo.cyberopoli.ui.screens.scan.view.ScanScreen
 import com.unibo.cyberopoli.ui.screens.settings.view.SettingScreen
 import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
 import com.unibo.cyberopoli.util.PlayerColorUtils
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -94,6 +95,14 @@ class ScreenshotTest(
 
     @Test
     fun home() = snap("home") { OnRoute(CyberopoliRoute.Home) { HomeScreen(it, homeParams()) } }
+
+    // The oldest Android the app supports has no coloured shadows: the neon has to hold up without them.
+    @Test
+    @Config(sdk = [26])
+    fun homeOnOldAndroid() {
+        assumeTrue(variant == Variant.Dark)
+        snap("home_api26") { OnRoute(CyberopoliRoute.Home) { HomeScreen(it, homeParams()) } }
+    }
 
     @Test
     fun lobby() = snap("lobby") { OnRoute(CyberopoliRoute.Lobby) { LobbyScreen(it, lobbyParams()) } }
