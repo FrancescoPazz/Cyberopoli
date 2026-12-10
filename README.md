@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.png" alt="Cyberopoli app icon: a masked gentleman in a top hat and tuxedo in front of a digital city" width="128">
+  <img src="docs/logo.png" alt="Cyberopoli app icon: a masked gentleman in a black top hat on a magenta background" width="128">
 </p>
 
 <h1 align="center">Cyberopoli</h1>
@@ -14,13 +14,13 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Android-8.0%2B-008000?style=flat&labelColor=0a0a0a" alt="Android 8.0 or later">
-  <img src="https://img.shields.io/badge/Kotlin-2.4-008000?style=flat&labelColor=0a0a0a" alt="Kotlin 2.4">
-  <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-008000?style=flat&labelColor=0a0a0a" alt="Jetpack Compose with Material 3">
-  <img src="https://img.shields.io/badge/backend-Supabase-008000?style=flat&labelColor=0a0a0a" alt="Supabase backend">
-  <img src="https://img.shields.io/badge/AR-ARCore%20%C2%B7%20SceneView-008000?style=flat&labelColor=0a0a0a" alt="Augmented reality with ARCore and SceneView">
-  <img src="https://img.shields.io/badge/languages-EN%20%C2%B7%20IT-008000?style=flat&labelColor=0a0a0a" alt="Languages: English and Italian">
-  <img src="https://img.shields.io/badge/license-MIT-008000?style=flat&labelColor=0a0a0a" alt="MIT license">
+  <img src="https://img.shields.io/badge/Android-8.0%2B-B70070?style=flat&labelColor=17101F" alt="Android 8.0 or later">
+  <img src="https://img.shields.io/badge/Kotlin-2.4-B70070?style=flat&labelColor=17101F" alt="Kotlin 2.4">
+  <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-B70070?style=flat&labelColor=17101F" alt="Jetpack Compose with Material 3">
+  <img src="https://img.shields.io/badge/backend-Supabase-B70070?style=flat&labelColor=17101F" alt="Supabase backend">
+  <img src="https://img.shields.io/badge/AR-ARCore%20%C2%B7%20SceneView-B70070?style=flat&labelColor=17101F" alt="Augmented reality with ARCore and SceneView">
+  <img src="https://img.shields.io/badge/languages-EN%20%C2%B7%20IT-B70070?style=flat&labelColor=17101F" alt="Languages: English and Italian">
+  <img src="https://img.shields.io/badge/license-MIT-B70070?style=flat&labelColor=17101F" alt="MIT license">
 </p>
 
 ## Start here
@@ -29,12 +29,13 @@
 |---|---|
 | **Know what the game is about** | [How to play](#how-to-play): the board, the cells and how a match ends. |
 | **See it first** | [What you get](#what-you-get): screenshots of the main screens. |
+| **Know why it looks like this** | [Design](#design): the arcade, the fonts and the documents behind them. |
 | **Run it on your phone** | [Build and run](#build-and-run): Android Studio or two Gradle commands. |
 | **Set up the hacker generator** | [LLM server](#llm-server): the Ollama model that writes events from your usage data. |
 | **Change the code** | [Development](#development): tests, checks and where things live. |
 | **Something went wrong** | [Questions](#questions-people-ask): usage access, AR, the LLM server, guest names. |
 
-[How to play](#how-to-play) · [What you get](#what-you-get) · [Build and run](#build-and-run) · [LLM server](#llm-server) ·
+[How to play](#how-to-play) · [What you get](#what-you-get) · [Design](#design) · [Build and run](#build-and-run) · [LLM server](#llm-server) ·
 [Development](#development) · [Questions](#questions-people-ask)
 
 ## How to play
@@ -61,13 +62,15 @@ the highest score counts as a win.
 
 | | |
 |---|---|
-| <img src="docs/screenshots/en/login.png" alt="Login screen with the Cyberopoli mascot and the Login, Sign Up and Guest tabs" width="270"> | <img src="docs/screenshots/en/lobby.png" alt="Lobby with its code, one player marked Ready and the Not ready, Exit and Start buttons" width="270"> |
-| *Sign in with email or Google, or play as a guest* | *Lobby: share the code, get ready, start* |
-| <img src="docs/screenshots/en/board.png" alt="Game board with the 16 cells, the player's avatar on Start, the player legend and the Roll Dice button" width="270"> | <img src="docs/screenshots/en/subscribe.png" alt="Dialog offering to subscribe to Facebook for 9 Internet points" width="270"> |
-| *The board, the players and your points* | *A free social: subscribe, then publish content there* |
-| <img src="docs/screenshots/en/chance.png" alt="Chance question: why can smartphones at night be harmful, with four answers" width="270"> | <img src="docs/screenshots/en/hacker.png" alt="Hacker event: Distracted Conversation, lose 3 points" width="270"> |
-| *Chance: answer and win or lose points* | *Hacker: an event that costs you points* |
-| <img src="docs/screenshots/en/instructions.png" alt="Game instructions dialog on its first page" width="270"> | <img src="docs/screenshots/en/dark.png" alt="Game board in the dark theme" width="270"> |
+| <img src="docs/screenshots/en/login.webp" alt="Login screen in the dark theme, with the Cyberopoli mascot outlined in neon and the Log in, Sign up and Guest tabs" width="270"> | <img src="docs/screenshots/en/home.webp" alt="Home screen in the dark theme: welcome card with 120 Internet points and the New game button, most used apps of the week, latest matches" width="270"> |
+| *Sign in with email or Google, or play as a guest* | *Home: your points, your most used apps and your latest matches* |
+| <img src="docs/screenshots/en/lobby.webp" alt="Lobby with its code, two players marked Ready and the Exit, Not ready and Start buttons" width="270"> | <img src="docs/screenshots/en/board.webp" alt="Game board in the light theme: the 16 cells, the pawns of four players, the die in the middle and the Roll the dice button" width="270"> |
+| *Lobby: share the code, get ready, start* | *The board, the players and your points* |
+| <img src="docs/screenshots/en/subscribe.webp" alt="Dialog offering to subscribe to Facebook for 9 Internet points" width="270"> | <img src="docs/screenshots/en/chance.webp" alt="Chance question: what is a good practice to maintain balanced smartphone use, with four answers" width="270"> |
+| *A free social: subscribe, then publish content there* | *Chance: answer and win or lose points* |
+| <img src="docs/screenshots/en/hacker.webp" alt="Hacker event: Distracted Conversation, lose 3 points" width="270"> | <img src="docs/screenshots/en/ranking.webp" alt="Ranking with your position, the podium of the top three and the other players" width="270"> |
+| *Hacker: an event that costs you points* | *Ranking: your position and the podium* |
+| <img src="docs/screenshots/en/instructions.webp" alt="Game instructions dialog on its first page" width="270"> | <img src="docs/screenshots/en/dark.webp" alt="Game board in the dark theme, with neon cells and light bulbs" width="270"> |
 | *Game instructions, page by page* | *Dark theme* |
 
 | Screen | What is on it |
@@ -81,7 +84,28 @@ the highest score counts as a win.
 | **Ranking** | The podium, your position and the full list by total score. Registered users only. |
 | **Settings** | Theme (light, dark, system), language (English, Italian), game instructions; for registered users also change password and sign out. |
 
-Each player has the same color on every phone, in the legend, on the board and as an AR pawn.
+Each player has the same color and shape on every phone, in the legend, on the board and as an AR pawn.
+
+## Design
+
+The game is an arcade cabinet: lit by neon signs in the dark theme, in daylight in the light one. Nothing is told by
+color alone: every player has a color and a shape, every result an icon and a word.
+
+| | |
+|---|---|
+| <img src="docs/design/modelli/tabellone-dopo.webp" alt="The AR board: a dark cabinet with neon cells, light bulbs and pawns" width="400"> | <img src="docs/design/modelli/pedine-dopo.webp" alt="Three AR pawns: a red one with a triangular head, a green one with a round head, a yellow one with a diamond head" width="400"> |
+| *The board in AR* | *A shape for every player* |
+
+| Document (in Italian) | What is in it |
+|---|---|
+| [Design system](docs/design/design-system.md) | Colors, type, spacing, motion, every component and the 3D models. |
+| [Visual directions](docs/design/direzioni.md) | The three looks that were compared, and why this one won. |
+| [Audit](docs/design/audit.md) | What was wrong with the old interface. |
+| [Roadmap](docs/design/roadmap-grafica.md) | How the work was split, from screenshot tests to the last polish. |
+
+The fonts are [Bungee](https://fonts.google.com/specimen/Bungee) and [Rubik](https://fonts.google.com/specimen/Rubik),
+under the SIL Open Font License; their licenses ship with the app, in
+[`assets/licenses`](Cyberopoli/app/src/main/assets/licenses).
 
 ## Build and run
 
@@ -125,6 +149,7 @@ cd Cyberopoli
 ./gradlew testDebugUnitTest   # unit, ViewModel, repository and Compose tests on the JVM
 ./gradlew lintDebug ktlintCheck detekt
 ./gradlew koverLogDebug       # line coverage
+./gradlew recordRoborazziDebug   # redraws the screenshots in app/src/test/screenshots
 ```
 
 | Check | What it covers |
@@ -132,7 +157,9 @@ cd Cyberopoli
 | **Unit tests** | The game rules (`GameRules`), scoring, the board, the question catalogs, the LLM client, model serialization. |
 | **ViewModel tests** | Sign-in, lobby and game flows with fake repositories, including turns, rounds and blocks. |
 | **Repository tests** | Game, lobby and ranking queries against a fake Supabase that answers like PostgREST. |
-| **Compose tests** | Password change and match history, rendered with Robolectric. |
+| **Compose tests** | Components, screens and the board, rendered with Robolectric. |
+| **Screenshots** | Every screen in light, dark and with 200% text, recorded with Roborazzi. |
+| **AR models** | The `.glb` files against the board and the colors of the game. |
 | **Lint, ktlint, detekt** | Android lint, formatting, and code smells; detekt's existing findings are listed in `config/detekt/baseline.xml`. |
 | **On a device** | What can't be automated (AR, camera, two phones): [`docs/manual-test-checklist.md`](docs/manual-test-checklist.md). |
 
@@ -163,14 +190,16 @@ when a library has a new version.
 | `.../data/models/game/questions/` | The 50 chance questions and 40 hacker events |
 | `.../data/repositories/` | Supabase access, one repository per area, each behind an interface |
 | `.../data/services/LLMService.kt` | Client of the Ollama server |
+| `.../ui/theme/`, `.../ui/components/` | Colors, type, shapes and the shared components |
 | `.../ui/screens/` | One folder per screen, with its `view` and `viewmodel` |
 | `.../ui/screens/ar/` | AR mode |
 | `.../util/` | Usage stats, player colors, avatars, timestamps |
 | `Cyberopoli/app/src/main/assets/models/` | Board and pawn models for AR |
-| `Cyberopoli/app/src/test/` | Tests; fakes and fixtures in `testing/` |
+| `Cyberopoli/app/src/test/` | Tests; fakes and fixtures in `testing/`, screenshots in `screenshots/` |
 | `Cyberopoli/config/detekt/` | detekt configuration and baseline |
 | `cyberopoli_model` | Ollama model file for the hacker events |
-| `docs/` | Logo, screenshots, database schema (`Cyberopoli.ddl`), manual test checklist |
+| `design/blender/` | Scripts that generate the AR models with Blender |
+| `docs/` | Logo, screenshots, design documents, database schema (`Cyberopoli.ddl`), manual test checklist |
 
 </details>
 
@@ -183,7 +212,8 @@ when a library has a new version.
 | Which cell is where | `BoardConfig.kt` |
 | Questions and events | `questions/ChanceQuestions.kt`, `questions/HackerStatements.kt`, with their text in `res/values/strings.xml` and `res/values-it/strings.xml` |
 | The prompt sent to the LLM | `generateDigitalWellBeingStatements()` in `GameRepository.kt` |
-| Colors and theme | `ui/theme/Color.kt`, `ui/theme/Theme.kt` |
+| Colors and theme | `ui/theme/`, after [`docs/design/design-system.md`](docs/design/design-system.md) |
+| The AR board and pawns | `design/blender/scripts/`, then run them with Blender 5.3 |
 | The Supabase project | `SupabaseModule.kt` |
 
 </details>

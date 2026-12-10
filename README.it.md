@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.png" alt="Icona di Cyberopoli: un gentiluomo mascherato con cilindro e smoking davanti a una città digitale" width="128">
+  <img src="docs/logo.png" alt="Icona di Cyberopoli: un gentiluomo mascherato con il cilindro nero su fondo magenta" width="128">
 </p>
 
 <h1 align="center">Cyberopoli</h1>
@@ -14,13 +14,13 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Android-8.0%2B-008000?style=flat&labelColor=0a0a0a" alt="Android 8.0 o successivo">
-  <img src="https://img.shields.io/badge/Kotlin-2.4-008000?style=flat&labelColor=0a0a0a" alt="Kotlin 2.4">
-  <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-008000?style=flat&labelColor=0a0a0a" alt="Jetpack Compose con Material 3">
-  <img src="https://img.shields.io/badge/backend-Supabase-008000?style=flat&labelColor=0a0a0a" alt="Backend Supabase">
-  <img src="https://img.shields.io/badge/AR-ARCore%20%C2%B7%20SceneView-008000?style=flat&labelColor=0a0a0a" alt="Realtà aumentata con ARCore e SceneView">
-  <img src="https://img.shields.io/badge/lingue-EN%20%C2%B7%20IT-008000?style=flat&labelColor=0a0a0a" alt="Lingue: inglese e italiano">
-  <img src="https://img.shields.io/badge/licenza-MIT-008000?style=flat&labelColor=0a0a0a" alt="Licenza MIT">
+  <img src="https://img.shields.io/badge/Android-8.0%2B-B70070?style=flat&labelColor=17101F" alt="Android 8.0 o successivo">
+  <img src="https://img.shields.io/badge/Kotlin-2.4-B70070?style=flat&labelColor=17101F" alt="Kotlin 2.4">
+  <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-B70070?style=flat&labelColor=17101F" alt="Jetpack Compose con Material 3">
+  <img src="https://img.shields.io/badge/backend-Supabase-B70070?style=flat&labelColor=17101F" alt="Backend Supabase">
+  <img src="https://img.shields.io/badge/AR-ARCore%20%C2%B7%20SceneView-B70070?style=flat&labelColor=17101F" alt="Realtà aumentata con ARCore e SceneView">
+  <img src="https://img.shields.io/badge/lingue-EN%20%C2%B7%20IT-B70070?style=flat&labelColor=17101F" alt="Lingue: inglese e italiano">
+  <img src="https://img.shields.io/badge/licenza-MIT-B70070?style=flat&labelColor=17101F" alt="Licenza MIT">
 </p>
 
 ## Da dove partire
@@ -29,12 +29,13 @@
 |---|---|
 | **Capire il gioco** | [Come si gioca](#come-si-gioca): il tabellone, le caselle e come finisce una partita. |
 | **Vederlo prima** | [Cosa trovi](#cosa-trovi): gli screenshot delle schermate principali. |
+| **Sapere perché è fatto così** | [Design](#design): la sala giochi, i caratteri e i documenti che li spiegano. |
 | **Provarlo sul telefono** | [Compilare e avviare](#compilare-e-avviare): Android Studio o due comandi Gradle. |
 | **Configurare il generatore di imprevisti** | [Server LLM](#server-llm): il modello Ollama che scrive gli eventi dai tuoi dati d'uso. |
 | **Modificare il codice** | [Sviluppo](#sviluppo): test, controlli e dove stanno le cose. |
 | **Qualcosa non va** | [Domande](#domande-frequenti): accesso ai dati d'uso, AR, server LLM, nomi ospite. |
 
-[Come si gioca](#come-si-gioca) · [Cosa trovi](#cosa-trovi) · [Compilare e avviare](#compilare-e-avviare) · [Server LLM](#server-llm) ·
+[Come si gioca](#come-si-gioca) · [Cosa trovi](#cosa-trovi) · [Design](#design) · [Compilare e avviare](#compilare-e-avviare) · [Server LLM](#server-llm) ·
 [Sviluppo](#sviluppo) · [Domande](#domande-frequenti)
 
 ## Come si gioca
@@ -61,13 +62,15 @@ profilo, e chi ha più punti conta una vittoria.
 
 | | |
 |---|---|
-| <img src="docs/screenshots/it/login.png" alt="Schermata di accesso con la mascotte di Cyberopoli e le schede Accedi, Registrati e Ospite" width="270"> | <img src="docs/screenshots/it/lobby.png" alt="Lobby con il codice, una giocatrice pronta e i pulsanti Non pronto, Esci e Inizia" width="270"> |
-| *Accedi con email o Google, oppure gioca come ospite* | *Lobby: condividi il codice, preparati, inizia* |
-| <img src="docs/screenshots/it/board.png" alt="Tabellone con le 16 caselle, l'avatar sul Via, la legenda dei giocatori e il pulsante Lancia il dado" width="270"> | <img src="docs/screenshots/it/subscribe.png" alt="Finestra che propone l'iscrizione a Facebook per 14 punti Internet" width="270"> |
-| *Il tabellone, i giocatori e i tuoi punti* | *Un social libero: iscriviti, poi pubblica lì i tuoi contenuti* |
-| <img src="docs/screenshots/it/chance.png" alt="Domanda sul rapporto tra social media e benessere mentale, con quattro risposte" width="270"> | <img src="docs/screenshots/it/hacker.png" alt="Evento hacker: Ansia da notifiche, perdi 3 punti" width="270"> |
-| *Probabilità: rispondi e guadagna o perdi punti* | *Hacker: un imprevisto che ti costa punti* |
-| <img src="docs/screenshots/it/instructions.png" alt="Istruzioni di gioco alla prima pagina" width="270"> | <img src="docs/screenshots/it/dark.png" alt="Tabellone nel tema scuro" width="270"> |
+| <img src="docs/screenshots/it/login.webp" alt="Schermata di accesso in tema scuro, con la mascotte di Cyberopoli contornata di neon e le schede Accedi, Registrati e Ospite" width="270"> | <img src="docs/screenshots/it/home.webp" alt="Home in tema scuro: il riquadro di benvenuto con 120 punti Internet e il pulsante Nuova partita, le app più usate della settimana, le ultime partite" width="270"> |
+| *Accedi con email o Google, oppure gioca come ospite* | *Home: i tuoi punti, le app che usi di più e le ultime partite* |
+| <img src="docs/screenshots/it/lobby.webp" alt="Lobby con il codice, due giocatrici pronte e i pulsanti Esci, Non pronto e Inizia" width="270"> | <img src="docs/screenshots/it/board.webp" alt="Tabellone in tema chiaro: le 16 caselle, le pedine di quattro giocatori, il dado al centro e il pulsante Lancia il dado" width="270"> |
+| *Lobby: condividi il codice, preparati, inizia* | *Il tabellone, i giocatori e i tuoi punti* |
+| <img src="docs/screenshots/it/subscribe.webp" alt="Finestra che propone l'iscrizione a Facebook per 9 punti Internet" width="270"> | <img src="docs/screenshots/it/chance.webp" alt="Domanda: qual è una buona pratica per mantenere un uso equilibrato dello smartphone, con quattro risposte" width="270"> |
+| *Un social libero: iscriviti, poi pubblica lì i tuoi contenuti* | *Probabilità: rispondi e guadagna o perdi punti* |
+| <img src="docs/screenshots/it/hacker.webp" alt="Evento hacker: Distrazione durante una conversazione, perdi 3 punti" width="270"> | <img src="docs/screenshots/it/ranking.webp" alt="Classifica con la tua posizione, il podio dei primi tre e gli altri giocatori" width="270"> |
+| *Hacker: un imprevisto che ti costa punti* | *Classifica: la tua posizione e il podio* |
+| <img src="docs/screenshots/it/instructions.webp" alt="Istruzioni di gioco alla prima pagina" width="270"> | <img src="docs/screenshots/it/dark.webp" alt="Tabellone in tema scuro, con le caselle al neon e le lampadine" width="270"> |
 | *Le istruzioni, pagina per pagina* | *Tema scuro* |
 
 | Schermata | Cosa c'è |
@@ -81,7 +84,28 @@ profilo, e chi ha più punti conta una vittoria.
 | **Classifica** | Il podio, la tua posizione e la lista completa per punteggio totale. Solo utenti registrati. |
 | **Impostazioni** | Tema (chiaro, scuro, di sistema), lingua (italiano, inglese), istruzioni di gioco; per gli utenti registrati anche cambio password e uscita. |
 
-Ogni giocatore ha lo stesso colore su tutti i telefoni: nella legenda, sul tabellone e come pedina AR.
+Ogni giocatore ha lo stesso colore e la stessa forma su tutti i telefoni: nella legenda, sul tabellone e come pedina AR.
+
+## Design
+
+Il gioco è un cabinato da sala giochi: acceso dalle insegne al neon in tema scuro, di giorno in tema chiaro. Niente è
+affidato solo al colore: ogni giocatore ha un colore e una forma, ogni esito un'icona e una parola.
+
+| | |
+|---|---|
+| <img src="docs/design/modelli/tabellone-dopo.webp" alt="Il tabellone in AR: un cabinato scuro con caselle al neon, lampadine e pedine" width="400"> | <img src="docs/design/modelli/pedine-dopo.webp" alt="Tre pedine AR: una rossa con la testa triangolare, una verde con la testa rotonda, una gialla con la testa a rombo" width="400"> |
+| *Il tabellone in AR* | *Una forma per ogni giocatore* |
+
+| Documento | Cosa c'è |
+|---|---|
+| [Design system](docs/design/design-system.md) | Colori, caratteri, spazi, movimento, tutti i componenti e i modelli 3D. |
+| [Direzioni visive](docs/design/direzioni.md) | I tre stili messi a confronto, e perché ha vinto questo. |
+| [Audit](docs/design/audit.md) | Cosa non andava nella vecchia interfaccia. |
+| [Roadmap](docs/design/roadmap-grafica.md) | Come è stato diviso il lavoro, dai test con screenshot alla rifinitura. |
+
+I caratteri sono [Bungee](https://fonts.google.com/specimen/Bungee) e [Rubik](https://fonts.google.com/specimen/Rubik),
+con licenza SIL Open Font License; le licenze sono dentro l'app, in
+[`assets/licenses`](Cyberopoli/app/src/main/assets/licenses).
 
 ## Compilare e avviare
 
@@ -125,6 +149,7 @@ cd Cyberopoli
 ./gradlew testDebugUnitTest   # test di unità, ViewModel, repository e Compose sulla JVM
 ./gradlew lintDebug ktlintCheck detekt
 ./gradlew koverLogDebug       # copertura delle righe
+./gradlew recordRoborazziDebug   # ridisegna gli screenshot in app/src/test/screenshots
 ```
 
 | Controllo | Cosa copre |
@@ -132,7 +157,9 @@ cd Cyberopoli
 | **Test di unità** | Le regole del gioco (`GameRules`), i punteggi, il tabellone, i cataloghi di domande, il client LLM, la serializzazione dei modelli. |
 | **Test dei ViewModel** | Accesso, lobby e partita con repository finti, compresi turni, giri e blocchi. |
 | **Test dei repository** | Le query di partita, lobby e classifica contro un Supabase finto che risponde come PostgREST. |
-| **Test Compose** | Cambio password e cronologia partite, disegnati con Robolectric. |
+| **Test Compose** | Componenti, schermate e tabellone, disegnati con Robolectric. |
+| **Screenshot** | Ogni schermata in chiaro, in scuro e con il testo al 200%, registrata con Roborazzi. |
+| **Modelli AR** | I file `.glb` a confronto con il tabellone e i colori del gioco. |
 | **Lint, ktlint, detekt** | Lint di Android, formattazione e code smell; quelli già presenti per detekt sono elencati in `config/detekt/baseline.xml`. |
 | **Su dispositivo** | Quello che non si può automatizzare (AR, fotocamera, due telefoni): [`docs/manual-test-checklist.md`](docs/manual-test-checklist.md). |
 
@@ -163,14 +190,16 @@ settimanale quando una libreria ha una versione nuova.
 | `.../data/models/game/questions/` | Le 50 domande e i 40 eventi hacker |
 | `.../data/repositories/` | Accesso a Supabase, un repository per area, ognuno dietro un'interfaccia |
 | `.../data/services/LLMService.kt` | Client del server Ollama |
+| `.../ui/theme/`, `.../ui/components/` | Colori, caratteri, forme e componenti condivisi |
 | `.../ui/screens/` | Una cartella per schermata, con `view` e `viewmodel` |
 | `.../ui/screens/ar/` | Modalità AR |
 | `.../util/` | Dati di utilizzo, colori dei giocatori, avatar, date |
 | `Cyberopoli/app/src/main/assets/models/` | Modelli del tabellone e delle pedine per l'AR |
-| `Cyberopoli/app/src/test/` | Test; fake e dati di prova in `testing/` |
+| `Cyberopoli/app/src/test/` | Test; fake e dati di prova in `testing/`, screenshot in `screenshots/` |
 | `Cyberopoli/config/detekt/` | Configurazione e baseline di detekt |
 | `cyberopoli_model` | Modello Ollama per gli eventi hacker |
-| `docs/` | Logo, screenshot, schema del database (`Cyberopoli.ddl`), checklist dei test manuali |
+| `design/blender/` | Script che generano i modelli AR con Blender |
+| `docs/` | Logo, screenshot, documenti di design, schema del database (`Cyberopoli.ddl`), checklist dei test manuali |
 
 </details>
 
@@ -183,7 +212,8 @@ settimanale quando una libreria ha una versione nuova.
 | Quale casella sta dove | `BoardConfig.kt` |
 | Domande ed eventi | `questions/ChanceQuestions.kt`, `questions/HackerStatements.kt`, con i testi in `res/values/strings.xml` e `res/values-it/strings.xml` |
 | Il prompt mandato all'LLM | `generateDigitalWellBeingStatements()` in `GameRepository.kt` |
-| Colori e tema | `ui/theme/Color.kt`, `ui/theme/Theme.kt` |
+| Colori e tema | `ui/theme/`, seguendo [`docs/design/design-system.md`](docs/design/design-system.md) |
+| Il tabellone e le pedine AR | `design/blender/scripts/`, da rilanciare con Blender 5.3 |
 | Il progetto Supabase | `SupabaseModule.kt` |
 
 </details>
