@@ -77,7 +77,6 @@
     <string name="level">Livello</string>
     <string name="loading">Caricamento</string>
     <string name="turn_of">Turno di %1$s</string>
-    <string name="players_in_game">Giocatori in gioco</string>
     <string name="turn_pass">Passa il turno</string>
     <string name="manage">Gestisci</string>
     <string name="roll_dice">Lancia il dado</string>
@@ -687,4 +686,7 @@
     <string name="cell_start">Partenza</string>
     <string name="cell_published_content">Contenuto pubblicato</string>
     <string name="cell_with_players">%1$s, qui: %2$s</string>
+    <string name="player_status">%1$s, punti: %2$d</string>
+    <string name="player_status_turn">%1$s, punti: %2$d, è il suo turno</string>
+    <string name="close_ar">Chiudi AR</string>
 </resources>
