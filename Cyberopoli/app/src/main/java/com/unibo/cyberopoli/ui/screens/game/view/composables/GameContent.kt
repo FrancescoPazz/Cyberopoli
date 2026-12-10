@@ -1,5 +1,6 @@
 package com.unibo.cyberopoli.ui.screens.game.view.composables
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -129,11 +130,21 @@ private fun ArGame(
 ) {
     Box(modifier.fillMaxSize()) {
         ARBox(players = gameParams.players.value)
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalIconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.close_ar))
-            }
-            PlayerLegend(gameParams.players.value.orEmpty(), gameParams.game.value?.turn)
+        ArHeader(gameParams, onClose)
+    }
+}
+
+/** What sits above the camera: the way back to the 2D board, which is also what Back does there, and the players. */
+@Composable
+internal fun ArHeader(
+    gameParams: GameParams,
+    onClose: () -> Unit,
+) {
+    BackHandler(onBack = onClose)
+    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilledTonalIconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.close_ar))
         }
+        PlayerLegend(gameParams.players.value.orEmpty(), gameParams.game.value?.turn)
     }
 }
