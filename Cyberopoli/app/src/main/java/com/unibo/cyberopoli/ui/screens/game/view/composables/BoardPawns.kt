@@ -16,7 +16,7 @@ import com.unibo.cyberopoli.data.models.game.GamePlayer
 import com.unibo.cyberopoli.ui.components.PawnGlyph
 import com.unibo.cyberopoli.util.PlayerColorUtils
 
-private val Corners = listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)
+private val Places = listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd, Alignment.Center)
 
 // How much of the cell side a pawn takes.
 private const val CURRENT_PAWN = 0.40f
@@ -24,7 +24,7 @@ private const val OTHER_PAWN = 0.34f
 
 /**
  * The pawns, in a layer above the cells so they can hop from one to the next.
- * Each player keeps to the same corner, so a shared cell never hides anybody.
+ * Each player keeps to the same corner, the fifth to the middle, so a shared cell never hides anybody.
  */
 @Composable
 internal fun BoardPawns(
@@ -46,7 +46,7 @@ internal fun BoardPawns(
                         .offset { (positionOf(player) * side.toPx()).round() }
                         .size(side)
                         .padding(2.dp),
-                    contentAlignment = Corners[ids.indexOf(player.userId) % Corners.size],
+                    contentAlignment = Places[ids.indexOf(player.userId) % Places.size],
                 ) {
                     PawnGlyph(look.color, look.shape, Modifier.size(side * if (isCurrent) CURRENT_PAWN else OTHER_PAWN), isCurrent)
                 }
