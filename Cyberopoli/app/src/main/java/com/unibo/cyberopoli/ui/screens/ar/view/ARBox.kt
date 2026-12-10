@@ -14,9 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import com.google.ar.core.Anchor
 import com.google.ar.core.Config
 import com.google.ar.core.Frame
@@ -50,8 +49,8 @@ fun ARBox(players: List<GamePlayer>?) {
     val materialLoader = rememberMaterialLoader(engine)
 
     val boxColor = MaterialTheme.colorScheme.secondary
-    val density = LocalDensity.current
-    val configuration = LocalConfiguration.current
+    // Where the reticle is: the middle of the camera picture, which the bottom bar makes shorter than the screen.
+    var viewSize by remember { mutableStateOf(IntSize.Zero) }
 
     var currentFrame by remember { mutableStateOf<Frame?>(null) }
     var trackingFailure by remember { mutableStateOf<TrackingFailureReason?>(null) }
@@ -71,12 +70,8 @@ fun ARBox(players: List<GamePlayer>?) {
 
     fun placeBoardAtCenter() {
         val frame = currentFrame ?: return
-        val (centerX, centerY) =
-            with(density) {
-                configuration.screenWidthDp.dp.toPx() / 2f to configuration.screenHeightDp.dp.toPx() / 2f
-            }
         frame
-            .hitTest(centerX, centerY)
+            .hitTest(viewSize.width / 2f, viewSize.height / 2f)
             .firstOrNull { it.isValid(depthPoint = false, point = false) }
             ?.createAnchorOrNull()
             ?.let { anchor ->
@@ -95,7 +90,7 @@ fun ARBox(players: List<GamePlayer>?) {
             Log.d("ARBox", "Single tap detected on node: $node")
         })
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it }) {
         ARSceneView(
             modifier = Modifier.fillMaxSize(),
             engine = engine,
