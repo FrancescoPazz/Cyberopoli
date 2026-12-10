@@ -271,18 +271,18 @@ Sono casi che il design system implica ma che è facile non vedere. Ognuno ha un
 **File**
 
 - `ui/screens/game/view/composables/GameContent.kt`: barra in alto, tabellone, fila dei giocatori, barra delle azioni e alone di sfondo. `ScoreAndManageRow.kt` si elimina: i punti stanno nei chip dei giocatori e il bottone AR nella barra in alto.
-- `GameMap.kt`, `GameCell.kt`, `CellOccupants.kt` e `PlayerLegend.kt` nella stessa cartella, e il nuovo `Die.kt`.
-- `ui/components/AppBar.kt`: `TopBar` riceve `subtitle: String? = null` e `actions: @Composable RowScope.() -> Unit = {}`, per il codice della lobby e il bottone AR.
-- `ui/screens/ar/view/ARBox.kt`, solo la parte di interfaccia, e `ui/screens/ar/view/composables/Reticle.kt`.
+- `GameMap.kt`, `GameCell.kt` e `PlayerLegend.kt` nella stessa cartella; `CellOccupants.kt` diventa `BoardPawns.kt`. Sono nuovi `Die.kt`, `BoardFrame.kt` (cornice e lampadine) e `BoardMotion.kt` (le animazioni).
+- `ui/components/AppBar.kt`: `TopBar` riceve `subtitle: String? = null` e `actions: @Composable RowScope.() -> Unit = {}`, per il codice della lobby e il bottone AR. Il codice arriva alla partita con il nuovo `GameParams.lobbyCode`.
+- `ui/screens/ar/view/ARBox.kt`, solo la parte di interfaccia, `ui/screens/ar/view/composables/Reticle.kt` e il nuovo `ArControls.kt` nella stessa cartella.
 - `res/values/strings.xml` e `res/values-it/strings.xml`.
-- Nuovi test `game/MoveStepsTest.kt` e `ui/GameBoardTest.kt`; nuove immagini in `ScreenshotTest`.
+- Nuovi test `game/MoveStepsTest.kt`, `ui/GameBoardTest.kt`, `ui/BoardMotionTest.kt` e `ui/ArControlsTest.kt`; nuove immagini in `ScreenshotTest`.
 
 **Interfacce**
 
 - Il tabellone è una griglia 7 × 7 disegnata con `BoxWithConstraints`, con il lato della cella pari a un settimo del lato. Non è più una `LazyVerticalGrid`, perché il centro 3 × 3 è un'area unica per il dado. Le pedine stanno in uno strato sopra le caselle, così possono passare da una casella all'altra.
 - `internal fun stepsBetween(borderPath: List<Int>, from: Int, to: Int): List<Int>`, in `GameMap.kt`, restituisce le celle attraversate andando avanti lungo `borderPath` da `from` (esclusa) a `to` (inclusa), ricominciando dall'inizio quando il percorso finisce. Restituisce una lista vuota se `from == to`, e `listOf(to)` se la distanza supera 6 o se una delle due celle non è sul percorso: uno spostamento che non viene dal dado è un balzo solo.
-- La posizione disegnata di ogni pedina è stato della UI. Quando `cellPosition` cambia, la pedina percorre `stepsBetween` con un balzo `fastSpatialSpec` per casella, e le caselle attraversate prendono il bordo del percorso.
-- `fun Die(value: Int?, modifier: Modifier = Modifier)`: quando `value` cambia, il dado gira per circa 600 ms e atterra con `defaultSpatialSpec`; con `null` mostra la faccia senza punti.
+- La posizione disegnata di ogni pedina è stato della UI. Quando `cellPosition` cambia, la pedina percorre `stepsBetween` con un balzo per casella (l'ultimo con `fastSpatialSpec`, quelli prima da 150 ms), e le caselle attraversate prendono il bordo del percorso. Questo stato sta in `BoardMotion`, che `GameScreen` crea con `rememberBoardMotion`: va avanti anche in AR, quando il tabellone non si vede, così un dialog rimandato non resta mai bloccato.
+- `fun Die(value: Int?, modifier: Modifier = Modifier, spin: () -> Float)`: `spin` è quanto il dado ha girato, in quarti di giro, letto nella fase di disegno. Quando esce un numero `BoardMotion` lo fa girare per circa 600 ms e lo fa atterrare con `defaultSpatialSpec`; con `value` a `null` la faccia è senza punti.
 - `fun PlayerLegend(players: List<GamePlayer>, currentPlayerId: String?, modifier: Modifier = Modifier)`: la fila dei giocatori del design system, con il turno letto da `game.turn`.
 - Le animazioni continue, cioè le lampadine, leggono lo stato nella fase di disegno, dentro `drawBehind` o `Canvas`, così il tabellone non si ricompone a ogni passo.
 
@@ -295,10 +295,10 @@ Sono casi che il design system implica ma che è facile non vedere. Ognuno ha un
   - con una distanza di 7 si ottiene `[to]`;
   - con una cella fuori dal percorso si ottiene `[to]`.
 - [ ] Tabellone fermo: cornice, lampadine, caselle con zoccolo e facce per tema, centro con dado e scritte, pedine negli angoli. Ogni casella ha la descrizione per TalkBack tradotta (il nome dell'app o della categoria) al posto del titolo inglese di `BoardConfig`, e TalkBack legge le caselle nell'ordine del percorso (`traversalIndex`).
-- [ ] `GameBoardTest`: la scritta del turno è una live region (`SemanticsProperties.LiveRegion` vale `Polite`), e il chip di un giocatore ha una sola descrizione, per esempio “Ada, 120 punti, è il suo turno”.
-- [ ] Animazioni: dado, balzi, arrivo, lampadine che si rincorrono solo durante il tuo turno, cambio di turno. Il dialog della casella aspetta l'arrivo della pedina: `GameScreen` lo mostra quando l'animazione è finita, senza toccare il ViewModel.
+- [ ] `GameBoardTest`: la scritta del turno è una live region (`SemanticsProperties.LiveRegion` vale `Polite`), e il chip di un giocatore ha una sola descrizione, per esempio “Ada, punti: 120, è il suo turno”.
+- [ ] Animazioni: dado, balzi, arrivo, lampadine che si rincorrono solo durante il tuo turno, cambio di turno. Il dialog della casella aspetta l'arrivo della pedina: `GameScreen` lo mostra quando l'animazione è finita, senza toccare il ViewModel. Lo stesso vale per il dialog del dado, e intanto i bottoni in basso restano disattivati: prima il dialog li copriva subito, quindi non si poteva toccare “Spostati” troppo presto.
 - [ ] Fila dei giocatori, barra in alto, rimozione di `ScoreAndManageRow`.
-- [ ] Interfaccia AR: un messaggio tradotto per ogni `TrackingFailureReason`, il mirino in secondary al posto della croce rossa, “Posiziona il tabellone” come bottone pieno sopra la barra di sistema (senza `padding(bottom = 140.dp)`), e la descrizione “Chiudi AR” tradotta.
+- [ ] Interfaccia AR: un messaggio tradotto per ogni `TrackingFailureReason`, il mirino in secondary al posto della croce rossa, “Posiziona il tabellone” come bottone pieno sopra la barra di sistema (senza `padding(bottom = 140.dp)`), e la descrizione “Chiudi AR” tradotta. Il tabellone si posiziona dove punta il mirino: prima si usava il centro dello schermo, che sta più in basso perché la barra delle azioni accorcia l'inquadratura.
 - [ ] Immagini: la partita nelle tre varianti, il turno di un altro giocatore, due pedine sulla stessa casella, e due fotogrammi a metà animazione (il dado che gira e una pedina a metà percorso) presi con `mainClock.autoAdvance = false`. Sull'emulatore, una partita con “Rimuovi animazioni” attivo (`adb shell settings put global animator_duration_scale 0`). Controlli, PR.
 
 **Criteri di accettazione**
@@ -310,9 +310,9 @@ Sono casi che il design system implica ma che è facile non vedere. Ognuno ha un
 
 **Rischi**
 
-- Le molle non hanno una durata fissa, quindi sei balzi `fastSpatialSpec` potrebbero superare 1,5 s. Si misura sui fotogrammi e, se serve, si accorciano i balzi intermedi.
+- Le molle non hanno una durata fissa, quindi sei balzi `fastSpatialSpec` potrebbero superare 1,5 s. Misurato: con i balzi intermedi da 150 ms, sei caselle durano circa 1,2 s.
 - Rimandare il dialog alla fine dell'animazione non deve bloccarlo: se la pedina non si muove o le animazioni sono disattivate, il dialog compare subito.
-- L'interfaccia AR non si vede né in Robolectric né sull'emulatore, che non ha ARCore: la verifica si fa su un telefono.
+- La scena AR non si vede né in Robolectric né sull'emulatore, che non ha ARCore: i comandi sopra la fotocamera hanno i loro test, ma il mirino e il posizionamento del tabellone si verificano su un telefono.
 
 ## M5: modelli 3D
 
