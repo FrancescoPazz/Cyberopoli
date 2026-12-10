@@ -151,9 +151,8 @@
     <string name="games_played">Partite giocate</string>
     <string name="best_score">Punteggio Migliore</string>
     <string name="average_score">Punteggio Medio</string>
-    <string name="logout_confirm">Conferma disconnessione?</string>
-    <string name="logout_desc">Sei sicuro di voler effettuare la disconnessione?</string>
-    <string name="confirm">Conferma</string>
+    <string name="logout_confirm">Vuoi uscire?</string>
+    <string name="logout_desc">Puoi accedere di nuovo quando vuoi giocare.</string>
     <string name="cancel">Annulla</string>
     <string name="validation_failed">Inserisci email e password.</string>
     <string name="invalid_credentials">Email o password sbagliate. Controllale e riprova.</string>
@@ -166,9 +165,9 @@
     <string name="you_lose">Hai perso!</string>
     <string name="better_luck_next_time">Hai perso la partita! Riprova la prossima volta!</string>
     <string name="lobby_already_started">La lobby è già iniziata. Riportando alla Home…</string>
-    <string name="choose_language">Scegli la lingua</string>
-    <string name="choose_language_confirm">Conferma del cambio lingua</string>
-    <string name="choose_language_confirm_desc">Cambio della lingua avvenuto correttamente</string>
+    <string name="choose_language">Lingua</string>
+    <string name="choose_language_confirm">Lingua cambiata</string>
+    <string name="choose_language_confirm_desc">Ora Cyberopoli è in italiano.</string>
     <string name="italian">Italiano</string>
     <string name="english">Inglese</string>
     <string name="load_all">Mostra tutte</string>
@@ -643,23 +642,23 @@
     <string name="chance_question_option_50_3">Usarlo appena svegli senza limiti</string>
     <string name="chance_question_option_50_4">Controllarlo ogni pochi secondi</string>
 
-    <string name="instruction_game_title">🎮 Istruzioni di gioco - Cyberopoli</string>
+    <string name="instruction_game_title">Benvenuto in Cyberopoli</string>
     <string name="instruction_game_description">Benvenuto in Cyberopoli, il gioco strategico ispirato a Monopoly ma ambientato nel mondo digitale e dei social network!\nAccedi come utente o gioca come ospite per divertirti in partite dinamiche e competitive.</string>
-    <string name="instruction_access_title">👥 Accesso al gioco</string>
+    <string name="instruction_access_title">Accesso al gioco</string>
     <string name="instruction_access_description">Utenti registrati:\n\nAccedi alla tua homepage per visualizzare:\n- Classifica globale\n- Storico partite\n- Statistiche di gioco\n\nOspiti:\n\nAccedi a una partita scansionando un codice QR fornito dall\'host della lobby.\n\nNon avrai accesso alla classifica o ai progressi salvati.</string>
-    <string name="instruction_lobby_title">🏁 Lobby di gioco</string>
+    <string name="instruction_lobby_title">Lobby di gioco</string>
     <string name="instruction_lobby_description">Dopo l’accesso, entrerai nella lobby, dove potrai vedere gli altri partecipanti.\n\nQuando tutti sono pronti, la partita inizia con la visuale dall’alto della mappa, divisa in caselle.</string>
-    <string name="instruction_play_title">🎲 Come si gioca</string>
+    <string name="instruction_play_title">Come si gioca</string>
     <string name="instruction_play_description">I turni sono a rotazione.\n\nNel tuo turno:\n1. Lancia i dadi virtuali.\n2. Muovi la tua pedina sul tabellone.\n3. In base alla casella in cui atterri, succederà qualcosa.</string>
-    <string name="instruction_tile_title">🧩 Tipi di caselle</string>
+    <string name="instruction_tile_title">Tipi di caselle</string>
     <string name="instruction_tile_description">Social Network:\n- Puoi registrarti al social (come acquistare una proprietà).\n- Più giocatori possono registrarsi allo stesso social.\n- Quando torni su un social dove sei registrato:\n  • Puoi pubblicare un contenuto (come piazzare una casa).\n  • Solo una persona per volta può avere un contenuto attivo.\n  • I contenuti durano un turno, poi vengono rimossi automaticamente.\n\nImprevisti:\n- Eventi negativi che ti fanno perdere punti.\n  Es.: account hackerato, commenti negativi, shadow ban…\n\nProbabilità (Quiz):\n- Ti viene posto un quiz o scenario legato al mondo digitale.\n- In base alla risposta:\n  • Guadagni punti\n  • Perdi punti</string>
-    <string name="instruction_goal_title">🏆 Obiettivo del gioco</string>
+    <string name="instruction_goal_title">Obiettivo del gioco</string>
     <string name="instruction_goal_description">Accumulare il punteggio più alto entro il termine della partita (numero di turni prestabilito).\n\nI punti si ottengono:\n- Quando altri giocatori atterrano su di una casella dove hai pubblicato un contenuto.\n- Rispondendo bene ai quiz di Probabilità.\n\nI punti si perdono con:\n- Imprevisti.\n- Errori nei quiz.</string>
-    <string name="instruction_end_title">📊 Fine partita e Classifica</string>
+    <string name="instruction_end_title">Fine partita e classifica</string>
     <string name="instruction_end_description">Alla fine dei turni:\n- Gli utenti registrati potranno vedere la partita nello storico con il relativo punteggio.\n- Gli utenti registrati vedranno il punteggio nella classifica globale.</string>
-    <string name="instruction_account_title">🔐 Vantaggi dell’account registrato</string>
+    <string name="instruction_account_title">Vantaggi dell’account registrato</string>
     <string name="instruction_account_description">Accesso a:\n- Classifica generale\n- Cronologia partite\n- Avere una visione personalizzata sui dati del Digital Wellbeing</string>
-    <string name="instruction_tips_title">📱 Suggerimenti</string>
+    <string name="instruction_tips_title">Suggerimenti</string>
     <string name="instruction_tips_description">Pianifica le tue registrazioni: social attivi = punti strategici.\n\nOcchio agli altri giocatori: non puoi postare dove c\'è già un contenuto attivo!\n\nRispondi con attenzione ai quiz: ogni risposta fa la differenza!</string>
     <string name="game_instructions">Istruzioni di gioco</string>
     <string name="google_sign_in">Accedi con Google</string>
@@ -682,4 +681,5 @@
     <string name="change_profile_failed_desc">Controlla la connessione e riprova.</string>
     <string name="change_password_success_desc">Usa quella nuova al prossimo accesso.</string>
     <string name="change_password_failed_desc">Controlla la password attuale e la connessione, poi riprova.</string>
+    <string name="page_of">Pagina %1$d/%2$d</string>
 </resources>
