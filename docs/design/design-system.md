@@ -337,7 +337,7 @@ Tutti a pillola, alti almeno 48 dp, con 24 dp di padding orizzontale: 16 dp se h
 
 ### Fila dei giocatori
 
-- **Chip:** uno per giocatore, fino a quattro, tutti della stessa larghezza. Forma medium, surfaceContainerHigh, bordo 2 dp outlineVariant. Il giocatore di turno ha primaryContainer e un bordo 2 dp primary.
+- **Chip:** uno per giocatore, fino a cinque in una fila sola, tutti della stessa larghezza. Forma medium, surfaceContainerHigh, bordo 2 dp outlineVariant. Il giocatore di turno ha primaryContainer e un bordo 2 dp primary.
 - **Contenuto:** avatar tondo da 40 dp con la pedina da 20 dp in basso a destra; nome in labelLarge, punti in labelMedium con cifre tabellari.
 - **Testo ingrandito:** dal 130% i chip sono due per riga, con l'avatar accanto al nome e ai punti.
 - **TalkBack:** una sola descrizione per chip, per esempio “Ada, punti: 120, è il suo turno”.
