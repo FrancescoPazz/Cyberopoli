@@ -30,7 +30,7 @@ Da ripetere su un dispositivo reale prima di ogni release. Copre ciò che i test
 - [ ] "Posiziona tabellone" su una superficie piana
 - [ ] Le pedine si spostano a ogni mossa senza che il tabellone si muova
 - [ ] Spostamento/rotazione/scala del tabellone con le dita, riquadro trasparente durante il movimento e pedine che seguono il tabellone
-- [ ] Indietro in AR riporta al tabellone 2D; dal tabellone 2D fa uscire dalla partita
+- [ ] Indietro in AR riporta al tabellone 2D; dal tabellone 2D chiede conferma prima di uscire dalla partita
 - [ ] Uscita e rientro dalla modalità AR
 
 ## Grafica

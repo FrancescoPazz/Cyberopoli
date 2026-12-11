@@ -43,13 +43,14 @@ internal fun GameContent(
     navController: NavHostController,
     gameParams: GameParams,
     motion: BoardMotion,
+    onLeave: (leave: () -> Unit) -> Unit,
 ) {
     var isArMode by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = Modifier.primaryHalo(MaterialTheme.colorScheme),
         topBar = {
-            if (!isArMode) GameTopBar(navController, gameParams, onArMode = { isArMode = it })
+            if (!isArMode) GameTopBar(navController, gameParams, onLeave, onArMode = { isArMode = it })
         },
         bottomBar = {
             GameBottomBar(
@@ -72,6 +73,7 @@ internal fun GameContent(
 private fun GameTopBar(
     navController: NavHostController,
     gameParams: GameParams,
+    onLeave: (leave: () -> Unit) -> Unit,
     onArMode: (Boolean) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -93,10 +95,12 @@ private fun GameTopBar(
             }
         },
         onBackPressed = {
-            gameParams.resetGame()
-            gameParams.leaveLobby(gameParams.user.value!!)
-            navController.navigateUp()
-            navController.navigateUp()
+            onLeave {
+                gameParams.resetGame()
+                gameParams.leaveLobby(gameParams.user.value!!)
+                navController.navigateUp()
+                navController.navigateUp()
+            }
         },
     )
 }
