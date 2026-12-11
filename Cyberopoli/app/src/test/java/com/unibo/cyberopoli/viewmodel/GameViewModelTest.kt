@@ -6,6 +6,7 @@ import com.unibo.cyberopoli.data.models.game.GameEvent
 import com.unibo.cyberopoli.data.models.game.GameTypeCell
 import com.unibo.cyberopoli.data.models.game.PERIMETER_CELLS
 import com.unibo.cyberopoli.data.models.game.PERIMETER_PATH
+import com.unibo.cyberopoli.data.models.game.cellAt
 import com.unibo.cyberopoli.data.models.lobby.LobbyStatus
 import com.unibo.cyberopoli.testing.CREATED_AT
 import com.unibo.cyberopoli.testing.FakeGameRepository
@@ -158,6 +159,21 @@ class GameViewModelTest {
             val event = landOnAndPickTheOtherPlayer(GameTypeCell.BLOCK_CONTENT)
             assertEquals(GameTypeCell.BLOCK_CONTENT, event.eventType)
             assertEquals("other", event.recipientUserId)
+        }
+
+    @Test
+    fun subscribingCostsWhatTheMatchSays() =
+        runTest(main.dispatcher) {
+            val viewModel = GameViewModel(lobbies, games, rollDie = { 1 })
+            games.start(player("me", PERIMETER_PATH[0]))
+            viewModel.rollDice()
+            viewModel.movePlayer()
+            advanceUntilIdle()
+            val subscribe = viewModel.actionsPermitted.value.single { it.id == "subscribe" }
+            subscribe.action()
+
+            val dialog = viewModel.dialog.value as GameDialogData.SubscribeChoice
+            assertEquals(cellAt(PERIMETER_PATH[1], GAME_ID)?.value, dialog.cost)
         }
 
     @Test
