@@ -1,5 +1,5 @@
 -- Row level security tests (pgTAP). Run against a local stack with the production schema plus
--- docs/db/2026-12-04-rls-*.sql applied:  supabase test db
+-- docs/db/2026-12-11-rls-paper-version.sql and 2026-12-11-rls-close-anon.sql applied:  supabase test db
 -- Four users: A (registered, host), B (registered, member), G (guest, member), O (signed in, outsider).
 begin;
 select plan(36);
@@ -64,7 +64,7 @@ select set_config('request.jwt.claims', json_build_object('sub', :A, 'role', 'au
 select is((select count(*)::int from public.users where id in (:A, :B, :G, :O)), 4, 'signed-in users read every profile');
 select is((select count(*)::int from public.lobbies where id in (:L, :L2, :L3)), 3, 'signed-in users read every lobby');
 select is((select count(*)::int from public.lobby_members where lobby_id = :L), 3, 'members see the members of their lobby');
-select is((select count(*)::int from public.lobby_members where lobby_id = :L2), 0, 'nobody sees the members of other lobbies');
+select is((select count(*)::int from public.lobby_members where lobby_id = :L2), 1, 'and those of other lobbies');
 select is((select count(*)::int from public.game_events), 1, 'members see the events of their match');
 
 update public.users set username = 'hacked' where id = :B;
@@ -101,7 +101,7 @@ select set_config('request.jwt.claims', json_build_object('sub', :B, 'role', 'au
 delete from public.game_assets where owner_id = :B;
 delete from public.lobby_members where lobby_id = :L and user_id = :B;
 select is((select count(*)::int from public.game_assets), 0, 'owners can remove their content');
-select is((select count(*)::int from public.lobby_members where lobby_id = :L), 0, 'after leaving you no longer see the lobby''s members');
+select is((select count(*)::int from public.lobby_members where lobby_id = :L), 2, 'after leaving you still see who is in the lobby');
 select is((select count(*)::int from public.v_games_history where user_id = :B), 1, 'a finished match stays in your history after leaving');
 select is((select count(*)::int from public.game_players where user_id = :A), 0, 'after leaving you no longer see the other players');
 reset role;
