@@ -3,6 +3,9 @@ package com.unibo.cyberopoli.ui.screens.game.view
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import com.unibo.cyberopoli.R
@@ -48,16 +51,22 @@ fun GameScreen(
 
     GameStarterEffect(gameParams)
 
+    val isPlaying = game != null && players != null && player != null
+    var leave by remember { mutableStateOf<(() -> Unit)?>(null) }
+
     BackHandler {
-        gameParams.resetGame()
-        gameParams.leaveLobby(user!!)
-        navController.navigate(CyberopoliRoute.Home) {
-            launchSingleTop = true
-            restoreState = true
+        val leaveForHome = {
+            gameParams.resetGame()
+            gameParams.leaveLobby(user!!)
+            navController.navigate(CyberopoliRoute.Home) {
+                launchSingleTop = true
+                restoreState = true
+            }
         }
+        if (isPlaying) leave = leaveForHome else leaveForHome()
     }
 
-    if (game == null || players == null || player == null) {
+    if (!isPlaying) {
         if (gameParams.gameOver.value) {
             gameParams.refreshUserData()
             val hasWon = player?.winner ?: false
@@ -90,8 +99,11 @@ fun GameScreen(
             navController = navController,
             gameParams = gameParams,
             motion = motion,
+            onLeave = { leave = it },
         )
     }
+
+    leave?.takeIf { isPlaying }?.let { LeaveDialog(onLeave = it, onStay = { leave = null }) }
 
     // What the roll or the cell has to say comes once the die has landed and the pawn has arrived.
     if (isLoadingQuestion && !motion.isMoving) {
@@ -215,6 +227,23 @@ fun GameScreen(
             )
         }
     }
+}
+
+@Composable
+private fun LeaveDialog(
+    onLeave: () -> Unit,
+    onStay: () -> Unit,
+) {
+    GameDialog(
+        title = stringResource(R.string.leave_match_title),
+        message = stringResource(R.string.leave_match_message),
+        options = listOf(stringResource(R.string.stay), stringResource(R.string.exit)),
+        onOptionSelected = { index ->
+            onStay()
+            if (index == 1) onLeave()
+        },
+        onDismiss = onStay,
+    )
 }
 
 // Questions list their answers one per row; the other dialogs are a choice.

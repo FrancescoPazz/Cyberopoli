@@ -654,6 +654,9 @@
     <string name="player_status">%1$s, points: %2$d</string>
     <string name="player_status_turn">%1$s, points: %2$d, their turn</string>
     <string name="close_ar">Close AR</string>
+    <string name="leave_match_title">Leave the match?</string>
+    <string name="leave_match_message">You won\'t be able to come back in.</string>
+    <string name="stay">Stay</string>
     <string name="ar_too_dark">It is too dark: turn on a light.</string>
     <string name="ar_too_fast">Move the phone more slowly.</string>
     <string name="ar_too_plain">Point the camera at a surface with more detail, such as a wooden table or a rug.</string>
