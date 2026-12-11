@@ -46,5 +46,6 @@ Da ripetere su un dispositivo reale prima di ogni release. Copre ciò che i test
 - [ ] Cambio lingua: testo aggiornato subito e dopo il riavvio dell'app
 - [ ] Tema chiaro/scuro/sistema
 - [ ] Tablet o pieghevole: layout leggibile anche in orizzontale
+- [ ] Barre di sistema visibili su ogni schermata: il gesto "indietro" funziona al primo colpo, e orologio e batteria si leggono anche con il tema dell'app diverso da quello del telefono
 - [ ] Gesto "indietro" predittivo su Android 16
 - [ ] Cronologia partite: date nell'ora locale, ordine dalla più recente

@@ -402,7 +402,6 @@ Sono casi che il design system implica ma che è facile non vedere. Ognuno ha un
 
 Sono cose notate nell'audit che il design system non copre. Restano come sono, salvo decisione diversa:
 
-- la modalità immersiva su tutte le schermate, che nasconde le barre di sistema anche nei moduli;
 - le regole del gioco in un dialog di nove pagine invece che in una schermata;
 - la torcia nella scansione e la condivisione del codice della lobby;
 - l'orientamento orizzontale e i tablet.

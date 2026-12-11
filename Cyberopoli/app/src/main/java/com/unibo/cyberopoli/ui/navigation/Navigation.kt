@@ -39,6 +39,7 @@ import com.unibo.cyberopoli.ui.screens.settings.view.SettingScreen
 import com.unibo.cyberopoli.ui.screens.settings.viewmodel.SettingsParams
 import com.unibo.cyberopoli.ui.screens.settings.viewmodel.SettingsViewModel
 import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
+import com.unibo.cyberopoli.ui.theme.SystemBars
 import org.koin.androidx.compose.koinViewModel
 import java.util.UUID
 
@@ -57,14 +58,15 @@ fun CyberopoliNavGraph(navController: NavHostController) {
     val themeState by settingsViewModel.state.collectAsStateWithLifecycle()
     val navigationState = rememberSaveableStateHolder()
 
-    CyberopoliTheme(
-        darkTheme =
-            when (themeState.theme) {
-                Theme.Light -> false
-                Theme.Dark -> true
-                Theme.System -> isSystemInDarkTheme()
-            },
-    ) {
+    val darkTheme =
+        when (themeState.theme) {
+            Theme.Light -> false
+            Theme.Dark -> true
+            Theme.System -> isSystemInDarkTheme()
+        }
+
+    SystemBars(darkTheme)
+    CyberopoliTheme(darkTheme) {
         if (authState.value == AuthState.Loading) {
             LoadingScreen()
             return@CyberopoliTheme
