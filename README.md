@@ -129,18 +129,25 @@ this week to compute your starting points and to write the hacker events. Nothin
 
 ## LLM server
 
-At the start of a match the app sends a summary of your usage (top apps, weekly hours, sessions, unlocks) to an
-[Ollama](https://ollama.com) server and gets back up to five hacker events written for you. The model is in
-[`cyberopoli_model`](cyberopoli_model): Llama 3 with a system prompt that asks for short, ironic penalties as JSON.
+The LLM server is optional. At the start of a match the app sends a summary of your usage (top apps, weekly hours,
+sessions, unlocks) to an [Ollama](https://ollama.com) server and gets back up to five hacker events written for you. The
+model is in [`cyberopoli_model`](cyberopoli_model): Llama 3 with a system prompt that asks for short, ironic penalties
+as JSON.
 
 ```bash
 ollama create cyberopoli_model -f cyberopoli_model
 ollama serve                  # listens on port 11434 by default
 ```
 
-The server address is `baseUrl` in [`LLMService.kt`](Cyberopoli/app/src/main/java/com/unibo/cyberopoli/data/services/LLMService.kt).
-It is plain HTTP, which is why the manifest allows cleartext traffic. If the server can't be reached, the match uses
-only the built-in events.
+Then put the server's address in `Cyberopoli/local.properties`, which stays out of git, and build the app again:
+
+```properties
+llm.url=http://192.168.1.10:11434
+```
+
+Without that line the app sends nothing and the match uses only the built-in events, as it does when the server can't
+be reached. With an `http://` address the usage data travels unencrypted, so use one only on your own network; anywhere
+else the server needs `https://`.
 
 ## Development
 
@@ -225,7 +232,7 @@ when a library has a new version.
 
 Your starting points depend on how much you used the phone in the last week, and the hacker events written by the LLM
 quote your most used apps. The app reads only usage times, sessions and unlocks, and sends that summary only to the LLM
-server. Without the permission you can't join a match.
+server, if you set one up. Without the permission you can't join a match.
 
 </details>
 
@@ -240,8 +247,8 @@ time). Move the phone slowly over a table until the surface is detected, then pr
 <details>
 <summary><b>The hacker events are always the same ones.</b></summary>
 
-The LLM server didn't answer, so the match uses only the 40 built-in events. Check that the server in `LLMService.kt`
-is running and reachable from the phone.
+No [LLM server](#llm-server) is set up, or it didn't answer, so the match uses only the 40 built-in events. Check that
+`llm.url` is in `local.properties` and that the server is running and reachable from the phone.
 
 </details>
 

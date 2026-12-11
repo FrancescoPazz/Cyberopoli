@@ -40,7 +40,7 @@ val appModule =
         viewModel { GameViewModel(get(), get()) }
 
         single<IUsageStatsHelper> { UsageStatsHelper(get()) }
-        single { LLMService() }
+        single { LLMService(BuildConfig.LLM_URL) }
 
         single<IAuthRepository> { AuthRepository(get()) }
         single<ISettingsRepository> { SettingsRepository(get()) }

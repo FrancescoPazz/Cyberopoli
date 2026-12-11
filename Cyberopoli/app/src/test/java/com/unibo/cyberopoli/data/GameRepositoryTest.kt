@@ -25,9 +25,9 @@ class GameRepositoryTest {
     private var llmCalls = 0
     private var llmAnswer = """{"response":"[]"}"""
 
-    private val llm =
+    private fun llm(address: String = "http://llm.test") =
         LLMService(
-            baseUrl = "http://llm.test",
+            baseUrl = address,
             engine =
                 MockEngine {
                     llmCalls++
@@ -36,7 +36,7 @@ class GameRepositoryTest {
         )
 
     // Realtime subscriptions cannot connect in tests: let them fail quietly in their own scope.
-    private fun TestScope.repository() =
+    private fun TestScope.repository(llm: LLMService = llm()) =
         GameRepository(
             supabase.client,
             llm,
@@ -51,6 +51,13 @@ class GameRepositoryTest {
         runTest {
             usage.permission = false
             assertTrue(repository().generateDigitalWellBeingStatements().isEmpty())
+            assertEquals(0, llmCalls)
+        }
+
+    @Test
+    fun withoutAnLlmAddressTheUsageDataStaysOnThePhone() =
+        runTest {
+            assertTrue(repository(llm(address = "")).generateDigitalWellBeingStatements().isEmpty())
             assertEquals(0, llmCalls)
         }
 

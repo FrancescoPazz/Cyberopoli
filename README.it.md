@@ -129,18 +129,25 @@ quanto hai usato le app in settimana, per calcolare i punti di partenza e scrive
 
 ## Server LLM
 
-All'inizio di una partita l'app manda un riepilogo del tuo utilizzo (app più usate, ore settimanali, sessioni,
-sblocchi) a un server [Ollama](https://ollama.com) e riceve fino a cinque eventi hacker scritti per te. Il modello è in
-[`cyberopoli_model`](cyberopoli_model): Llama 3 con un prompt di sistema che chiede penalità brevi e ironiche in JSON.
+Il server LLM è facoltativo. All'inizio di una partita l'app manda un riepilogo del tuo utilizzo (app più usate, ore
+settimanali, sessioni, sblocchi) a un server [Ollama](https://ollama.com) e riceve fino a cinque eventi hacker scritti
+per te. Il modello è in [`cyberopoli_model`](cyberopoli_model): Llama 3 con un prompt di sistema che chiede penalità
+brevi e ironiche in JSON.
 
 ```bash
 ollama create cyberopoli_model -f cyberopoli_model
 ollama serve                  # di default ascolta sulla porta 11434
 ```
 
-L'indirizzo del server è `baseUrl` in [`LLMService.kt`](Cyberopoli/app/src/main/java/com/unibo/cyberopoli/data/services/LLMService.kt).
-È HTTP semplice, ed è per questo che il manifest permette il traffico in chiaro. Se il server non risponde, la partita
-usa solo gli eventi già presenti nell'app.
+Poi scrivi l'indirizzo del server in `Cyberopoli/local.properties`, che resta fuori da git, e ricompila l'app:
+
+```properties
+llm.url=http://192.168.1.10:11434
+```
+
+Senza quella riga l'app non manda nulla e la partita usa solo gli eventi già presenti, come quando il server non
+risponde. Con un indirizzo `http://` i dati d'uso viaggiano non cifrati: usalo solo nella tua rete, altrove il server
+deve avere `https://`.
 
 ## Sviluppo
 
@@ -225,7 +232,7 @@ settimanale quando una libreria ha una versione nuova.
 
 I punti di partenza dipendono da quanto hai usato il telefono nell'ultima settimana, e gli eventi hacker scritti
 dall'LLM citano le app che usi di più. L'app legge solo tempi di utilizzo, sessioni e sblocchi, e manda quel riepilogo
-solo al server LLM. Senza il permesso non puoi entrare in una partita.
+solo al server LLM, se ne configuri uno. Senza il permesso non puoi entrare in una partita.
 
 </details>
 
@@ -241,8 +248,8 @@ volta). Muovi lentamente il telefono sopra un tavolo finché la superficie viene
 <details>
 <summary><b>Gli eventi hacker sono sempre gli stessi.</b></summary>
 
-Il server LLM non ha risposto, quindi la partita usa solo i 40 eventi già presenti. Controlla che il server indicato in
-`LLMService.kt` sia acceso e raggiungibile dal telefono.
+Non c'è un [server LLM](#server-llm) configurato, o non ha risposto, quindi la partita usa solo i 40 eventi già presenti.
+Controlla che `llm.url` sia in `local.properties` e che il server sia acceso e raggiungibile dal telefono.
 
 </details>
 
