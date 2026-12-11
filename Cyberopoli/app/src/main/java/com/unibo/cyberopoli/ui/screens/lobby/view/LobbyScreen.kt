@@ -12,7 +12,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.unibo.cyberopoli.R
@@ -32,7 +32,7 @@ fun LobbyScreen(
     navController: NavHostController,
     lobbyParams: LobbyParams,
 ) {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val user = lobbyParams.user.value
 
     if (user == null) {
@@ -64,7 +64,7 @@ fun LobbyScreen(
 
     Scaffold(
         topBar = {
-            TopBar(navController) {
+            TopBar(navController, showSettings = lobbyParams.isGuest) {
                 lobbyParams.leaveLobby(user)
                 navController.popBackStack()
             }
@@ -72,7 +72,7 @@ fun LobbyScreen(
         bottomBar = {
             if (!lobbyParams.isGuest) BottomBar(navController)
         },
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = MaterialTheme.colorScheme.surface,
     ) { paddingValues ->
         Box(
             modifier =
@@ -83,11 +83,12 @@ fun LobbyScreen(
             contentAlignment = Alignment.Center,
         ) {
             if (lobbyParams.lobbyAlreadyStarted.value) {
-                Toast.makeText(
-                    navController.context,
-                    context.getString(R.string.lobby_already_started),
-                    Toast.LENGTH_SHORT,
-                ).show()
+                Toast
+                    .makeText(
+                        navController.context,
+                        resources.getString(R.string.lobby_already_started),
+                        Toast.LENGTH_SHORT,
+                    ).show()
                 navController.navigate(CyberopoliRoute.Home) {
                     launchSingleTop = true
                     restoreState = true

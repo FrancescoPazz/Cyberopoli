@@ -1,3 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Light surface in ui/theme/Color.kt. -->
+    <color name="window_background">#FBF8FF</color>
+    <!-- Dark primaryContainer in ui/theme/Color.kt. -->
+    <color name="ic_launcher_background">#8C0055</color>
 </resources>

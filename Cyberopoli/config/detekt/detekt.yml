@@ -1,0 +1,27 @@
+# Overrides on top of detekt's default config, tuned for Jetpack Compose.
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+
+complexity:
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
+  # The question catalogues are plain data lists, not logic.
+  LongMethod:
+    excludes: ['**/data/models/game/questions/**']
+
+performance:
+  # Compose's stringResource(id, vararg args) can only receive a list through the spread operator.
+  SpreadOperator:
+    active: false
+
+style:
+  # Same limit ktlint enforces.
+  MaxLineLength:
+    maxLineLength: 140
+  ReturnCount:
+    excludeGuardClauses: true
+  MagicNumber:
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreLocalVariableDeclaration: true

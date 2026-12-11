@@ -9,15 +9,18 @@ import com.unibo.cyberopoli.data.models.auth.User
 import com.unibo.cyberopoli.data.models.lobby.Lobby
 import com.unibo.cyberopoli.data.models.lobby.LobbyMember
 import com.unibo.cyberopoli.data.models.lobby.LobbyResponse
-import com.unibo.cyberopoli.data.repositories.lobby.LobbyRepository
+import com.unibo.cyberopoli.data.repositories.lobby.ILobbyRepository
+import com.unibo.cyberopoli.util.logErrors
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class LobbyViewModel(
-    private val lobbyRepository: LobbyRepository,
+    private val lobbyRepository: ILobbyRepository,
 ) : ViewModel() {
+    private val errors = logErrors("LobbyViewModel")
+
     val lobbyState: StateFlow<Lobby?> = lobbyRepository.currentLobby
     val membersState: StateFlow<List<LobbyMember>> = lobbyRepository.currentLobbyMembers
 
@@ -29,15 +32,13 @@ class LobbyViewModel(
             currentMembers.all { it.isReady }
         }
 
-    fun isHost(user: User?): Boolean {
-        return lobbyState.value?.hostId == user?.id
-    }
+    fun isHost(user: User?): Boolean = lobbyState.value?.hostId == user?.id
 
     fun startLobbyFlow(
         lobbyId: String,
         user: User,
     ) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             try {
                 val response = lobbyRepository.createOrGetLobby(lobbyId, user)
                 if (response is LobbyResponse.AlreadyStarted) {
@@ -57,13 +58,12 @@ class LobbyViewModel(
                 )
             } catch (e: Exception) {
                 Log.e("LobbyViewModel", "Error starting lobby flow", e)
-                throw e
             }
         }
     }
 
     fun toggleReady(user: User?) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             if (user == null || lobbyState.value == null) {
                 Log.w("LobbyViewModel", "toggleReady: User or Lobby is null")
                 return@launch
@@ -74,7 +74,6 @@ class LobbyViewModel(
                 lobbyRepository.toggleReady(newReady)
             } catch (e: Exception) {
                 Log.e("LobbyViewModel", "Error toggling ready", e)
-                throw e
             }
         }
     }
@@ -83,7 +82,7 @@ class LobbyViewModel(
         user: User?,
         inApp: Boolean,
     ) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             if (user == null || lobbyState.value == null) {
                 Log.w("LobbyViewModel", "setInApp: User or Lobby is null")
                 return@launch
@@ -92,13 +91,12 @@ class LobbyViewModel(
                 lobbyRepository.setInApp(inApp)
             } catch (e: Exception) {
                 Log.e("LobbyViewModel", "Error setting in-app status", e)
-                throw e
             }
         }
     }
 
     fun leaveLobby(user: User?) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             if (user == null || lobbyState.value == null) {
                 Log.w("LobbyViewModel", "leaveLobby: User or Lobby is null")
                 return@launch
@@ -108,7 +106,6 @@ class LobbyViewModel(
                 lobbyRepository.leaveLobby(isCurrentUserHost)
             } catch (e: Exception) {
                 Log.e("LobbyViewModel", "Error leaving lobby", e)
-                throw e
             }
         }
     }
