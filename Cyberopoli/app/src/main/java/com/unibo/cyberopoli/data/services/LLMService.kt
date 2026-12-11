@@ -23,7 +23,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 class LLMService(
-    private val baseUrl: String = "http://81.57.105.89:9080",
+    private val baseUrl: String,
     engine: HttpClientEngine = OkHttp.create(),
 ) {
     private val client =
@@ -59,6 +59,8 @@ class LLMService(
         prompt: String,
         stream: Boolean = false,
     ): String {
+        // The prompt holds the player's usage data: without a server to send it to, it stays on the phone.
+        check(baseUrl.isNotBlank()) { "No LLM server: llm.url is not set in local.properties" }
         val url = "$baseUrl/api/generate"
         val response =
             client.post(url) {

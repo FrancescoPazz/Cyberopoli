@@ -16,7 +16,7 @@ Da ripetere su un dispositivo reale prima di ogni release. Copre ciò che i test
 - [ ] "Pronto" su entrambi e avvio partita
 - [ ] Ogni giocatore ha lo stesso colore su entrambi i telefoni (legenda, pedine, AR)
 - [ ] Turni alternati, dado, spostamento, passaggio dal via (+10 punti)
-- [ ] Imprevisti generati dall'LLM (richiede permesso statistiche d'uso e server LLM attivo)
+- [ ] Imprevisti generati dall'LLM (richiede permesso statistiche d'uso, `llm.url` in `local.properties` e server LLM attivo)
 - [ ] Blocco di un giocatore: salta il turno successivo
 - [ ] Fine partita al round 5, punteggi salvati nel profilo
 - [ ] Uscita dalla lobby: l'altro giocatore diventa host

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -7,6 +9,18 @@ plugins {
     alias(libs.plugins.kover)
     alias(libs.plugins.roborazzi)
 }
+
+// The optional LLM server (see the README): without it, the app sends no usage data anywhere.
+val llmUrl: String =
+    Properties()
+        .apply {
+            rootProject
+                .file("local.properties")
+                .takeIf { it.exists() }
+                ?.reader()
+                ?.use { load(it) }
+        }.getProperty("llm.url", "")
+        .trim()
 
 android {
     namespace = "com.unibo.cyberopoli"
@@ -22,6 +36,8 @@ android {
         versionName = "1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "LLM_URL", "\"$llmUrl\"")
+        manifestPlaceholders["usesCleartext"] = llmUrl.startsWith("http://").toString()
     }
 
     buildTypes {
