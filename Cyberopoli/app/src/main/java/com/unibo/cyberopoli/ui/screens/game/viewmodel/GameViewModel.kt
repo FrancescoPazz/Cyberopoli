@@ -22,6 +22,7 @@ import com.unibo.cyberopoli.data.models.game.MAX_PUBLICATION_COST
 import com.unibo.cyberopoli.data.models.game.MIN_PUBLICATION_COST
 import com.unibo.cyberopoli.data.models.game.PERIMETER_CELLS
 import com.unibo.cyberopoli.data.models.game.ROUND_COMPLETION_POINTS
+import com.unibo.cyberopoli.data.models.game.cellAt
 import com.unibo.cyberopoli.data.models.game.createBoard
 import com.unibo.cyberopoli.data.models.game.getAssetPositionFromPerimeterPosition
 import com.unibo.cyberopoli.data.models.game.questions.chanceQuestions
@@ -340,7 +341,7 @@ class GameViewModel(
                     increasePlayerRound()
                 }
 
-                PERIMETER_CELLS[steps.last()]?.let { landedCell ->
+                cellAt(steps.last(), me.gameId)?.let { landedCell ->
                     handleLanding(landedCell)
                 } ?: Log.e("GameViewModel", "Landed on a cell not in PERIMETER_CELLS: ${steps.last()}")
             } finally {
