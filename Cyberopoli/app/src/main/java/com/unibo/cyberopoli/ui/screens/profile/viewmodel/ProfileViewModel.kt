@@ -34,7 +34,6 @@ class ProfileViewModel(
     init {
         viewModelScope.launch(errors) {
             getTopUsedApps()
-            getGameHistory()
         }
     }
 
@@ -101,9 +100,12 @@ class ProfileViewModel(
         }
     }
 
-    private fun getGameHistory() {
+    /** Not in `init`: the view model starts with the app, before the saved session is loaded. */
+    fun refreshGameHistory() {
         viewModelScope.launch(errors) {
-            _gameHistories.addAll(gameRepository.getGamesHistory())
+            val matches = gameRepository.getGamesHistory()
+            _gameHistories.clear()
+            _gameHistories.addAll(matches)
         }
     }
 
