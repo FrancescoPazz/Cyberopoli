@@ -24,6 +24,7 @@ class FakeGameRepository : IGameRepository {
     var gameOverCalls = 0
     var savedProgress = 0
     var clearedData = 0
+    var history: () -> List<GameHistory> = { emptyList() }
 
     fun start(
         me: GamePlayer,
@@ -105,7 +106,7 @@ class FakeGameRepository : IGameRepository {
 
     override suspend fun getGameAssets() = currentGameAssets.value
 
-    override suspend fun getGamesHistory() = emptyList<GameHistory>()
+    override suspend fun getGamesHistory() = history()
 
     override suspend fun gameOver() {
         gameOverCalls++

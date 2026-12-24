@@ -46,6 +46,7 @@ fun HomeScreen(
 
     LifecycleResumeEffect(Unit) {
         homeParams.refreshTopApps()
+        homeParams.refreshGameHistory()
         onPauseOrDispose { }
     }
 

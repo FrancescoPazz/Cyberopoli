@@ -800,28 +800,20 @@ class GameRepository(
     }
 
     override suspend fun getGamesHistory(): List<GameHistory> {
-        try {
-            val userId =
-                supabase.auth
-                    .currentSessionOrNull()
-                    ?.user
-                    ?.id ?: error("No user found")
+        val userId =
+            supabase.auth
+                .currentSessionOrNull()
+                ?.user
+                ?.id ?: error("No user found")
 
-            val historyItems: List<GameHistory> =
-                supabase
-                    .from("v_games_history")
-                    .select {
-                        filter {
-                            eq("user_id", userId)
-                        }
-                        order("lobby_created_at", Order.ASCENDING)
-                    }.decodeList<GameHistory>()
-
-            return historyItems
-        } catch (e: Exception) {
-            Log.e("GameRepository", "Query failed", e)
-            return emptyList()
-        }
+        return supabase
+            .from("v_games_history")
+            .select {
+                filter {
+                    eq("user_id", userId)
+                }
+                order("lobby_created_at", Order.ASCENDING)
+            }.decodeList<GameHistory>()
     }
 
     override suspend fun gameOver() {

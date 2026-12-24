@@ -55,6 +55,7 @@ interface IGameRepository {
 
     suspend fun getGameAssets(): List<GameAsset>
 
+    /** Throws when the history cannot be loaded, so a failure is not mistaken for "never played". */
     suspend fun getGamesHistory(): List<GameHistory>
 
     suspend fun gameOver()

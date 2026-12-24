@@ -6,6 +6,7 @@ import com.unibo.cyberopoli.testing.FakeSupabase
 import com.unibo.cyberopoli.testing.FakeUsageStatsHelper
 import com.unibo.cyberopoli.testing.lobby
 import com.unibo.cyberopoli.testing.member
+import io.github.jan.supabase.SupabaseClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpMethod
@@ -36,13 +37,15 @@ class GameRepositoryTest {
         )
 
     // Realtime subscriptions cannot connect in tests: let them fail quietly in their own scope.
-    private fun TestScope.repository(llm: LLMService = llm()) =
-        GameRepository(
-            supabase.client,
-            llm,
-            usage,
-            CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher(testScheduler) + CoroutineExceptionHandler { _, _ -> }),
-        )
+    private fun TestScope.repository(
+        llm: LLMService = llm(),
+        client: SupabaseClient = supabase.client,
+    ) = GameRepository(
+        client,
+        llm,
+        usage,
+        CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher(testScheduler) + CoroutineExceptionHandler { _, _ -> }),
+    )
 
     private val gameRow = """[{"lobby_id":"lobby-1","lobby_created_at":"2026-12-03T10:00:00","id":"g1","turn":"me"}]"""
 
@@ -80,6 +83,17 @@ class GameRepositoryTest {
         runTest {
             llmAnswer = """{"response":"sorry, I cannot help with that"}"""
             assertTrue(repository().generateDigitalWellBeingStatements().isEmpty())
+        }
+
+    @Test
+    fun aHistoryThatCannotBeLoadedIsNotAnEmptyOne() =
+        runTest {
+            // Nobody is signed in: an empty list would tell the player they have never played.
+            val signedOut = FakeSupabase(withAuth = true).client
+
+            val result = runCatching { repository(client = signedOut).getGamesHistory() }
+
+            assertEquals("No user found", result.exceptionOrNull()?.message)
         }
 
     @Test

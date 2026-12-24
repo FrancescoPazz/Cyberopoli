@@ -140,6 +140,7 @@ fun CyberopoliNavGraph(navController: NavHostController) {
                             gameHistories = profileViewModel.gameHistories,
                             topAppsUsage = profileViewModel.topAppsUsage,
                             refreshTopApps = profileViewModel::refreshTopApps,
+                            refreshGameHistory = profileViewModel::refreshGameHistory,
                             hasUsageStatsPermission = profileViewModel::hasUsageStatsPermission,
                         ),
                     )
