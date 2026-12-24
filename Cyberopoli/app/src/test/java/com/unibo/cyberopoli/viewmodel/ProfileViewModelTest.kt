@@ -18,12 +18,13 @@ class ProfileViewModelTest {
     @get:Rule
     val main = MainDispatcherRule()
 
+    private var savedScore = 100
     private val games = FakeGameRepository()
     private val viewModel by lazy { ProfileViewModel(users, games, FakeUsageStatsHelper()) }
 
     private val users =
         object : IUserRepository {
-            override suspend fun getUser() = user("me")
+            override suspend fun getUser() = user("me").copy(totalScore = savedScore)
 
             override suspend fun changeAvatar() = Unit
 
@@ -42,6 +43,17 @@ class ProfileViewModelTest {
         GameHistory(lobbyId = LOBBY_ID, lobbyCreatedAt = CREATED_AT, gameId = id, userId = "me", score = 10, winner = false)
 
     private fun shownMatches() = viewModel.gameHistories.map { it.gameId }
+
+    @Test
+    fun thePointsOfAFinishedMatchShowWithoutRestarting() {
+        viewModel.getUser()
+        assertEquals(100, viewModel.user.value?.totalScore)
+
+        savedScore = 177
+        viewModel.getUser()
+
+        assertEquals(177, viewModel.user.value?.totalScore)
+    }
 
     @Test
     fun theMatchesArriveOnceThePlayerIsSignedIn() {

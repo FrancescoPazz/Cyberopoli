@@ -178,11 +178,12 @@ class GameViewModel(
                 .distinctUntilChanged()
                 .onEach { newStatus ->
                     if (newStatus == LobbyStatus.FINISHED.value) {
-                        _gameOver.value = true
                         runCatching { gameRepository.saveUserProgress() }
                             .onFailure { e ->
                                 Log.e("GameViewModel", "saveUserProgress failed: ${e.message}", e)
                             }
+                        // After saving: the outcome makes the app read the player's totals again.
+                        _gameOver.value = true
                         runCatching { gameRepository.clearGameData() }
                             .onFailure { e ->
                                 Log.e("GameViewModel", "clearGameData failed: ${e.message}", e)
