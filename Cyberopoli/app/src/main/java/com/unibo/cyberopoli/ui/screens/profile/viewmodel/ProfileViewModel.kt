@@ -8,16 +8,21 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.unibo.cyberopoli.data.models.auth.User
 import com.unibo.cyberopoli.data.models.game.GameHistory
-import com.unibo.cyberopoli.data.repositories.game.GameRepository
-import com.unibo.cyberopoli.data.repositories.user.UserRepository
-import com.unibo.cyberopoli.util.UsageStatsHelper
+import com.unibo.cyberopoli.data.repositories.game.IGameRepository
+import com.unibo.cyberopoli.data.repositories.user.IUserRepository
+import com.unibo.cyberopoli.util.IUsageStatsHelper
+import com.unibo.cyberopoli.util.logErrors
 import kotlinx.coroutines.launch
 
+private const val TOP_APPS_COUNT = 5
+
 class ProfileViewModel(
-    private val userRepository: UserRepository,
-    private val gameRepository: GameRepository,
-    private val usageStatsHelper: UsageStatsHelper,
+    private val userRepository: IUserRepository,
+    private val gameRepository: IGameRepository,
+    private val usageStatsHelper: IUsageStatsHelper,
 ) : ViewModel() {
+    private val errors = logErrors("ProfileViewModel")
+
     val user = mutableStateOf<User?>(null)
 
     private val _topAppsUsage = mutableStateListOf<Pair<String, Double>>()
@@ -27,14 +32,14 @@ class ProfileViewModel(
     val gameHistories: SnapshotStateList<GameHistory> = _gameHistories
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             getTopUsedApps()
             getGameHistory()
         }
     }
 
     fun getUser() {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             try {
                 user.value = userRepository.getUser()
             } catch (e: Exception) {
@@ -44,23 +49,24 @@ class ProfileViewModel(
     }
 
     fun changeAvatar() {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             userRepository.changeAvatar()
         }
     }
 
     private suspend fun getTopUsedApps() {
         try {
-            val appsUsage = usageStatsHelper.getTopUsedApps(5)
+            val appsUsage = usageStatsHelper.getTopUsedApps(TOP_APPS_COUNT)
             _topAppsUsage.clear()
             _topAppsUsage.addAll(appsUsage)
         } catch (e: Exception) {
+            Log.e("ProfileViewModel", "Failed to load top used apps", e)
             _topAppsUsage.clear()
         }
     }
 
     fun refreshTopApps() {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             getTopUsedApps()
         }
     }
@@ -71,7 +77,7 @@ class ProfileViewModel(
         onSuccess: () -> Unit,
         onError: (String) -> Unit,
     ) {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             try {
                 userRepository.updateUserInfo(newName, newSurname)
                 onSuccess()
@@ -86,7 +92,7 @@ class ProfileViewModel(
         newPassword: String,
         onSuccess: () -> Unit,
         onError: (String) -> Unit,
-    ) = viewModelScope.launch {
+    ) = viewModelScope.launch(errors) {
         try {
             userRepository.changePassword(oldPassword, newPassword)
             onSuccess()
@@ -96,18 +102,16 @@ class ProfileViewModel(
     }
 
     private fun getGameHistory() {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             _gameHistories.addAll(gameRepository.getGamesHistory())
         }
     }
 
     fun refreshUserData() {
-        viewModelScope.launch {
+        viewModelScope.launch(errors) {
             userRepository.getUser()
         }
     }
 
-    fun hasUsageStatsPermission(): Boolean {
-        return usageStatsHelper.hasUsageStatsPermission()
-    }
+    fun hasUsageStatsPermission(): Boolean = usageStatsHelper.hasUsageStatsPermission()
 }

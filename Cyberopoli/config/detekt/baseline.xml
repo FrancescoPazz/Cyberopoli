@@ -1,0 +1,30 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:GameScreen.kt$@Composable fun GameScreen( navController: NavHostController, gameParams: GameParams, )</ID>
+    <ID>CyclomaticComplexMethod:GameViewModel.kt$GameViewModel$fun onDialogOptionSelected(idx: Int)</ID>
+    <ID>LargeClass:GameRepository.kt$GameRepository : DomainGameRepository</ID>
+    <ID>LargeClass:GameViewModel.kt$GameViewModel : ViewModel</ID>
+    <ID>LongMethod:GameRepository.kt$GameRepository$override suspend fun generateDigitalWellBeingStatements(): List&lt;GameDialogData.HackerStatement&gt;</ID>
+    <ID>LongMethod:GameRepository.kt$GameRepository$override suspend fun joinGame(): GamePlayer?</ID>
+    <ID>LongMethod:GameScreen.kt$@Composable fun GameScreen( navController: NavHostController, gameParams: GameParams, )</ID>
+    <ID>LongMethod:GameViewModel.kt$GameViewModel$fun onDialogOptionSelected(idx: Int)</ID>
+    <ID>LongMethod:GameViewModel.kt$GameViewModel$private fun showDialogPerType(eventType: GameTypeCell)</ID>
+    <ID>LongMethod:LobbyRepository.kt$LobbyRepository$override suspend fun leaveLobby(isHost: Boolean)</ID>
+    <ID>LongMethod:LobbyScreen.kt$@RequiresApi(Build.VERSION_CODES.Q) @Composable fun LobbyScreen( navController: NavHostController, lobbyParams: LobbyParams, )</ID>
+    <ID>LongMethod:Navigation.kt$@RequiresApi(Build.VERSION_CODES.Q) @Composable fun CyberopoliNavGraph(navController: NavHostController)</ID>
+    <ID>TooGenericExceptionCaught:AuthRepository.kt$AuthRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:GameRepository.kt$GameRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:GameViewModel.kt$GameViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LobbyRepository.kt$LobbyRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LobbyViewModel.kt$LobbyViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ProfileViewModel.kt$ProfileViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:QRCodeScanner.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:UserRepository.kt$UserRepository$e: Exception</ID>
+    <ID>TooManyFunctions:AuthRepository.kt$AuthRepository : IAuthRepository</ID>
+    <ID>TooManyFunctions:GameRepository.kt$GameRepository : DomainGameRepository</ID>
+    <ID>TooManyFunctions:GameViewModel.kt$GameViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:IGameRepository.kt$IGameRepository</ID>
+  </CurrentIssues>
+</SmellBaseline>

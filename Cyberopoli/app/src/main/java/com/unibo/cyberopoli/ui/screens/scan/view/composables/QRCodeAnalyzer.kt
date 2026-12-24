@@ -26,14 +26,16 @@ class QRCodeAnalyzer(
                 mediaImage,
                 imageProxy.imageInfo.rotationDegrees,
             )
-        scanner.process(input).addOnSuccessListener { barcodes ->
-            if (!hasScanned) {
-                barcodes.firstOrNull()?.rawValue?.let { code ->
-                    onCodeScanned(code)
-                    hasScanned = true
+        scanner
+            .process(input)
+            .addOnSuccessListener { barcodes ->
+                if (!hasScanned) {
+                    barcodes.firstOrNull()?.rawValue?.let { code ->
+                        onCodeScanned(code)
+                        hasScanned = true
+                    }
                 }
-            }
-        }.addOnFailureListener { Log.e("QRCodeAnalyzer", "Error processing image: $it") }
+            }.addOnFailureListener { Log.e("QRCodeAnalyzer", "Error processing image: $it") }
             .addOnCompleteListener { imageProxy.close() }
     }
 }

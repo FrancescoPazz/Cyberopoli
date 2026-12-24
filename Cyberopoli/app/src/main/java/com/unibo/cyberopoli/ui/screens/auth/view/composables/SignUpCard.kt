@@ -1,23 +1,23 @@
 package com.unibo.cyberopoli.ui.screens.auth.view.composables
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.auth.AuthState
@@ -34,39 +34,17 @@ fun SignUpCard(
         password: String,
     ) -> Unit,
 ) {
-    val name = remember { mutableStateOf("") }
-    val surname = remember { mutableStateOf("") }
-    val username = remember { mutableStateOf("") }
-    val email = remember { mutableStateOf("") }
-    val password = remember { mutableStateOf("") }
-    val confirmPassword = remember { mutableStateOf("") }
+    val name = rememberSaveable { mutableStateOf("") }
+    val surname = rememberSaveable { mutableStateOf("") }
+    val username = rememberSaveable { mutableStateOf("") }
+    val email = rememberSaveable { mutableStateOf("") }
+    val password = rememberSaveable { mutableStateOf("") }
+    val confirmPassword = rememberSaveable { mutableStateOf("") }
     val passwordsMatch = password.value.isNotBlank() && password.value == confirmPassword.value
 
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        CyberOutlinedTextField(
-            value = name,
-            placeholder = stringResource(R.string.name),
-            imageVector = Icons.Default.Person,
-            singleLine = true,
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        CyberOutlinedTextField(
-            value = surname,
-            placeholder = stringResource(R.string.last_name),
-            imageVector = Icons.Default.Person,
-            singleLine = true,
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        CyberOutlinedTextField(name, stringResource(R.string.name), imageVector = Icons.Default.Person, singleLine = true)
+        CyberOutlinedTextField(surname, stringResource(R.string.last_name), imageVector = Icons.Default.Person, singleLine = true)
         CyberOutlinedTextField(
             value = username,
             placeholder = stringResource(R.string.username),
@@ -74,9 +52,6 @@ fun SignUpCard(
             singleLine = true,
             isRequired = true,
         )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
         CyberOutlinedTextField(
             value = email,
             placeholder = stringResource(R.string.email),
@@ -84,42 +59,32 @@ fun SignUpCard(
             singleLine = true,
             isRequired = true,
         )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
         CyberOutlinedTextField(
             value = password,
             placeholder = stringResource(R.string.password),
             imageVector = Icons.Default.Lock,
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
+            isPassword = true,
             isRequired = true,
         )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
         CyberOutlinedTextField(
             value = confirmPassword,
             placeholder = stringResource(R.string.password_confirm),
             imageVector = Icons.Default.Lock,
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
+            isPassword = true,
             isRequired = true,
+            errorMessage =
+                if (confirmPassword.value.isEmpty() || confirmPassword.value == password.value) {
+                    null
+                } else {
+                    stringResource(R.string.password_not_match)
+                },
         )
-
-        AuthButton(
-            text = stringResource(R.string.signup).uppercase(),
-            onClick = {
-                signUp(
-                    name.value,
-                    surname.value,
-                    username.value,
-                    email.value,
-                    password.value,
-                )
-            },
+        Button(
+            onClick = { signUp(name.value, surname.value, username.value, email.value, password.value) },
+            modifier = Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(min = 48.dp),
             enabled = authState.value != AuthState.Loading && passwordsMatch,
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-        )
+        ) {
+            Text(stringResource(R.string.signup))
+        }
     }
 }

@@ -26,8 +26,8 @@ object AvatarUtils {
         )
 
     @DrawableRes
-    fun getAvatarResource(avatarUrl: String?): Int {
-        return when (avatarUrl) {
+    fun getAvatarResource(avatarUrl: String?): Int =
+        when (avatarUrl) {
             AVATAR_MALE_1 -> R.drawable.avatar_male_1
             AVATAR_MALE_2 -> R.drawable.avatar_male_2
             AVATAR_MALE_3 -> R.drawable.avatar_male_3
@@ -36,17 +36,12 @@ object AvatarUtils {
             AVATAR_FEMALE_3 -> R.drawable.avatar_female_3
             else -> R.drawable.avatar_male_1
         }
-    }
 
     @DrawableRes
-    fun getAvatarResourceForPlayer(player: GamePlayer): Int {
-        return getAvatarResource(player.user?.avatarUrl)
-    }
+    fun getAvatarResourceForPlayer(player: GamePlayer): Int = getAvatarResource(player.user?.avatarUrl)
 
     @DrawableRes
-    fun getAvatarResourceForUser(user: User?): Int {
-        return getAvatarResource(user?.avatarUrl)
-    }
+    fun getAvatarResourceForUser(user: User?): Int = getAvatarResource(user?.avatarUrl)
 
     fun getNextAvatar(currentAvatar: String?): String {
         val safeCurrentAvatar = currentAvatar ?: DEFAULT_AVATAR

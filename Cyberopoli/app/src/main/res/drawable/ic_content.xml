@@ -1,5 +1,11 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="36dp" android:viewportHeight="512" android:viewportWidth="512" android:width="36dp">
-      
-    <path android:fillColor="#ba1212" android:pathData="M96,352L96,96c0,-35.3 28.7,-64 64,-64l256,0c35.3,0 64,28.7 64,64l0,197.5c0,17 -6.7,33.3 -18.7,45.3l-58.5,58.5c-12,12 -28.3,18.7 -45.3,18.7L160,416c-35.3,0 -64,-28.7 -64,-64zM272,128c-8.8,0 -16,7.2 -16,16l0,48 -48,0c-8.8,0 -16,7.2 -16,16l0,32c0,8.8 7.2,16 16,16l48,0 0,48c0,8.8 7.2,16 16,16l32,0c8.8,0 16,-7.2 16,-16l0,-48 48,0c8.8,0 16,-7.2 16,-16l0,-32c0,-8.8 -7.2,-16 -16,-16l-48,0 0,-48c0,-8.8 -7.2,-16 -16,-16l-32,0zM296,464c13.3,0 24,10.7 24,24s-10.7,24 -24,24l-160,0C60.9,512 0,451.1 0,376L0,152c0,-13.3 10.7,-24 24,-24s24,10.7 24,24l0,224c0,48.6 39.4,88 88,88l160,0z"/>
-    
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material Icons Filled: campaign -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z" />
 </vector>

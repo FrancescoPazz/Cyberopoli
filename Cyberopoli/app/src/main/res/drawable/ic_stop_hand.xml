@@ -1,5 +1,11 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="36dp" android:viewportHeight="512" android:viewportWidth="512" android:width="36dp">
-      
-    <path android:fillColor="#ec2222" android:pathData="M288,32c0,-17.7 -14.3,-32 -32,-32s-32,14.3 -32,32l0,208c0,8.8 -7.2,16 -16,16s-16,-7.2 -16,-16l0,-176c0,-17.7 -14.3,-32 -32,-32s-32,14.3 -32,32l0,272c0,1.5 0,3.1 0.1,4.6L67.6,283c-16,-15.2 -41.3,-14.6 -56.6,1.4s-14.6,41.3 1.4,56.6L124.8,448c43.1,41.1 100.4,64 160,64l19.2,0c97.2,0 176,-78.8 176,-176l0,-208c0,-17.7 -14.3,-32 -32,-32s-32,14.3 -32,32l0,112c0,8.8 -7.2,16 -16,16s-16,-7.2 -16,-16l0,-176c0,-17.7 -14.3,-32 -32,-32s-32,14.3 -32,32l0,176c0,8.8 -7.2,16 -16,16s-16,-7.2 -16,-16l0,-208z"/>
-    
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material Icons Filled: hourglass_top -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M6,2l0.01,6L10,12l-3.99,4.01L6,22h12v-6l-4-4l4-3.99V2H6z M16,16.5V20H8v-3.5l4-4L16,16.5z" />
 </vector>

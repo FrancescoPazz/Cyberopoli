@@ -1,8 +1,8 @@
 package com.unibo.cyberopoli.data.models.lobby
 
-import kotlinx.datetime.Clock
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlin.time.Clock
 
 @Serializable
 data class Lobby(

@@ -1,5 +1,11 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="36dp" android:viewportHeight="512" android:viewportWidth="512" android:width="36dp">
-      
-    <path android:fillColor="#ba1212" android:pathData="M367.2,412.5L99.5,144.8C77.1,176.1 64,214.5 64,256c0,106 86,192 192,192c41.5,0 79.9,-13.1 111.2,-35.5zM412.5,367.2C434.9,335.9 448,297.5 448,256c0,-106 -86,-192 -192,-192c-41.5,0 -79.9,13.1 -111.2,35.5L412.5,367.2zM0,256a256,256 0,1 1,512 0A256,256 0,1 1,0 256z"/>
-    
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material Icons Filled: block -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z" />
 </vector>

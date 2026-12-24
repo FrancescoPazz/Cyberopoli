@@ -1,43 +1,26 @@
 package com.unibo.cyberopoli.ui.screens.ar.view.composables
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 
+private val RingRadius = 15.dp
+private val RingWidth = 3.dp
+private val DotRadius = 3.dp
+private val Outline = 1.5.dp
+
+/** Where the board will be placed. Its outline is the opposite of secondary, so one of the two stands out on any room. */
 @Composable
 fun Reticle(modifier: Modifier = Modifier) {
-    Box(
-        modifier =
-            modifier
-                .size(30.dp)
-                .background(Color.Transparent),
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val cx = size.width / 2
-            val cy = size.height / 2
-            val lineLength = 10f
-            val strokeWidth = 2f
-            drawLine(
-                color = Color.Red,
-                start = Offset(cx - lineLength, cy),
-                end = Offset(cx + lineLength, cy),
-                strokeWidth = strokeWidth,
-            )
-            drawLine(
-                color = Color.Red,
-                start = Offset(cx, cy - lineLength),
-                end = Offset(cx, cy + lineLength),
-                strokeWidth = strokeWidth,
-            )
+    val colors = MaterialTheme.colorScheme
+    Canvas(modifier.size(40.dp)) {
+        listOf(colors.onSecondary to Outline.toPx(), colors.secondary to 0f).forEach { (color, outline) ->
+            drawCircle(color, RingRadius.toPx(), style = Stroke(RingWidth.toPx() + outline * 2))
+            drawCircle(color, DotRadius.toPx() + outline)
         }
     }
 }

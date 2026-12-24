@@ -1,89 +1,38 @@
 package com.unibo.cyberopoli.util
 
-import androidx.compose.ui.graphics.Color
-import com.google.android.filament.Engine
-import com.google.ar.core.Anchor
-import io.github.sceneview.ar.node.AnchorNode
-import io.github.sceneview.loaders.MaterialLoader
-import io.github.sceneview.loaders.ModelLoader
-import io.github.sceneview.model.ModelInstance
-import io.github.sceneview.node.CubeNode
-import io.github.sceneview.node.ModelNode
+import com.unibo.cyberopoli.data.models.game.BOARD_COLS
+import com.unibo.cyberopoli.data.models.game.BOARD_ROWS
+import com.unibo.cyberopoli.data.models.game.GamePlayer
 
-object ARHelper {
-    fun createAnchorNode(
-        engine: Engine,
-        modelLoader: ModelLoader,
-        materialLoader: MaterialLoader,
-        modelInstance: MutableList<ModelInstance>,
-        anchor: Anchor,
-        model: String,
-    ): AnchorNode {
-        val anchorNode = AnchorNode(engine = engine, anchor = anchor)
-        val modelNode =
-            ModelNode(
-                modelInstance =
-                    modelInstance.apply {
-                        if (isEmpty()) {
-                            this += modelLoader.createInstancedModel(model, 10)
-                        }
-                    }.removeAt(
-                        modelInstance.apply {
-                            if (isEmpty()) {
-                                this += modelLoader.createInstancedModel(model, 10)
-                            }
-                        }.lastIndex,
-                    ),
-                scaleToUnits = 0.2f,
-            ).apply {
-                isEditable = true
-            }
-        val boundingBox =
-            CubeNode(
-                engine = engine,
-                size = modelNode.extents,
-                center = modelNode.center,
-                materialInstance = materialLoader.createColorInstance(Color.White),
-            ).apply {
-                isVisible = false
-            }
-        modelNode.addChildNode(boundingBox)
-        anchorNode.addChildNode(modelNode)
-        listOf(modelNode, anchorNode).forEach {
-            it.onEditingChanged = { editingTransforms ->
-                boundingBox.isVisible = editingTransforms.isNotEmpty()
-            }
-        }
-        return anchorNode
-    }
-}
+// Distances on the AR board are in cells, x to the right and z towards the bottom row: in the model a cell is one unit wide.
 
-fun getOffsetForPerimeterIndex(perimeterIndex: Int): Pair<Float, Float> {
-    return when (perimeterIndex) {
-        // First line
-        8 -> Pair(-0.066f, -0.0652f)
-        9 -> Pair(-0.03675f, -0.0652f)
-        10 -> Pair(-0.00752f, -0.0652f)
-        11 -> Pair(+0.02173f, -0.0652f)
-        12 -> Pair(+0.05098f, -0.0652f)
+/** How big the pawns are: one unit of their models becomes 20 mm on a board of 200 mm. */
+const val PAWN_SCALE = 0.7f
 
-        // Left board
-        15 -> Pair(-0.066f, -0.03595f)
-        22 -> Pair(-0.066f, -0.00300f)
-        29 -> Pair(-0.066f, +0.02400f)
+private const val SLOT_OFFSET = 0.25f
+private val Slots =
+    listOf(
+        Pair(-SLOT_OFFSET, -SLOT_OFFSET),
+        Pair(SLOT_OFFSET, -SLOT_OFFSET),
+        Pair(-SLOT_OFFSET, SLOT_OFFSET),
+        Pair(SLOT_OFFSET, SLOT_OFFSET),
+    )
 
-        // Right board
-        19 -> Pair(+0.05098f, -0.03595f)
-        26 -> Pair(+0.05098f, -0.00300f)
-        33 -> Pair(+0.05098f, +0.02400f)
+/** The middle of a cell (x, z), starting from the middle of the board. */
+fun cellCenter(cellIndex: Int): Pair<Float, Float> =
+    Pair(
+        (cellIndex % BOARD_COLS - BOARD_COLS / 2).toFloat(),
+        (cellIndex / BOARD_COLS - BOARD_ROWS / 2).toFloat(),
+    )
 
-        // Last line
-        36 -> Pair(-0.066f, +0.05098f)
-        37 -> Pair(-0.03675f, +0.05098f)
-        38 -> Pair(-0.00752f, +0.05098f)
-        39 -> Pair(+0.02173f, +0.05098f)
-        40 -> Pair(+0.05098f, +0.05098f)
-
-        else -> Pair(0f, 0f)
-    }
+/** Where the pawn of [player] stands (x, z): in the middle of its cell, or in one of the slots if there are other pawns. */
+fun pawnPosition(
+    player: GamePlayer,
+    players: List<GamePlayer>,
+): Pair<Float, Float> {
+    val (x, z) = cellCenter(player.cellPosition)
+    val cellmates = players.filter { it.cellPosition == player.cellPosition }.map { it.userId }.sorted()
+    if (cellmates.size < 2) return Pair(x, z)
+    val (dx, dz) = Slots.getOrElse(cellmates.indexOf(player.userId)) { Pair(0f, 0f) }
+    return Pair(x + dx, z + dz)
 }

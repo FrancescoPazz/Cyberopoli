@@ -17,7 +17,7 @@ class SettingsRepository(
         private val LANGUAGE_KEY = stringPreferencesKey("language")
     }
 
-    val theme =
+    override val theme =
         dataStore.data.map { preferences ->
             try {
                 Theme.valueOf(preferences[THEME_KEY] ?: "System")
@@ -26,7 +26,7 @@ class SettingsRepository(
             }
         }
 
-    val language =
+    override val language =
         dataStore.data.map { prefs ->
             prefs[LANGUAGE_KEY] ?: Locale.getDefault().language
         }
@@ -37,7 +37,7 @@ class SettingsRepository(
         }
     }
 
-    suspend fun setLanguage(langCode: String) {
+    override suspend fun setLanguage(langCode: String) {
         dataStore.edit { prefs ->
             prefs[LANGUAGE_KEY] = langCode
         }

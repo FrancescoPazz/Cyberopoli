@@ -17,6 +17,7 @@ import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.auth.providers.builtin.OTP
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
@@ -24,6 +25,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import java.security.MessageDigest
 import java.util.UUID
 
@@ -31,6 +34,9 @@ private const val GOOGLE_SERVER_CLIENT_ID =
     "965652282511-gnm23c66cq6m2ki56s8iuhcv2ffam67v.apps.googleusercontent.com"
 
 const val USERS_TABLE = "users"
+
+// Also the id of the string resource AuthScreen shows for this error.
+private const val USERNAME_TAKEN = "username_taken"
 
 class AuthRepository(
     private val supabase: SupabaseClient,
@@ -82,46 +88,31 @@ class AuthRepository(
                 return@flow
             }
 
-            val takenUsers =
-                supabase.from(USERS_TABLE).select {
-                    filter {
-                        ilike("username", username)
-                    }
-                }.decodeList<User>()
-            if (takenUsers.isNotEmpty()) {
-                emit(AuthResponse.Failure("Username already in use"))
-                return@flow
-            }
-
-            val takenEmails =
-                supabase.from(USERS_TABLE).select {
-                    filter {
-                        ilike("email", email)
-                    }
-                }.decodeList<User>()
-            if (takenEmails.isNotEmpty()) {
-                emit(AuthResponse.Failure("Already registered email"))
-                return@flow
-            }
-
             try {
+                if (isUsernameTaken(username)) {
+                    emit(AuthResponse.Failure(USERNAME_TAKEN))
+                    return@flow
+                }
+
+                if (isEmailTaken(email)) {
+                    emit(AuthResponse.Failure("Already registered email"))
+                    return@flow
+                }
+
                 val result =
                     supabase.auth.signUpWith(Email) {
                         this.email = email
                         this.password = password
+                        // The database creates the profile from these (create_profile_for_email_sign_up):
+                        // there is no session to write it with until the email is confirmed.
+                        data =
+                            buildJsonObject {
+                                put("username", username)
+                                name?.let { put("name", it) }
+                                surname?.let { put("surname", it) }
+                            }
                     }
-                val userId =
-                    result?.id ?: throw IllegalStateException("Registration successful but userId null")
-
-                val user =
-                    User(
-                        id = userId,
-                        name = name,
-                        surname = surname,
-                        username = username,
-                        email = email,
-                    )
-                supabase.from(USERS_TABLE).upsert(user)
+                result?.id ?: error("Registration successful but userId null")
 
                 emit(AuthResponse.Success)
             } catch (e: Exception) {
@@ -140,7 +131,10 @@ class AuthRepository(
         flow {
             val nonce = createNonce()
             val option =
-                GetGoogleIdOption.Builder().setServerClientId(GOOGLE_SERVER_CLIENT_ID).setNonce(nonce)
+                GetGoogleIdOption
+                    .Builder()
+                    .setServerClientId(GOOGLE_SERVER_CLIENT_ID)
+                    .setNonce(nonce)
                     .build()
             val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
             val manager = CredentialManager.create(context)
@@ -154,13 +148,19 @@ class AuthRepository(
                     this.idToken = idToken
                     provider = Google
                 }
-                supabase.auth.sessionStatus.filterIsInstance<SessionStatus.Authenticated>().first()
+                supabase.auth.sessionStatus
+                    .filterIsInstance<SessionStatus.Authenticated>()
+                    .first()
 
                 val session =
                     supabase.auth.currentSessionOrNull()
-                        ?: throw IllegalStateException("No session after Google login")
+                        ?: error("No session after Google login")
                 val info = session.user!!
-                val fullName = info.userMetadata?.get("full_name").toString().trim('"')
+                val fullName =
+                    info.userMetadata
+                        ?.get("full_name")
+                        .toString()
+                        .trim('"')
                 val (fn, ln) = fullName.split(" ", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
                 val username = info.email!!.split("@")[0]
 
@@ -172,7 +172,13 @@ class AuthRepository(
                         username = username,
                         email = info.email,
                     )
-                supabase.from(USERS_TABLE).upsert(user)
+                try {
+                    supabase.from(USERS_TABLE).upsert(user)
+                } catch (e: Exception) {
+                    // The profile couldn't be saved (e.g. the username is taken): don't leave a session without it.
+                    supabase.auth.signOut()
+                    throw e
+                }
                 emit(AuthResponse.Success)
             } catch (e: Exception) {
                 emit(AuthResponse.Failure(e.message ?: "Google login error"))
@@ -182,12 +188,17 @@ class AuthRepository(
     override fun signInAnonymously(username: String): Flow<AuthResponse> =
         flow {
             try {
+                // Usernames are unique: check before creating an anonymous account that could not be saved.
+                if (isUsernameTaken(username)) {
+                    emit(AuthResponse.Failure(USERNAME_TAKEN))
+                    return@flow
+                }
                 supabase.auth.signInAnonymously(
                     data = JsonObject(mapOf("name" to JsonPrimitive(username))),
                 )
                 val session =
                     supabase.auth.currentSessionOrNull()
-                        ?: throw IllegalStateException("No session after anonymous login")
+                        ?: error("No session after anonymous login")
                 val userId = session.user!!.id
                 val user =
                     User(
@@ -197,7 +208,13 @@ class AuthRepository(
                         surname = null,
                         isGuest = true,
                     )
-                supabase.from(USERS_TABLE).upsert(user)
+                try {
+                    supabase.from(USERS_TABLE).upsert(user)
+                } catch (e: Exception) {
+                    // Someone took the name between the check and now: don't leave a session without a profile.
+                    supabase.auth.signOut()
+                    throw e
+                }
                 emit(AuthResponse.Success)
             } catch (e: Exception) {
                 emit(AuthResponse.Failure(e.message ?: "Anonymous login error"))
@@ -259,13 +276,32 @@ class AuthRepository(
         val data = session.user!!
         return User(
             id = data.id,
-            username = data.userMetadata?.get("full_name")?.toString()?.trim('"') ?: data.id,
+            username =
+                data.userMetadata
+                    ?.get("full_name")
+                    ?.toString()
+                    ?.trim('"') ?: data.id,
             isGuest =
-                supabase.from(USERS_TABLE).select {
-                    filter { eq("id", data.id) }
-                }.decodeList<User>().firstOrNull()?.isGuest ?: false,
+                supabase
+                    .from(USERS_TABLE)
+                    .select {
+                        filter { eq("id", data.id) }
+                    }.decodeList<User>()
+                    .firstOrNull()
+                    ?.isGuest ?: false,
             email = data.email,
             avatarUrl = null,
         )
     }
+
+    // Database functions, because without a session the users table isn't readable.
+    private suspend fun isUsernameTaken(username: String): Boolean =
+        supabase.postgrest
+            .rpc("is_username_taken", buildJsonObject { put("p_username", username) })
+            .decodeAs<Boolean>()
+
+    private suspend fun isEmailTaken(email: String): Boolean =
+        supabase.postgrest
+            .rpc("is_email_taken", buildJsonObject { put("p_email", email) })
+            .decodeAs<Boolean>()
 }

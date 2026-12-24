@@ -1,115 +1,69 @@
 package com.unibo.cyberopoli.ui.screens.ranking.view.composables
 
-import android.annotation.SuppressLint
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.auth.User
-import com.unibo.cyberopoli.ui.components.CyberopoliCard
+import com.unibo.cyberopoli.ui.components.Avatar
+import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
 
-@SuppressLint("DiscouragedApi")
+/** A row of the ranking; the player's own row stands out. */
 @Composable
 fun RankingListItem(
     user: User,
     rank: Int,
+    modifier: Modifier = Modifier,
     isCurrentUser: Boolean = false,
 ) {
-    val context = LocalContext.current
-    val backgroundColor =
-        if (isCurrentUser) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainer
-        }
-    val contentColor =
-        if (isCurrentUser) {
-            MaterialTheme.colorScheme.onPrimaryContainer
-        } else {
-            MaterialTheme.colorScheme.onSurface
-        }
-
-    CyberopoliCard(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 5.dp),
-        elevation = if (isCurrentUser) 4.dp else 2.dp,
-        shape = RoundedCornerShape(12.dp),
-        containerColor = backgroundColor,
-        contentPadding = 12.dp,
-        verticalArrangement = Arrangement.Center,
+    val colors = MaterialTheme.colorScheme
+    val description = stringResource(R.string.ranking_entry, rank, user.username, user.totalScore)
+    Surface(
+        modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
+        shape = MaterialTheme.shapes.medium,
+        color = if (isCurrentUser) colors.primaryContainer else Color.Transparent,
+        contentColor = if (isCurrentUser) colors.onPrimaryContainer else colors.onSurface,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "$rank.",
+                stringResource(R.string.rank_value, rank),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = if (isCurrentUser) contentColor else MaterialTheme.colorScheme.primary,
-                modifier = Modifier.width(38.dp),
+                modifier = Modifier.widthIn(min = 32.dp),
             )
-
-            val resId =
-                remember(user.avatarUrl) {
-                    context.resources.getIdentifier(
-                        user.avatarUrl,
-                        "drawable",
-                        context.packageName,
-                    )
-                }
-            Image(
-                painter = painterResource(id = resId),
-                contentDescription = stringResource(R.string.avatar),
-                modifier =
-                    Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.inverseOnSurface, CircleShape)
-                        .padding(2.dp)
-                        .clip(CircleShape),
-                contentScale = ContentScale.Crop,
+            Avatar(user.avatarUrl, size = 40.dp)
+            Text(user.username, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(
+                stringResource(R.string.points_short, user.totalScore),
+                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
             )
+        }
+    }
+}
 
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = user.username,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = contentColor,
-                )
-                Text(
-                    text = "${user.totalScore} pt",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = contentColor.copy(alpha = 0.8f),
-                )
-            }
+@PreviewLightDark
+@Composable
+internal fun RankingListItemPreview() {
+    CyberopoliTheme {
+        Surface {
+            RankingListItem(User(id = "ada", username = "Ada", totalScore = 60), rank = 4, Modifier.padding(16.dp), isCurrentUser = true)
         }
     }
 }

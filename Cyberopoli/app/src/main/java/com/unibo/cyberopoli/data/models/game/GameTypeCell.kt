@@ -2,7 +2,9 @@ package com.unibo.cyberopoli.data.models.game
 
 import com.unibo.cyberopoli.R
 
-enum class GameTypeCell(val resource: Int? = null) {
+enum class GameTypeCell(
+    val resource: Int? = null,
+) {
     START(R.drawable.ic_start),
 
     YOUTUBE(R.drawable.ic_youtube),

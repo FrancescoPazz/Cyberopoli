@@ -12,11 +12,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.unibo.cyberopoli.data.models.auth.User
-
-enum class AppLifecycleTrackerScreenContext {
-    GAME,
-    LOBBY,
-}
+import java.util.concurrent.TimeUnit
 
 private const val TIME_OUT_SECONDS = 60
 
@@ -50,7 +46,7 @@ fun AppLifecycleTracker(
 
                     Lifecycle.Event.ON_START -> {
                         if (hasBeenInBackground) {
-                            val elapsed = (System.currentTimeMillis() - backgroundTimestamp) / 1000
+                            val elapsed = TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis() - backgroundTimestamp)
                             if (elapsed > TIME_OUT_SECONDS) {
                                 Log.d("AppLifecycle", "App has been in background for $elapsed seconds")
                                 onTimedOut()

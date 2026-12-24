@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /Cyberopoli
+    schedule:
+      interval: weekly
+    groups:
+      androidx:
+        patterns: ["androidx.*"]
+      kotlin-ktor-supabase:
+        patterns: ["org.jetbrains.kotlin*", "io.ktor*", "io.github.jan-tennert*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
