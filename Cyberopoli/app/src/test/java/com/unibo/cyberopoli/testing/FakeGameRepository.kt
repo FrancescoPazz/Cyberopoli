@@ -23,6 +23,7 @@ class FakeGameRepository : IGameRepository {
     val turnsGiven = mutableListOf<String>()
     var gameOverCalls = 0
     var savedProgress = 0
+    var onSaveProgress: () -> Unit = {}
     var clearedData = 0
     var history: () -> List<GameHistory> = { emptyList() }
 
@@ -113,6 +114,7 @@ class FakeGameRepository : IGameRepository {
     }
 
     override suspend fun saveUserProgress() {
+        onSaveProgress()
         savedProgress++
     }
 

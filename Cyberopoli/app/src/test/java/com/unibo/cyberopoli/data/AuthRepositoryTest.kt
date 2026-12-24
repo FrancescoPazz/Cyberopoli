@@ -3,6 +3,7 @@ package com.unibo.cyberopoli.data
 import com.unibo.cyberopoli.data.models.auth.AuthResponse
 import com.unibo.cyberopoli.data.repositories.auth.AuthRepository
 import com.unibo.cyberopoli.testing.FakeSupabase
+import com.unibo.cyberopoli.testing.guestSession
 import io.github.jan.supabase.auth.auth
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -16,14 +17,6 @@ import org.junit.Test
 class AuthRepositoryTest {
     private val supabase = FakeSupabase(withAuth = true)
     private val repository = AuthRepository(supabase.client)
-
-    private val anonymousSession =
-        """
-        {"access_token":"token","token_type":"bearer","expires_in":3600,"refresh_token":"refresh",
-         "user":{"id":"8f2b1c4e-0000-4000-8000-000000000001","aud":"authenticated","role":"authenticated",
-                 "is_anonymous":true,"app_metadata":{},"user_metadata":{"name":"Ada"},
-                 "created_at":"2026-12-04T10:00:00Z","updated_at":"2026-12-04T10:00:00Z"}}
-        """.trimIndent()
 
     @Test
     fun aTakenGuestNameIsRejectedBeforeSigningIn() =
@@ -41,7 +34,7 @@ class AuthRepositoryTest {
         runTest {
             // The name was free at the check, then someone else took it before the profile was saved.
             supabase.answer(HttpMethod.Post, "rpc/is_username_taken", "false")
-            supabase.answer(HttpMethod.Post, "/auth/v1/signup", anonymousSession)
+            supabase.answer(HttpMethod.Post, "/auth/v1/signup", guestSession)
             supabase.answer(
                 HttpMethod.Post,
                 "users",

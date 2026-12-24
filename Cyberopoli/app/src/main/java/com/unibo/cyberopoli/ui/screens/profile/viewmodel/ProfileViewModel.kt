@@ -109,11 +109,5 @@ class ProfileViewModel(
         }
     }
 
-    fun refreshUserData() {
-        viewModelScope.launch(errors) {
-            userRepository.getUser()
-        }
-    }
-
     fun hasUsageStatsPermission(): Boolean = usageStatsHelper.hasUsageStatsPermission()
 }

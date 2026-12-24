@@ -109,6 +109,18 @@ class GameViewModelTest {
     }
 
     @Test
+    fun theOutcomeShowsOnceTheTotalsAreSaved() {
+        // The outcome makes the app read the totals again: earlier it would find the old ones.
+        var shownBeforeSaving = false
+        games.onSaveProgress = { shownBeforeSaving = viewModel.gameOver.value }
+
+        lobbies.currentLobby.value = lobby(status = LobbyStatus.FINISHED)
+
+        assertTrue(viewModel.gameOver.value)
+        assertFalse(shownBeforeSaving)
+    }
+
+    @Test
     fun aBlockedPlayerSkipsTheirNextTurn() {
         games.start(player("me", PERIMETER_PATH[0]), player("other", PERIMETER_PATH[0]), turn = "other")
         assertEquals(listOf("wait_your_turn"), actions())
