@@ -28,6 +28,7 @@ Da ripetere su un dispositivo reale prima di ogni release. Copre ciò che i test
 
 ## Modalità AR (telefono compatibile ARCore)
 - [ ] "Posiziona tabellone" su una superficie piana
+- [ ] "Posiziona tabellone" di nuovo, mirando altrove: il tabellone si sposta lì; se lì non c'è una superficie, ricompaiono i puntini
 - [ ] Le pedine si spostano a ogni mossa senza che il tabellone si muova
 - [ ] Spostamento/rotazione/scala del tabellone con le dita, riquadro trasparente durante il movimento e pedine che seguono il tabellone
 - [ ] Indietro in AR riporta al tabellone 2D; dal tabellone 2D chiede conferma prima di uscire dalla partita
