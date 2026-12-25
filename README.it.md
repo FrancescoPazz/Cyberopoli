@@ -15,7 +15,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Android-8.0%2B-B70070?style=flat&labelColor=17101F" alt="Android 8.0 o successivo">
-  <img src="https://img.shields.io/badge/Kotlin-2.4-B70070?style=flat&labelColor=17101F" alt="Kotlin 2.4">
+  <img src="https://img.shields.io/badge/Kotlin-2.5-B70070?style=flat&labelColor=17101F" alt="Kotlin 2.5">
   <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-B70070?style=flat&labelColor=17101F" alt="Jetpack Compose con Material 3">
   <img src="https://img.shields.io/badge/backend-Supabase-B70070?style=flat&labelColor=17101F" alt="Backend Supabase">
   <img src="https://img.shields.io/badge/AR-ARCore%20%C2%B7%20SceneView-B70070?style=flat&labelColor=17101F" alt="Realtà aumentata con ARCore e SceneView">
@@ -93,15 +93,15 @@ affidato solo al colore: ogni giocatore ha un colore e una forma, ogni esito un'
 
 | | |
 |---|---|
-| <img src="docs/design/modelli/tabellone-dopo.webp" alt="Il tabellone in AR: un cabinato scuro con caselle al neon, lampadine e pedine" width="400"> | <img src="docs/design/modelli/pedine-dopo.webp" alt="Tre pedine AR: una rossa con la testa triangolare, una verde con la testa rotonda, una gialla con la testa a rombo" width="400"> |
+| <img src="docs/design/models/board-after.webp" alt="Il tabellone in AR: un cabinato scuro con caselle al neon, lampadine e pedine" width="400"> | <img src="docs/design/models/pawns-after.webp" alt="Tre pedine AR: una rossa con la testa triangolare, una verde con la testa rotonda, una gialla con la testa a rombo" width="400"> |
 | *Il tabellone in AR* | *Una forma per ogni giocatore* |
 
-| Documento | Cosa c'è |
+| Documento (in inglese) | Cosa c'è |
 |---|---|
 | [Design system](docs/design/design-system.md) | Colori, caratteri, spazi, movimento, tutti i componenti e i modelli 3D. |
-| [Direzioni visive](docs/design/direzioni.md) | I tre stili messi a confronto, e perché ha vinto questo. |
+| [Direzioni visive](docs/design/visual-directions.md) | I tre stili messi a confronto, e perché ha vinto questo. |
 | [Audit](docs/design/audit.md) | Cosa non andava nella vecchia interfaccia. |
-| [Roadmap](docs/design/roadmap-grafica.md) | Come è stato diviso il lavoro, dai test con screenshot alla rifinitura. |
+| [Roadmap](docs/design/roadmap.md) | Come è stato diviso il lavoro, dai test con screenshot alla rifinitura. |
 
 I caratteri sono [Bungee](https://fonts.google.com/specimen/Bungee) e [Rubik](https://fonts.google.com/specimen/Rubik),
 con licenza SIL Open Font License; le licenze sono dentro l'app, in
@@ -206,7 +206,7 @@ settimanale quando una libreria ha una versione nuova.
 | `Cyberopoli/config/detekt/` | Configurazione e baseline di detekt |
 | `cyberopoli_model` | Modello Ollama per gli eventi hacker |
 | `design/blender/` | Script che generano i modelli AR con Blender |
-| `docs/` | Logo, screenshot, documenti di design, schema del database (`Cyberopoli.ddl`), checklist dei test manuali |
+| `docs/` | Logo, screenshot, documenti di design (in inglese), checklist dei test manuali (in inglese), schema del database (`Cyberopoli.ddl`) e gli script che lo hanno cambiato nel tempo (`db/`) |
 
 </details>
 
@@ -221,7 +221,7 @@ settimanale quando una libreria ha una versione nuova.
 | Il prompt mandato all'LLM | `generateDigitalWellBeingStatements()` in `GameRepository.kt` |
 | Colori e tema | `ui/theme/`, seguendo [`docs/design/design-system.md`](docs/design/design-system.md) |
 | Il tabellone e le pedine AR | `design/blender/scripts/`, da rilanciare con Blender 5.3 |
-| Il progetto Supabase | `SupabaseModule.kt` |
+| Il progetto Supabase | `SupabaseModule.kt`; [`docs/Cyberopoli.ddl`](docs/Cyberopoli.ddl) crea il database su un progetto nuovo |
 
 </details>
 
