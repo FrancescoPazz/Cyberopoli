@@ -1,5 +1,5 @@
--- Row level security tests (pgTAP). Run against a local stack with the production schema plus
--- docs/db/2026-12-11-rls-paper-version.sql and 2026-12-11-rls-close-anon.sql applied:  supabase test db
+-- Row level security tests (pgTAP). Run against a local stack with the schema of docs/Cyberopoli.ddl, which already
+-- includes what the scripts of docs/db do:  supabase test db
 -- Four users: A (registered, host), B (registered, member), G (guest, member), O (signed in, outsider).
 begin;
 select plan(36);
