@@ -173,7 +173,7 @@ class AuthRepository(
                         email = info.email,
                     )
                 try {
-                    supabase.from(USERS_TABLE).upsert(user)
+                    createProfileIfMissing(user)
                 } catch (e: Exception) {
                     // The profile couldn't be saved (e.g. the username is taken): don't leave a session without it.
                     supabase.auth.signOut()
@@ -184,6 +184,11 @@ class AuthRepository(
                 emit(AuthResponse.Failure(e.message ?: "Google login error"))
             }
         }
+
+    /** Only the first login creates the profile: the next ones must not undo what the user changed in the app. */
+    internal suspend fun createProfileIfMissing(user: User) {
+        supabase.from(USERS_TABLE).upsert(user) { ignoreDuplicates = true }
+    }
 
     override fun signInAnonymously(username: String): Flow<AuthResponse> =
         flow {
