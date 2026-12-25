@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,6 +45,8 @@ fun ARBox(players: List<GamePlayer>?) {
     var currentFrame by remember { mutableStateOf<Frame?>(null) }
     var trackingFailure by remember { mutableStateOf<TrackingFailureReason?>(null) }
     var boardAnchor by remember { mutableStateOf<Anchor?>(null) }
+    // The dots on the surfaces are there to help place the board.
+    var showSurfaces by remember { mutableStateOf(true) }
 
     val sessionConfig: (session: Session, config: Config) -> Unit = { session, config ->
         config.apply {
@@ -58,15 +61,10 @@ fun ARBox(players: List<GamePlayer>?) {
     }
 
     fun placeBoardAtCenter() {
-        val frame = currentFrame ?: return
-        frame
-            .hitTest(viewSize.width / 2f, viewSize.height / 2f)
-            .firstOrNull { it.isValid(depthPoint = false, point = false) }
-            ?.createAnchorOrNull()
-            ?.let { anchor ->
-                boardAnchor?.detach()
-                boardAnchor = anchor
-            }
+        val anchor = currentFrame?.surfaceAt(viewSize.width / 2f, viewSize.height / 2f)?.createAnchorOrNull()
+        if (anchor != null) boardAnchor = anchor
+        // No surface there: the dots come back to show where the board can go.
+        showSurfaces = anchor == null
     }
 
     // Pawns follow `players` on their own; only place the board automatically if it is still missing.
@@ -85,8 +83,7 @@ fun ARBox(players: List<GamePlayer>?) {
             engine = engine,
             modelLoader = modelLoader,
             materialLoader = materialLoader,
-            // The dots on the surfaces are there to help place the board.
-            planeRenderer = boardAnchor == null,
+            planeRenderer = showSurfaces,
             // A neon sign does not go out in a dark room.
             emissiveFollowsLightEstimate = false,
             onTrackingFailureChanged = { trackingFailure = it },
@@ -95,8 +92,18 @@ fun ARBox(players: List<GamePlayer>?) {
             onGestureListener = gestureListener,
         ) {
             boardAnchor?.let { anchor ->
-                AnchorNode(anchor = anchor) {
-                    ArBoard(players.orEmpty())
+                // A new anchor is a new node, which takes the board of the old one away with it: build the board again.
+                key(anchor) {
+                    AnchorNode(
+                        anchor = anchor,
+                        apply = {
+                            // One finger moves the board, from surface to surface.
+                            isEditable = true
+                            moveHitTest = { frame, finger -> frame.surfaceAt(finger.x, finger.y) }
+                        },
+                    ) {
+                        ArBoard(players.orEmpty())
+                    }
                 }
             }
         }
@@ -106,3 +113,9 @@ fun ARBox(players: List<GamePlayer>?) {
         ArControls(trackingFailure, onPlaceBoard = { placeBoardAtCenter() }, Modifier.align(Alignment.BottomCenter))
     }
 }
+
+/** The surface at a point of the camera picture: loose points do not count, the board would not lie flat on them. */
+private fun Frame.surfaceAt(
+    x: Float,
+    y: Float,
+) = hitTest(x, y).firstOrNull { it.isValid(depthPoint = false, point = false) }
