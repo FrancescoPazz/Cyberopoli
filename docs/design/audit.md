@@ -1,399 +1,401 @@
-# Audit grafico di Cyberopoli
+# Cyberopoli graphic audit
 
-Questo documento descrive com'è oggi l'interfaccia di Cyberopoli e come sono fatti i modelli 3D usati in AR. Serve come base per il restyling: le direzioni visive della Fase 3 e la roadmap della Fase 4 partono da qui. Durante l'audit non è stato modificato nessun file dell'app.
+This document describes the interface of Cyberopoli and the 3D models of the AR mode as they were before the restyling. The [visual directions](visual-directions.md) and the [roadmap](roadmap.md) start from here. No file of the app was changed during the audit.
 
-- **Data:** 8 dicembre 2026, codice `develop` al commit `1308fa9`.
-- **Percorsi:** i file Kotlin sono indicati a partire da `Cyberopoli/app/src/main/java/com/unibo/cyberopoli/`. Risorse e modelli sono indicati a partire da `Cyberopoli/app/src/main/`.
-- **Screenshot:** sono quelli del README in [`docs/screenshots/`](../screenshots/), fatti il 3 dicembre 2026 su un emulatore 1080×2400 a 420 dpi. Da allora la UI non è cambiata.
+It is a snapshot: “today” means 8 December 2026. Most of these problems were solved by the restyling, and many of the files named here have changed or are gone.
+
+- **Date:** 8 December 2026, code from `develop` at commit `1308fa9`.
+- **Paths:** Kotlin files start from `Cyberopoli/app/src/main/java/com/unibo/cyberopoli/`. Resources and models start from `Cyberopoli/app/src/main/`.
+- **Screenshots:** the ones the README had at the time, taken on 3 December 2026 on a 1080×2400 emulator at 420 dpi. They are kept in [`audit/`](audit/); those of the new interface are in `docs/screenshots/`.
 
 <p>
-<img src="../screenshots/en/login.png" width="160" alt="Login, tema chiaro">
-<img src="../screenshots/en/lobby.png" width="160" alt="Lobby, tema chiaro">
-<img src="../screenshots/en/board.png" width="160" alt="Partita, tema chiaro">
-<img src="../screenshots/en/dark.png" width="160" alt="Partita, tema scuro">
-<img src="../screenshots/en/chance.png" width="160" alt="Domanda Chance">
+<img src="audit/login.webp" width="160" alt="Login, light theme">
+<img src="audit/lobby.webp" width="160" alt="Lobby, light theme">
+<img src="audit/board.webp" width="160" alt="Match, light theme">
+<img src="audit/dark.webp" width="160" alt="Match, dark theme">
+<img src="audit/chance.webp" width="160" alt="Chance question">
 </p>
 
-## In breve
+## In short
 
-1. Il codice è in salute. Build, 93 test, lint, ktlint e detekt passano. I problemi riguardano l'aspetto: rispetto a Material 3 l'app ottiene 36 punti su 100 (sezione 2.1).
-2. Il tema esiste ma non guida le schermate. Il font Nunito è applicato a un solo stile di testo. Mancano forme e spaziature comuni. Card e bottoni usano le ombre di Material 2, e nelle schermate ci sono 14 colori scritti a mano.
-3. Nove coppie di colori usate oggi stanno sotto la soglia WCAG AA, fra cui il bottone Esci e i bordi dei campi di testo. Nella legenda in tema chiaro i pallini verde e giallo dei giocatori quasi spariscono (1,45:1 e 1,23:1). Viola e blu si confondono con tutti e tre i tipi di daltonismo simulati.
-4. Durante la partita lo stato del gioco non si vede. Il dado esce solo come testo dentro un dialog. Il turno corrente non compare da nessuna parte: lo stato arriva alla schermata ma nessun componente lo disegna. Le pedine saltano da una cella all'altra. L'azione principale, “Lancia il dado”, è una voce viola nella barra in fondo.
-5. Le pedine AR vanno rifatte. Sono tutte lo stesso pedone degli scacchi preso da Sketchfab, da 31.744 triangoli contro un budget di 5.000. In tre file su cinque ci sono anche le pedine degli altri colori, sovrapposte: il giallo ne contiene quattro, per 127.000 triangoli. Dai calcoli sul modello risultano fuori centro di 7–12 mm e affondate di 8 mm nel tabellone. Va confermato su un telefono con ARCore.
-6. Il tabellone 3D è corretto e leggero: rispetta `BoardConfig.kt` cella per cella e ha 252 triangoli. Però è una lastra piatta con le stesse icone eterogenee del tabellone 2D.
-7. Nell'APK finiscono file che a runtime non servono: due `.blend`, due modelli inutilizzati e le texture sorgente, per circa 1,3 MB compressi. Ci sono poi sei avatar da 2000×2000 px (6,7 MB) mostrati al massimo a 80 dp.
+1. The code is healthy. Build, 93 tests, lint, ktlint and detekt pass. The problems are about looks: against Material 3 the app scores 36 points out of 100 (section 2.1).
+2. There is a theme, but it doesn't lead the screens. The Nunito font is applied to a single text style. There are no shared shapes or spacing. Cards and buttons use Material 2 shadows, and the screens hold 14 hand-written colors.
+3. Nine color pairs in use today are below the WCAG AA threshold, including the Logout button and the borders of the text fields. In the legend, in the light theme, the green and yellow dots of the players almost disappear (1.45:1 and 1.23:1). Purple and blue get mixed up with all three simulated types of color blindness.
+4. During a match the state of the game can't be seen. The die comes out only as text in a dialog. The current turn doesn't appear anywhere: the state reaches the screen, but no component draws it. The pawns jump from one cell to another. The main action, “Roll Dice”, is a purple item in the bar at the bottom.
+5. The AR pawns have to be redone. They are all the same chess pawn taken from Sketchfab, with 31,744 triangles against a budget of 5,000. Three files out of five also hold the pawns of the other colors, on top of each other: the yellow one has four, for 127,000 triangles. From the figures of the model they are 7–12 mm off center and sunk 8 mm into the board. To be confirmed on a phone with ARCore.
+6. The 3D board is right and light: it follows `BoardConfig.kt` cell by cell and has 252 triangles. But it is a flat slab with the same mixed icons as the 2D board.
+7. The APK holds files that are never read at runtime: two `.blend`, two unused models and the source textures, about 1.3 MB compressed. There are also six 2000×2000 px avatars (6.7 MB) shown at 80 dp at most.
 
 ## 1. Baseline
 
-Comando: `./gradlew testDebugUnitTest lintDebug ktlintCheck detekt assembleDebug`. Test, lint e detekt sono stati rilanciati con `--rerun` per escludere i risultati in cache.
+Command: `./gradlew testDebugUnitTest lintDebug ktlintCheck detekt assembleDebug`. Tests, lint and detekt were run again with `--rerun` to rule out cached results.
 
-| Controllo | Esito |
+| Check | Result |
 | --- | --- |
-| `testDebugUnitTest` | 93 test, nessun fallimento |
-| `lintDebug` | 0 errori, 76 avvisi: 50 risorse inutilizzate (47 stringhe, 2 drawable, 1 mipmap), 7 `IconLocation` (i sei avatar e il logo stanno in `drawable/` senza densità), 5 `IconDuplicates`, 5 `LocalContextResourcesRead`, 3 `NewerVersionAvailable`, 2 `ConfigurationScreenWidthHeight`, 1 `OldTargetApi`, 1 `ObsoleteSdkInt`, 1 `MonochromeLauncherIcon`, 1 `CredentialManagerMisuse` |
+| `testDebugUnitTest` | 93 tests, no failures |
+| `lintDebug` | 0 errors, 76 warnings: 50 unused resources (47 strings, 2 drawables, 1 mipmap), 7 `IconLocation` (the six avatars and the logo are in `drawable/`, without a density), 5 `IconDuplicates`, 5 `LocalContextResourcesRead`, 3 `NewerVersionAvailable`, 2 `ConfigurationScreenWidthHeight`, 1 `OldTargetApi`, 1 `ObsoleteSdkInt`, 1 `MonochromeLauncherIcon`, 1 `CredentialManagerMisuse` |
 | `ktlintCheck` | ok |
-| `detekt` | ok, baseline invariata (43 voci) |
-| `assembleDebug` | ok, APK di debug da 103 MB |
+| `detekt` | ok, baseline unchanged (43 entries) |
+| `assembleDebug` | ok, 103 MB debug APK |
 
-L'APK di debug non rappresenta il peso sullo store, perché contiene 4 architetture e codice non minificato. Serve però a vedere che cosa pesa:
+The debug APK says nothing about the size in the store, because it holds 4 architectures and code that is not minified. It does show what weighs the most:
 
-| Parte | MB compressi |
+| Part | MB, compressed |
 | --- | --- |
-| Librerie native (SceneView, Filament, ARCore; 4 architetture) | 50,4 |
-| Codice (dex di debug) | ≈34 |
-| `res/`, di cui 6,7 MB solo per gli avatar | 7,7 |
-| `assets/models/` | 4,4 |
-| Materiali e ambienti di SceneView | 2,9 |
+| Native libraries (SceneView, Filament, ARCore; 4 architectures) | 50.4 |
+| Code (debug dex) | ≈34 |
+| `res/`, of which 6.7 MB for the avatars alone | 7.7 |
+| `assets/models/` | 4.4 |
+| SceneView materials and environments | 2.9 |
 
-## 2. Tema e identità visiva
+## 2. Theme and visual identity
 
-### 2.1 Punteggio Material 3
+### 2.1 Material 3 score
 
-Valutazione fatta con la procedura di audit della skill `material-3`, su 10 categorie.
+Measured with the audit procedure of the `material-3` skill, on 10 categories.
 
-| Categoria | Punti | Stato | Motivo principale |
+| Category | Points | State | Main reason |
 | --- | --- | --- | --- |
-| Colori | 4/10 | attenzione | Schema completo, ma 14 colori scritti a mano, accenti usati senza una regola e contrasti sotto AA |
-| Tipografia | 2/10 | insufficiente | Un solo stile personalizzato, Nunito e Roboto mescolati, dimensioni fisse fuori dalla scala |
-| Forme | 3/10 | insufficiente | Nessun `Shapes` nel tema, cinque raggi diversi scritti a mano |
-| Elevazione | 3/10 | insufficiente | Ombre in stile Material 2 su card e bottoni |
-| Componenti | 5/10 | attenzione | Componenti M3, ma `NavigationBar` usata per le azioni, bottoni duplicati e card dentro card |
-| Layout | 4/10 | attenzione | Solo verticale, nessuna scala di spaziature, molto spazio vuoto |
-| Navigazione | 5/10 | attenzione | Titoli non tradotti, Impostazioni presente in due barre, icona di Scan sbagliata |
-| Movimento | 1/10 | insufficiente | Nessuna animazione oltre a quelle di default dei componenti |
-| Accessibilità | 4/10 | attenzione | Contrasti sotto AA, giocatori distinti solo dal colore, testi non tradotti |
-| Tema | 5/10 | attenzione | Scelta chiaro/scuro/sistema funzionante, ma schemi a contrasto mai usati, flash bianco all'avvio, icona non a tema |
-| **Totale** | **36/100** | | |
+| Color | 4/10 | warning | Complete scheme, but 14 hand-written colors, accents used without a rule and contrast below AA |
+| Typography | 2/10 | poor | A single custom style, Nunito and Roboto mixed, fixed sizes outside the scale |
+| Shape | 3/10 | poor | No `Shapes` in the theme, five different radii written by hand |
+| Elevation | 3/10 | poor | Material 2 shadows on cards and buttons |
+| Components | 5/10 | warning | M3 components, but `NavigationBar` used for actions, duplicated buttons and cards inside cards |
+| Layout | 4/10 | warning | Portrait only, no spacing scale, a lot of empty space |
+| Navigation | 5/10 | warning | Titles not translated, Settings in two bars, wrong icon for Scan |
+| Motion | 1/10 | poor | No animation beyond the default ones of the components |
+| Accessibility | 4/10 | warning | Contrast below AA, players told apart only by color, texts not translated |
+| Theme | 5/10 | warning | Working light/dark/system choice, but contrast schemes never used, white flash at launch, icon without a themed version |
+| **Total** | **36/100** | | |
 
-### 2.2 Colori
+### 2.2 Color
 
-Lo schema scuro usa verde `#00FF00`, ciano `#00FFFF` e magenta `#FF00FF` su nero `#0A0A0A`, con superfici grigie da `#1A1A1A` a `#2C2C2C`. Lo schema chiaro usa `#008000`, `#008080` e `#800080` su grigi `#F5F5F5` e `#E0E0E0`.
+The dark scheme uses green `#00FF00`, cyan `#00FFFF` and magenta `#FF00FF` on black `#0A0A0A`, with gray surfaces from `#1A1A1A` to `#2C2C2C`. The light scheme uses `#008000`, `#008080` and `#800080` on the grays `#F5F5F5` and `#E0E0E0`.
 
-- Il tema chiaro è una copia spenta di quello scuro. Le superfici sono grigio medio e il marchio quasi non si vede, come si nota nello screenshot del login.
-- Gli accenti non hanno ruoli fissi. Il magenta (`tertiary`) indica la voce selezionata nella barra in basso, i titoli di sezione della Home, il testo dei bottoni principali (`AuthButton`, `ProfileButton`) e le azioni di gioco. Il verde (`primary`) è usato per altri titoli e altri bottoni.
-- Nelle schermate ci sono 14 colori scritti a mano: `Color.Red` per l'asterisco dei campi obbligatori e per il mirino AR, `Color.Green`/`Color.Red` per le risposte, `Color.Gray` per i bordi delle celle, `Color.White`/`Color.Black` e i tre colori del podio (`Top3RankingSection.kt:21-23`).
-- Nel tema scuro `inverseOnSurface` coincide con `inverseSurface` (contrasto 1:1, `ui/theme/Theme.kt:35`). Oggi non si vede perché l'app usa i Toast, ma una Snackbar avrebbe il testo invisibile.
-- Nel tema scuro `surfaceContainerHigh` e `surfaceContainerHighest` hanno lo stesso valore (`ui/theme/Color.kt:47-48`).
-- Gli schemi a contrasto medio e alto occupano circa 300 righe fra `Color.kt` e `Theme.kt`, ma non vengono mai usati: `contrastLevel` non viene passato da nessuna parte (`ui/navigation/Navigation.kt:60`). Allo schema chiaro ad alto contrasto manca inoltre `onTertiaryContainer`.
-- Il ramo per il colore dinamico restituisce comunque gli schemi fissi (`Theme.kt:258`). Lasciare il colore dinamico spento è corretto, perché preserva i colori del marchio; il ramo però è codice morto.
-- Lo sfondo del tabellone usa `secondaryContainer`, un azzurro-verde (`#B0E0E0` chiaro, `#005B5B` scuro) che non compare altrove.
-- Il tema XML è `Theme.AppCompat.Light.NoActionBar` senza sfondo della finestra (`res/values/themes.xml`). All'avvio compare un lampo bianco anche in tema scuro. Manca la SplashScreen API.
-- Lo sfondo dell'icona dell'app (`#051726`, blu notte) non appartiene alla palette.
+- The light theme is a dull copy of the dark one. The surfaces are mid gray and the brand can hardly be seen, as the login screenshot shows.
+- The accents have no fixed roles. Magenta (`tertiary`) marks the selected item of the bottom bar, the section titles of the Home, the text of the main buttons (`AuthButton`, `ProfileButton`) and the game actions. Green (`primary`) is used for other titles and other buttons.
+- The screens hold 14 hand-written colors: `Color.Red` for the asterisk of the required fields and for the AR reticle, `Color.Green`/`Color.Red` for the answers, `Color.Gray` for the borders of the cells, `Color.White`/`Color.Black` and the three colors of the podium (`Top3RankingSection.kt:21-23`).
+- In the dark theme `inverseOnSurface` is the same as `inverseSurface` (contrast 1:1, `ui/theme/Theme.kt:35`). It doesn't show today because the app uses Toasts, but the text of a Snackbar would be invisible.
+- In the dark theme `surfaceContainerHigh` and `surfaceContainerHighest` have the same value (`ui/theme/Color.kt:47-48`).
+- The medium and high contrast schemes take about 300 lines between `Color.kt` and `Theme.kt`, but are never used: `contrastLevel` isn't passed anywhere (`ui/navigation/Navigation.kt:60`). The high contrast light scheme also lacks `onTertiaryContainer`.
+- The dynamic color branch returns the fixed schemes anyway (`Theme.kt:258`). Keeping dynamic color off is right, because it preserves the colors of the brand; but the branch is dead code.
+- The background of the board uses `secondaryContainer`, a blue-green (`#B0E0E0` light, `#005B5B` dark) that appears nowhere else.
+- The XML theme is `Theme.AppCompat.Light.NoActionBar` without a window background (`res/values/themes.xml`). A white flash shows at launch in the dark theme too. The SplashScreen API is missing.
+- The background of the app icon (`#051726`, midnight blue) is not in the palette.
 
-### 2.3 Contrasto (WCAG AA)
+### 2.3 Contrast (WCAG AA)
 
-Le soglie sono 4,5:1 per il testo e 3:1 per bordi ed elementi grafici. Le superfici dei dialog sono calcolate con la formula di elevazione tonale di Material 3 (8 dp).
+The thresholds are 4.5:1 for text and 3:1 for borders and graphic elements. The surfaces of the dialogs are computed with the tonal elevation formula of Material 3 (8 dp).
 
-| Tema | Dove | Colori | Contrasto | Esito |
+| Theme | Where | Colors | Contrast | Result |
 | --- | --- | --- | --- | --- |
-| chiaro | Bottone Esci (logout) | `#F5F5F5` su `#FF4000` | 3,22:1 | sotto soglia |
-| chiaro | Testo “Persa” nello storico | `#FF4000` su `#D6D6D6` | 2,41:1 | sotto soglia |
-| chiaro | Bordo dei campi di testo | `#A0A0A0` su `#F5F5F5` | 2,40:1 | sotto soglia |
-| chiaro | Titolo dei dialog di gioco | `#008000` su `#C5D5C5` | 3,35:1 | sotto soglia |
-| chiaro | Bordo delle celle | `#888888` su `#B0E0E0` | 2,46:1 | sotto soglia |
-| scuro | Bottone Esci (logout) | `#F5F5F5` su `#FF4000` | 3,22:1 | sotto soglia |
-| scuro | Bordo dei campi di testo | `#404040` su `#0A0A0A` | 1,91:1 | sotto soglia |
-| scuro | Card “La mia posizione” | `#B0FFB0` su `#008000` | 4,35:1 | sotto soglia (e sopra c'è anche un gradiente) |
-| scuro | Bordo delle celle | `#888888` su `#005B5B` | 2,24:1 | sotto soglia |
-| scuro | Snackbar (oggi non usata) | `#F5F5F5` su `#F5F5F5` | 1,00:1 | latente |
-| chiaro | Testo dei bottoni verdi | `#F5F5F5` su `#008000` | 4,71:1 | ok, di poco |
-| chiaro | Azioni di gioco in magenta | `#800080` su `#E0E0E0` | 7,14:1 | ok |
-| scuro | Titoli verdi | `#00FF00` su `#0A0A0A` | 14,43:1 | ok |
-| scuro | Azioni di gioco in magenta | `#FF00FF` su `#232323` | 5,01:1 | ok |
+| light | Logout button | `#F5F5F5` on `#FF4000` | 3.22:1 | below |
+| light | “Loss” text in the history | `#FF4000` on `#D6D6D6` | 2.41:1 | below |
+| light | Border of the text fields | `#A0A0A0` on `#F5F5F5` | 2.40:1 | below |
+| light | Title of the game dialogs | `#008000` on `#C5D5C5` | 3.35:1 | below |
+| light | Border of the cells | `#888888` on `#B0E0E0` | 2.46:1 | below |
+| dark | Logout button | `#F5F5F5` on `#FF4000` | 3.22:1 | below |
+| dark | Border of the text fields | `#404040` on `#0A0A0A` | 1.91:1 | below |
+| dark | “My rank” card | `#B0FFB0` on `#008000` | 4.35:1 | below (and there is a gradient on top) |
+| dark | Border of the cells | `#888888` on `#005B5B` | 2.24:1 | below |
+| dark | Snackbar (not used today) | `#F5F5F5` on `#F5F5F5` | 1.00:1 | latent |
+| light | Text of the green buttons | `#F5F5F5` on `#008000` | 4.71:1 | ok, just |
+| light | Game actions in magenta | `#800080` on `#E0E0E0` | 7.14:1 | ok |
+| dark | Green titles | `#00FF00` on `#0A0A0A` | 14.43:1 | ok |
+| dark | Game actions in magenta | `#FF00FF` on `#232323` | 5.01:1 | ok |
 
-### 2.4 Tipografia, forme, elevazione, movimento
+### 2.4 Typography, shape, elevation, motion
 
-- **Tipografia.** `Typography` personalizza solo `bodyLarge`, con Nunito SemiBold (`res/font/ic_font.ttf`); Nunito ExtraBold (`ic_font_bold.ttf`) entra in gioco solo quando quel testo è in grassetto. Tutti gli altri stili restano Roboto, quindi la stessa schermata mescola due font: nel login i campi sono in Nunito, schede e bottoni in Roboto. Fuori dalla scala tipografica ci sono cinque dimensioni fisse (da 15 a 24 sp), più la scritta 3D a 48 sp. I nomi `ic_font*` non dicono che si tratta di Nunito.
-- **Forme.** Nel tema non c'è nessun `Shapes`. Ci sono 16 `RoundedCornerShape` scritti a mano con cinque raggi diversi (8, 10, 12, 16 e 20 dp), più le pillole di default dei bottoni.
-- **Elevazione.** Le card hanno ombre da 1 a 6 dp e i bottoni da 4 a 8 dp, come in Material 2. L'elevazione tonale compare solo nei dialog, dove la tinta verde abbassa il contrasto del titolo a 3,35:1.
-- **Movimento.** Nel codice UI non c'è nessuna animazione (`animate*AsState`, `AnimatedVisibility`, `AnimatedContent`, `Crossfade` o transizioni infinite); si muovono solo i componenti Material per conto loro. L'impostazione di sistema “rimuovi animazioni” oggi è rispettata perché non c'è niente da togliere. M4 dovrà continuare a rispettarla.
-- **Spaziature.** Non esiste una scala. I padding vanno da 1 a 32 dp, con casi come `padding(bottom = 140.dp)` in `ARBox.kt:168`.
+- **Typography.** `Typography` customizes only `bodyLarge`, with Nunito SemiBold (`res/font/ic_font.ttf`); Nunito ExtraBold (`ic_font_bold.ttf`) comes in only when that text is bold. All the other styles stay in Roboto, so the same screen mixes two fonts: in the login the fields are in Nunito, tabs and buttons in Roboto. Outside the type scale there are five fixed sizes (from 15 to 24 sp), plus the 3D text at 48 sp. The names `ic_font*` don't say that this is Nunito.
+- **Shape.** The theme has no `Shapes`. There are 16 `RoundedCornerShape` written by hand with five different radii (8, 10, 12, 16 and 20 dp), plus the default pills of the buttons.
+- **Elevation.** Cards have shadows from 1 to 6 dp and buttons from 4 to 8 dp, as in Material 2. Tonal elevation appears only in the dialogs, where the green tint lowers the contrast of the title to 3.35:1.
+- **Motion.** The UI code has no animation at all (`animate*AsState`, `AnimatedVisibility`, `AnimatedContent`, `Crossfade` or infinite transitions); only the Material components move, on their own. The system setting “Remove animations” is respected today because there is nothing to remove. M4 will have to keep respecting it.
+- **Spacing.** There is no scale. Paddings go from 1 to 32 dp, with cases like `padding(bottom = 140.dp)` in `ARBox.kt:168`.
 
-### 2.5 Identità: mascotte, logo, icona
+### 2.5 Identity: mascot, logo, icon
 
-- La mascotte è un'immagine fotorealistica: un gentiluomo con cilindro, maschera bianca e baffi (`res/drawable/logo.png`, 500×500). Nel login è mostrata a 250 dp, cioè circa 656 px a 420 dpi, quindi viene ingrandita e risulta morbida. Lo stile fotografico stona sia con la UI piatta al neon sia con le icone clip-art del tabellone.
-- Non esiste un logotipo. “CYBEROPOLI” è un `Text3D` (`ui/screens/auth/view/composables/Text3D.kt`) in grassetto di sistema, verde con un'ombra magenta spostata, e copre le gambe della mascotte.
-- Il mockup Figma (`docs/mockups/Cyberopoli.fig`, wireframe in scala di grigi) seguiva un'idea diversa e più coerente: mascotte su un motivo a circuito stampato, scritta in stile stencil, bottoni blu notte. È un buon punto di partenza per la Fase 3.
-- L'icona dell'app è la foto della mascotte su uno sfondo fantascientifico molto carico: alle dimensioni di un'icona non si legge. Manca lo strato monocromatico per le icone a tema di Android 13+ (avviso lint `MonochromeLauncherIcon`).
-- Da tenere presente in Fase 3: la mascotte ricorda sia l'omino del Monopoly sia la maschera di Guy Fawkes, e il tabellone usa i loghi veri dei social. Far evolvere la mascotte è l'occasione per renderla più riconoscibile come personaggio di Cyberopoli. Se tenere i loghi veri o passare a pittogrammi propri è una scelta da fare insieme alle direzioni visive.
+- The mascot is a photorealistic image: a gentleman with a top hat, a white mask and a mustache (`res/drawable/logo.png`, 500×500). The login shows it at 250 dp, about 656 px at 420 dpi, so it is enlarged and looks soft. The photographic style clashes both with the flat neon UI and with the clip-art icons of the board.
+- There is no wordmark. “CYBEROPOLI” is a `Text3D` (`ui/screens/auth/view/composables/Text3D.kt`) in the bold system font, green with an offset magenta shadow, and it covers the legs of the mascot.
+- The Figma mockup (`docs/mockups/Cyberopoli.fig`, grayscale wireframes) followed a different and more consistent idea: the mascot on a printed circuit pattern, stencil lettering, midnight blue buttons. It is a good starting point for Phase 3.
+- The app icon is the photo of the mascot on a very busy science fiction background: at the size of an icon it can't be read. The monochrome layer for the themed icons of Android 13+ is missing (lint warning `MonochromeLauncherIcon`).
+- To keep in mind for Phase 3: the mascot recalls both the Monopoly man and the Guy Fawkes mask, and the board uses the real logos of the social networks. Evolving the mascot is the chance to make it more recognizable as a character of Cyberopoli. Whether to keep the real logos or move to pictograms of its own is a choice to make together with the visual directions.
 
-## 3. Schermate
+## 3. Screens
 
-### Avvio e caricamento
+### Launch and loading
 
 `MainActivity.kt`, `ui/screens/loading/view/LoadingScreen.kt`
 
-- All'avvio la finestra è bianca anche in tema scuro (sezione 2.2).
-- `LoadingScreen` mostra uno spinner con la scritta “Caricamento”, senza nessun elemento del marchio. Viene anche inserito dentro altre schermate (Home, Profilo, Lobby, Partita), quindi i caricamenti hanno aspetti diversi. La Classifica usa un suo spinner e, se la lista è vuota, lo mostra per sempre (`RankingScreen.kt:44-60`).
-- La modalità immersiva è attiva su tutte le schermate (`MainActivity.kt:37-56`): barra di stato e barra di navigazione restano nascoste anche nei form e nelle impostazioni.
+- At launch the window is white in the dark theme too (section 2.2).
+- `LoadingScreen` shows a spinner with the word “Loading”, with nothing of the brand. It is also placed inside other screens (Home, Profile, Lobby, Match), so the loading states look different from each other. The Ranking has its own spinner and, if the list is empty, shows it forever (`RankingScreen.kt:44-60`).
+- Immersive mode is on in every screen (`MainActivity.kt:37-56`): status bar and navigation bar stay hidden in forms and settings too.
 
-### Accesso (login, registrazione, ospite)
+### Sign in (login, sign-up, guest)
 
-`ui/screens/auth/view/`, screenshot `login.png`
+`ui/screens/auth/view/`, screenshot [login](audit/login.webp)
 
-- Il titolo nella barra in alto è “Auth”. `TopBar` cerca una stringa con lo stesso nome della route, ma nessuna stringa si chiama “Auth”, “Home” e così via (`ui/components/AppBar.kt:55-68`). Così ogni schermata mostra il nome inglese della route, anche in italiano. Anche il colore speciale previsto per l'Auth non si attiva mai, perché il confronto avviene fra la route completa e la stringa “Auth” (`AppBar.kt:79`).
-- Il bottone principale “LOGIN” sembra secondario: `AuthButton` ha lo sfondo quasi bianco in tema chiaro (quasi nero in scuro), il testo magenta e un'ombra da 8 dp (`AuthButton.kt:29-38`). Lo stesso componente è usato per le azioni della Lobby.
-- La scritta 3D copre la mascotte, e la mascotte è ingrandita oltre la sua risoluzione.
-- I font sono mescolati: i campi in Nunito, schede e bottoni in Roboto. L'asterisco dei campi obbligatori è `Color.Red` (`ui/components/CyberOutlinedTextField.kt:44`). Gli errori compaiono come Toast (`AuthScreen.kt:78`), che spariscono e non sono legati al campo sbagliato.
-- Sugli schermi alti la metà inferiore resta vuota.
+- The title in the top bar is “Auth”. `TopBar` looks for a string with the same name as the route, but no string is called “Auth”, “Home” and so on (`ui/components/AppBar.kt:55-68`). So every screen shows the English name of the route, in Italian too. The special color meant for Auth never comes on either, because the full route is compared with the string “Auth” (`AppBar.kt:79`).
+- The main button, “LOGIN”, looks secondary: `AuthButton` has an almost white background in the light theme (almost black in the dark one), magenta text and an 8 dp shadow (`AuthButton.kt:29-38`). The same component is used for the actions of the Lobby.
+- The 3D text covers the mascot, and the mascot is enlarged beyond its resolution.
+- The fonts are mixed: fields in Nunito, tabs and buttons in Roboto. The asterisk of the required fields is `Color.Red` (`ui/components/CyberOutlinedTextField.kt:44`). Errors appear as Toasts (`AuthScreen.kt:78`), which disappear and are not tied to the wrong field.
+- On tall screens the lower half stays empty.
 
 ### Home
 
-`ui/screens/home/view/`. Non c'è uno screenshot, perché la Home richiede un account registrato.
+`ui/screens/home/view/`. There is no screenshot, because the Home needs a registered account.
 
-- La card di benvenuto ha un gradiente verde → ciano → magenta al 60/40/20% sotto testo `onSurface` (`ui/components/CyberopoliGradientCard.kt:25-30`), quindi il contrasto cambia lungo la card. Lo stesso gradiente torna nel Profilo.
-- La card “Gioca Ora” contiene un solo bottone (`PlayActionsCard.kt`). È l'azione principale dell'app, ma ha lo stesso peso visivo delle altre card.
-- I titoli di sezione sono in magenta e le card hanno ombre. Le voci dello storico partite si leggono come un modulo da compilare: “Partite – data”, “Punti Internet: N”, “Risultato: Vinta” (`MatchHistoryItem.kt`).
-- Le barre delle app più usate sono le `LinearProgressIndicator` di default: funzionano, ma sono anonime.
+- The welcome card has a green → cyan → magenta gradient at 60/40/20% under `onSurface` text (`ui/components/CyberopoliGradientCard.kt:25-30`), so the contrast changes along the card. The same gradient comes back in the Profile.
+- The “Play Now” card holds a single button (`PlayActionsCard.kt`). It is the main action of the app, but it has the same visual weight as the other cards.
+- The section titles are magenta and the cards have shadows. The items of the match history read like a form to fill in: “Matches – date”, “Internet points: N”, “Result: Win” (`MatchHistoryItem.kt`).
+- The bars of the most used apps are the default `LinearProgressIndicator`: they work, but have no character.
 
-### Scansione
+### Scan
 
 `ui/screens/scan/view/`
 
-- Il titolo è ripetuto: nella barra in alto (“Scan”, non tradotto) e subito sotto come `Text3D` (“Scansiona”).
-- L'anteprima della fotocamera è un quadrato fisso da 300 dp con bordo verde (`QRCodeScanner.kt:95-98`). Non c'è una cornice che guidi l'inquadratura e non c'è la torcia.
-- “Entra” e “Entra con codice casuale” sono due bottoni pieni con lo stesso peso. “Entra” si disattiva quando manca il permesso sulle statistiche d'uso, senza spiegare perché (`ScanScreen.kt:189`).
+- The title is repeated: in the top bar (“Scan”, not translated) and right below as a `Text3D`.
+- The camera preview is a fixed 300 dp square with a green border (`QRCodeScanner.kt:95-98`). There is no frame to guide the aim and no torch.
+- “Enter” and “Enter with random code” are two filled buttons with the same weight. “Enter” is disabled when the usage access permission is missing, without saying why (`ScanScreen.kt:189`).
 
 ### Lobby
 
-`ui/screens/lobby/view/`, screenshot `lobby.png`
+`ui/screens/lobby/view/`, screenshot [lobby](audit/lobby.webp)
 
-- Il codice della lobby, cioè l'informazione che serve agli altri giocatori, è la cosa meno visibile: una riga di testo normale (“Codice lobby: AS03PH”), senza modo di copiarlo o condividerlo.
-- Per ogni giocatore c'è solo il nome e una piccola scritta “Pronto” o “In attesa”. Non compaiono né l'avatar né il colore che il giocatore avrà in partita.
-- I tre bottoni “Non pronto”, “Esci” e “Inizia” sono identici (`LobbyActions.kt:34-51`): uscire e iniziare hanno lo stesso aspetto.
-- Il centro dello schermo resta vuoto.
-- Il conteggio usa `members.size` mentre la lista toglie i duplicati (`LobbyContent.kt:36,43`), quindi i due numeri possono non coincidere.
+- The lobby code, which is what the other players need, is the least visible thing: a line of normal text (“Lobby code: AS03PH”), with no way to copy or share it.
+- For each player there is only the name and a small “Ready” or “Waiting”. Neither the avatar nor the color the player will have in the match is shown.
+- The three buttons “Not ready”, “Exit” and “Start” are identical (`LobbyActions.kt:34-51`): leaving and starting look the same.
+- The middle of the screen stays empty.
+- The count uses `members.size` while the list removes duplicates (`LobbyContent.kt:36,43`), so the two numbers may differ.
 
-### Partita: tabellone 2D
+### Match: 2D board
 
-`ui/screens/game/view/`, `ui/components/GameBottomBar.kt`, screenshot `board.png`, `dark.png`, `subscribe.png`
+`ui/screens/game/view/`, `ui/components/GameBottomBar.kt`, screenshots [board](audit/board.webp), [dark](audit/dark.webp), [subscribe](audit/subscribe.webp)
 
-- L'azione principale è nascosta. “Lancia il dado” e “Passa il turno” sono voci di una `NavigationBar` (`GameBottomBar.kt:40-79`), cioè un componente pensato per navigare fra schermate. Il testo è magenta e le etichette lunghe vengono troncate (“Subscribe to the so…”).
-- Il dado non compare a schermo: il numero arriva come testo dentro un dialog.
-- Nessuno vede di chi è il turno. `currentTurnIndex`, `diceRoll` e `startAnimation` arrivano in `GameParams` ma nessun componente li legge (`ui/screens/game/viewmodel/GameParams.kt:20-28`).
-- Le pedine sono avatar da 20 dp dentro un cerchio colorato da 24 dp nell'angolo della cella (`CellOccupants.kt:37-56`). I 2 dp di colore sono l'unico modo per distinguere i giocatori. Quando si spostano, le pedine saltano direttamente alla nuova cella.
-- Il tabellone è un quadrato azzurro-verde con 12 dp di margine e bordi grigi da 2 dp (`Color.Gray`, contrasto 2,46:1 e 2,24:1). Il quadrato 3×3 al centro è vuoto. Le icone hanno stili diversi fra loro: loghi veri (TikTok, Facebook, YouTube, WhatsApp), stella clip-art, cappello da spia, cartello di divieto, router, monitor VPN, bandiera a scacchi. Sono anche ritagliate con `ContentScale.Crop`.
-- Il punteggio compare due volte: nella legenda (“60 pts”, non tradotto) e nella riga “Punti Internet: 60”. Il bottone verde pieno “Modalità AR” fa concorrenza all'azione principale.
-- Nel tema scuro il bottone AR verde neon e le azioni magenta sul grigio risultano stridenti.
+- The main action is hidden. “Roll Dice” and “Pass turn” are items of a `NavigationBar` (`GameBottomBar.kt:40-79`), a component made to move between screens. The text is magenta and long labels are cut (“Subscribe to the so…”).
+- The die doesn't appear on screen: the number comes as text in a dialog.
+- Nobody can see whose turn it is. `currentTurnIndex`, `diceRoll` and `startAnimation` reach `GameParams`, but no component reads them (`ui/screens/game/viewmodel/GameParams.kt:20-28`).
+- The pawns are 20 dp avatars inside a colored 24 dp circle in the corner of the cell (`CellOccupants.kt:37-56`). Those 2 dp of color are the only way to tell the players apart. When they move, the pawns jump straight to the new cell.
+- The board is a blue-green square with a 12 dp margin and gray 2 dp borders (`Color.Gray`, contrast 2.46:1 and 2.24:1). The 3×3 square in the middle is empty. The icons have different styles: real logos (TikTok, Facebook, YouTube, WhatsApp), a clip-art star, a spy hat, a no-entry sign, a router, a VPN monitor, a checkered flag. They are also cropped with `ContentScale.Crop`.
+- The score appears twice: in the legend (“60 pts”, not translated) and in the row “Internet points: 60”. The filled green “AR Mode” button competes with the main action.
+- In the dark theme the neon green AR button and the magenta actions on gray clash.
 
-### Dialoghi di gioco
+### Game dialogs
 
-`GameDialog.kt`, `QuestionResultDialog.kt`, `LoadingQuestionDialog.kt`, screenshot `chance.png`, `subscribe.png`, `hacker.png`
+`GameDialog.kt`, `QuestionResultDialog.kt`, `LoadingQuestionDialog.kt`, screenshots [chance](audit/chance.webp), [subscribe](audit/subscribe.webp), [hacker](audit/hacker.webp)
 
-- Ogni opzione è un bottone verde pieno: “Accetta” e “Rifiuta” sono identici. Le risposte del quiz sono quattro pillole piene con il testo centrato su più righe (`GameDialog.kt:100-109`).
-- Il titolo è centrato con 32 dp di margine per lato, per lasciare spazio all'icona di aiuto. Il risultato sono a capo strani, per esempio “Distracted / Conversation” rientrato in `hacker.png` (`GameDialog.kt:70-78`).
-- La superficie ha una tinta verde e il titolo è verde: in tema chiaro il contrasto è 3,35:1.
-- Il dialog non mostra l'icona o un'illustrazione dell'evento (hacker, chance, VPN…), anche se le icone esistono già.
-- In `QuestionResultDialog` risposta giusta e sbagliata si distinguono solo per `Color.Green` e `Color.Red` (`QuestionResultDialog.kt:61-72`), senza una spunta o una croce. Per chi non distingue rosso e verde le due risposte sembrano uguali.
-- “OK” e “Help” sono scritti a mano. Il bottone di aiuto è grande 24 dp (`GameDialog.kt:80-90`).
+- Every option is a filled green button: “Accept” and “Decline” are identical. The answers of the quiz are four filled pills with centered text on several lines (`GameDialog.kt:100-109`).
+- The title is centered with a 32 dp margin on each side, to leave room for the help icon. The result is odd line breaks, like the indented “Distracted / Conversation” in the [hacker](audit/hacker.webp) screenshot (`GameDialog.kt:70-78`).
+- The surface has a green tint and the title is green: in the light theme the contrast is 3.35:1.
+- The dialog doesn't show the icon or a picture of the event (hacker, chance, VPN…), even though the icons already exist.
+- In `QuestionResultDialog` right and wrong answers differ only by `Color.Green` and `Color.Red` (`QuestionResultDialog.kt:61-72`), without a tick or a cross. To those who can't tell red from green the two answers look the same.
+- “OK” and “Help” are written in the code. The help button is 24 dp wide (`GameDialog.kt:80-90`).
 
-### Modalità AR
+### AR mode
 
-`ui/screens/ar/view/ARBox.kt`, `Reticle.kt`, `GameContent.kt:63-100`. Non ci sono screenshot, perché l'emulatore non ha ARCore.
+`ui/screens/ar/view/ARBox.kt`, `Reticle.kt`, `GameContent.kt:63-100`. There are no screenshots, because the emulator doesn't have ARCore.
 
-- Non c'è nessuna guida. `ARBox` registra `trackingFailure` ma non lo mostra mai (`ARBox.kt:61,109`), quindi l'utente non vede messaggi come “muovi il telefono”.
-- Il mirino è una croce rossa scritta a mano (`Reticle.kt:30-36`). “Posiziona il tabellone” è un FAB con dentro del testo e `padding(bottom = 140.dp)` (`ARBox.kt:163-174`). La freccia per chiudere è bianca e ha la descrizione inglese “Close AR Mode” (`GameContent.kt:81-85`).
-- Per uscire dall'AR si preme un bottone che si chiama “Modalità AR”, perché la stessa riga viene riusata (`GameContent.kt:94-97`).
-- Le pedine che stanno sulla stessa cella si sovrappongono nello stesso punto e non si muovono con un'animazione. I problemi dei modelli sono descritti nella sezione 5.
+- There is no guidance. `ARBox` records `trackingFailure` but never shows it (`ARBox.kt:61,109`), so the user never sees messages like “move the phone”.
+- The reticle is a red cross written by hand (`Reticle.kt:30-36`). “Place the board” is a FAB with text inside and `padding(bottom = 140.dp)` (`ARBox.kt:163-174`). The arrow to close is white and has the English description “Close AR Mode” (`GameContent.kt:81-85`).
+- To leave AR you press a button called “AR Mode”, because the same row is reused (`GameContent.kt:94-97`).
+- Pawns on the same cell overlap in the same spot, and they don't move with an animation. The problems of the models are in section 5.
 
-### Classifica
+### Ranking
 
-`ui/screens/ranking/view/`. Non c'è uno screenshot.
+`ui/screens/ranking/view/`. There is no screenshot.
 
-- Il podio usa le emoji di sistema (🥇👑, 🥈, 🥉) e oro, argento e bronzo scritti a mano con testo nero (`Top3RankingSection.kt:21-23`, `PodiumSlot.kt:114`). “Top 3”, “pt” e il formato “5#” sono scritti a mano.
-- Ogni riga è una card dentro una card, con divisori fra una card e l'altra (`RankingListCard.kt`, `RankingListItem.kt`): tre cornici una dentro l'altra.
-- Tutte le righe stanno in una `Column` con scroll e non in una lista lazy, e ognuna carica un avatar da 2000 px (sezione 6).
-- Con la lista vuota lo spinner resta per sempre.
+- The podium uses the system emoji (🥇👑, 🥈, 🥉) and hand-written gold, silver and bronze with black text (`Top3RankingSection.kt:21-23`, `PodiumSlot.kt:114`). “Top 3”, “pt” and the “5#” format are written in the code.
+- Every row is a card inside a card, with dividers between one card and the next (`RankingListCard.kt`, `RankingListItem.kt`): three frames one inside the other.
+- All the rows are in a scrolling `Column` instead of a lazy list, and each one loads a 2000 px avatar (section 6).
+- With an empty list the spinner stays forever.
 
-### Profilo
+### Profile
 
 `ui/screens/profile/view/`
 
-- In alto c'è lo stesso gradiente arcobaleno della Home. “Cambia avatar” ha l'icona della fotocamera, ma in realtà passa al successivo dei sei avatar predefiniti (`ProfileHeader.kt:57-67`, `util/AvatarUtils.kt:46-51`).
-- La sezione di modifica mette una card dentro un'altra card con doppio padding (32 dp in tutto), e si apre e chiude con bottoni “Modifica Profilo” / “Nascondi” (`EditProfileSection.kt:78-118`). Le icone dei dialog di esito hanno descrizioni in inglese. “N/A” è scritto a mano (`GameStatisticsSection.kt:62`).
-- La griglia 2×2 delle statistiche è strutturata bene, ma ha un aspetto generico.
+- At the top there is the same rainbow gradient as in the Home. “Change avatar” has the camera icon, but it actually moves to the next of the six built-in avatars (`ProfileHeader.kt:57-67`, `util/AvatarUtils.kt:46-51`).
+- The edit section puts a card inside another card with double padding (32 dp in all), and it opens and closes with the buttons “Edit Profile” / “Hide” (`EditProfileSection.kt:78-118`). The icons of the result dialogs have English descriptions. “N/A” is written in the code (`GameStatisticsSection.kt:62`).
+- The 2×2 grid of the statistics is well structured, but looks generic.
 
-### Impostazioni
+### Settings
 
-`ui/screens/settings/view/`, screenshot `instructions.png`
+`ui/screens/settings/view/`, screenshot [instructions](audit/instructions.webp)
 
-- Le righe del tema sono fatte bene: alte 56 dp, selezionabili per intero, con `Role.RadioButton`. Possono fare da modello per le altre liste. Nella sezione lingua invece si può toccare solo il cerchio, non l'etichetta (`LanguageSection.kt:32-41`).
-- Le regole del gioco stanno in un `AlertDialog` di nove pagine, con emoji nei titoli: molto testo dentro un dialog.
-- Il bottone Esci è rosso con un'ombra da 8 dp e un contrasto di 3,22:1.
-- I divisori usano `outline` invece di `outlineVariant`.
+- The theme rows are well made: 56 dp tall, selectable as a whole, with `Role.RadioButton`. They can be the model for the other lists. In the language section, instead, only the circle can be tapped, not the label (`LanguageSection.kt:32-41`).
+- The rules of the game are in a nine-page `AlertDialog`, with emoji in the titles: a lot of text for a dialog.
+- The Logout button is red with an 8 dp shadow and a contrast of 3.22:1.
+- The dividers use `outline` instead of `outlineVariant`.
 
-### Navigazione e barre
+### Navigation and bars
 
 `ui/components/AppBar.kt`
 
-- Impostazioni compare due volte: nella barra in basso e come icona nella barra in alto.
-- L'icona di Scan è `Icons.Filled.Image` (una fotografia), quella della Classifica è `AutoGraph`.
-- La voce selezionata è magenta con un indicatore al 20%. Quelle non selezionate usano `onBackground`.
-- La barra in alto è grigia (`surfaceContainerHighest`) su tutte le schermate.
+- Settings appears twice: in the bottom bar and as an icon in the top bar.
+- The Scan icon is `Icons.Filled.Image` (a photograph), the Ranking one is `AutoGraph`.
+- The selected item is magenta with an indicator at 20%. The others use `onBackground`.
+- The top bar is gray (`surfaceContainerHighest`) on every screen.
 
-## 4. Accessibilità e lingue
+## 4. Accessibility and languages
 
-### Colori dei giocatori
+### Player colors
 
-I colori vengono da `util/PlayerColorUtils.kt`. Nella legenda sono pallini da 16 dp e, trattandosi di elementi grafici, devono avere almeno 3:1 rispetto allo sfondo.
+The colors come from `util/PlayerColorUtils.kt`. In the legend they are 16 dp dots and, being graphic elements, they need at least 3:1 against the background.
 
-| Giocatore | Su legenda chiara `#D0D0D0` | Su legenda scura `#202020` |
+| Player | On the light legend `#D0D0D0` | On the dark legend `#202020` |
 | --- | --- | --- |
-| viola `#6200EA` | 5,03:1 | 2,10:1 |
-| rosso `#D50000` | 3,56:1 | 2,97:1 |
-| verde `#00C853` | 1,45:1 | 7,28:1 |
-| giallo `#FFAB00` | 1,23:1 | 8,59:1 |
-| blu `#2962FF` | 3,18:1 | 3,32:1 |
+| purple `#6200EA` | 5.03:1 | 2.10:1 |
+| red `#D50000` | 3.56:1 | 2.97:1 |
+| green `#00C853` | 1.45:1 | 7.28:1 |
+| yellow `#FFAB00` | 1.23:1 | 8.59:1 |
+| blue `#2962FF` | 3.18:1 | 3.32:1 |
 
-Simulando il daltonismo (Machado et al. 2009, severità piena), queste coppie diventano difficili da distinguere (ΔE < 25): viola/blu per tutti e tre i tipi, verde/giallo per la protanopia, rosso/verde per la deuteranopia. Oggi il colore è l'unico elemento che distingue i giocatori, sia in 2D sia in AR.
+Simulating color blindness (Machado et al. 2009, full severity), these pairs become hard to tell apart (ΔE < 25): purple/blue for all three types, green/yellow for protanopia, red/green for deuteranopia. Today color is the only thing that tells the players apart, both in 2D and in AR.
 
-### Testi non tradotti
+### Texts not translated
 
-Le stringhe EN e IT sono allineate (577 chiavi ciascuna, nessuna mancante). Restano però testi scritti direttamente nel codice, che in italiano compaiono in inglese:
+The EN and IT strings are aligned (577 keys each, none missing). But some texts are still written in the code, and show in English in the Italian app:
 
-- i titoli della barra in alto (nomi delle route, `AppBar.kt:55-68`);
-- “OK” in sei punti (`GameDialog.kt:49,116`, `QuestionResultDialog.kt:94`, `GameScreen.kt:71,112,181`, `SettingsScreen.kt:159`);
-- “pts” e “pt” (`PlayerLegend.kt:70`, `MyRankingPositionCard.kt:102`, `PodiumSlot.kt:96`, `RankingListItem.kt:108`), “Top 3”, “N/A”;
-- le descrizioni per TalkBack “Logo”, “Close AR Mode”, “Help”, “Error Icon”, “Success Icon”;
-- i nomi delle celle letti da TalkBack, che arrivano dai titoli inglesi di `BoardConfig.kt` (`GameCell.kt:35`).
+- the titles of the top bar (names of the routes, `AppBar.kt:55-68`);
+- “OK” in six places (`GameDialog.kt:49,116`, `QuestionResultDialog.kt:94`, `GameScreen.kt:71,112,181`, `SettingsScreen.kt:159`);
+- “pts” and “pt” (`PlayerLegend.kt:70`, `MyRankingPositionCard.kt:102`, `PodiumSlot.kt:96`, `RankingListItem.kt:108`), “Top 3”, “N/A”;
+- the TalkBack descriptions “Logo”, “Close AR Mode”, “Help”, “Error Icon”, “Success Icon”;
+- the names of the cells read by TalkBack, which come from the English titles of `BoardConfig.kt` (`GameCell.kt:35`).
 
-### Altro
+### Other
 
-- Dimensione del testo: i bottoni hanno testo fisso a 18 sp, la scritta 3D è a 48 sp e le etichette della barra di gioco sono su una riga sola e già troncate. Con il testo di sistema ingrandito (1,3×–2×) è probabile che qualcosa venga tagliato o esca dallo spazio. Lo verificheremo con screenshot in M3.
-- Aree di tocco: nel complesso vanno bene. I componenti Material rispettano i 48 dp e Compose allarga da solo l'area dei bersagli piccoli. Visivamente l'icona di aiuto nei dialog resta però di 24 dp.
-- Errori comunicati con Toast: TalkBack li annuncia, ma spariscono e non sono legati al campo che ha causato l'errore.
+- Text size: the buttons have fixed text at 18 sp, the 3D text is at 48 sp and the labels of the game bar are on a single line and already cut. With a larger system text (1.3×–2×) something will probably be cut or overflow. To be checked with screenshots in M3.
+- Touch targets: fine overall. Material components respect the 48 dp and Compose widens the area of small targets by itself. But the help icon of the dialogs still looks 24 dp wide.
+- Errors shown with Toasts: TalkBack announces them, but they disappear and are not tied to the field that caused the error.
 
-## 5. Modelli 3D
+## 5. 3D models
 
-### 5.1 Statistiche
+### 5.1 Statistics
 
-Dati ottenuti con `npx @gltf-transform/cli@4.5.1 inspect`. Struttura e materiali sono stati letti direttamente dal JSON dei file. Tutti i modelli sono Y-up, senza animazioni e senza estensioni di compressione.
+Data from `npx @gltf-transform/cli@4.5.1 inspect`. Structure and materials were read straight from the JSON of the files. All the models are Y-up, without animations and without compression extensions.
 
-| File | Peso | Triangoli | Vertici | Materiali | Texture | Ingombro (unità) | Usato |
+| File | Size | Triangles | Vertices | Materials | Textures | Extent (units) | Used |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `board2.glb` | 172 KB | 252 | 256 | 12, di cui 11 con texture | 11 PNG 512×512: 150 KB su disco, circa 15 MB in GPU | 7 × 0,22 × 7, origine al centro | sì (`ARBox.kt:47`) |
-| `board.glb` | 436 KB | 252 | 256 | 15 | 14 PNG | come sopra | no |
-| `chess_pawn.glb` | 771 KB | 31.744 | 16.164 | 1 | nessuna | 0,79 × 1,58 × 0,79 | no |
-| `blue_pawn.glb` | 771 KB | 31.744 | 16.164 | 1 | nessuna | come sopra | sì |
-| `green_pawn.glb` | 580 KB | 31.744 | 16.164 | 1 | nessuna | come sopra | sì |
-| `purple_pawn.glb` | 969 KB | 63.488 | 32.328 | 2 | nessuna | come sopra | sì |
-| `red_pawn.glb` | 1,36 MB | 95.232 | 48.492 | 3 | nessuna | come sopra | sì |
-| `yellow_pawn.glb` | 1,75 MB | 126.976 | 64.656 | 4 | nessuna | come sopra | sì |
+| `board2.glb` | 172 KB | 252 | 256 | 12, 11 of them textured | 11 PNG 512×512: 150 KB on disk, about 15 MB on the GPU | 7 × 0.22 × 7, origin in the middle | yes (`ARBox.kt:47`) |
+| `board.glb` | 436 KB | 252 | 256 | 15 | 14 PNG | as above | no |
+| `chess_pawn.glb` | 771 KB | 31,744 | 16,164 | 1 | none | 0.79 × 1.58 × 0.79 | no |
+| `blue_pawn.glb` | 771 KB | 31,744 | 16,164 | 1 | none | as above | yes |
+| `green_pawn.glb` | 580 KB | 31,744 | 16,164 | 1 | none | as above | yes |
+| `purple_pawn.glb` | 969 KB | 63,488 | 32,328 | 2 | none | as above | yes |
+| `red_pawn.glb` | 1.36 MB | 95,232 | 48,492 | 3 | none | as above | yes |
+| `yellow_pawn.glb` | 1.75 MB | 126,976 | 64,656 | 4 | none | as above | yes |
 
-### 5.2 Pedine
+### 5.2 Pawns
 
-![Le cinque pedine: stessa forma, cambia solo il colore](audit/pawn-lineup.webp)
+![The five pawns: same shape, only the color changes](audit/pawn-lineup.webp)
 
-- Tutti i colori usano lo stesso pedone degli scacchi preso da Sketchfab (“Pawn.stl”). L'unica differenza fra i giocatori è il colore, con i problemi di daltonismo descritti nella sezione 4.
-- Tre file contengono anche le pedine degli altri colori. `purple_pawn.glb` contiene verde e viola, `red_pawn.glb` verde, viola e rosso, `yellow_pawn.glb` tutti e quattro. Le copie hanno la stessa trasformazione, quindi le superfici coincidono pixel per pixel. Il colore che si vede dipende dall'ordine in cui Filament le disegna: c'è il rischio di vedere il colore sbagliato o uno sfarfallio, da verificare su telefono. In ogni caso il costo raddoppia o quadruplica. Una partita a cinque disegna 11 pedoni, cioè 349.184 triangoli, contro un budget di 25.000 per M5 (5 × 5.000).
-- I colori sono stati scritti come valori sRGB nel campo `baseColorFactor`, che però è lineare. Il risultato è che Filament li mostra più chiari dei colori della UI. Il giallo ha anche una tinta diversa: `#FACC2E` invece di `#FFAB00`.
+- Every color uses the same chess pawn taken from Sketchfab (“Pawn.stl”). Color is the only difference between the players, with the color blindness problems of section 4.
+- Three files also hold the pawns of the other colors. `purple_pawn.glb` holds green and purple, `red_pawn.glb` green, purple and red, `yellow_pawn.glb` all four. The copies have the same transform, so the surfaces match pixel by pixel. The color you see depends on the order Filament draws them in: the wrong color or some flicker may show, to be checked on a phone. In any case the cost doubles or quadruples. A five-player match draws 11 pawns, that is 349,184 triangles, against a budget of 25,000 for M5 (5 × 5,000).
+- The colors were written as sRGB values in the `baseColorFactor` field, which is linear. So Filament shows them lighter than the colors of the UI. Yellow has a different hue too: `#FACC2E` instead of `#FFAB00`.
 
-  | Giocatore | Colore nella UI | Colore mostrato in AR (circa) |
+  | Player | Color in the UI | Color shown in AR (about) |
   | --- | --- | --- |
-  | verde | `#00C853` | `#00E59B` |
-  | viola | `#6200EA` | `#A700F6` |
-  | rosso | `#D50000` | `#EC0000` |
-  | giallo | `#FFAB00` | `#FDE776` |
-  | blu | `#2962FF` | `#70A7FF` |
+  | green | `#00C853` | `#00E59B` |
+  | purple | `#6200EA` | `#A700F6` |
+  | red | `#D50000` | `#EC0000` |
+  | yellow | `#FFAB00` | `#FDE776` |
+  | blue | `#2962FF` | `#70A7FF` |
 
-- I materiali non sono coerenti fra loro. Il verde ha metallic 0,70 e roughness 1,0 (metallo opaco), gli altri metallic 0,42 e roughness 0,22 (lucidi). Nessuno ha una parte emissiva.
-- `blue_pawn.glb` è stato modificato con gltfeditor.com: contiene una matrice con valori dell'ordine di 1e-9 e l'estensione `KHR_node_visibility`, che non serve.
-- La base del pedone sta 1,7 mm sotto l'origine, alla scala usata in AR.
+- The materials don't match each other. Green has metallic 0.70 and roughness 1.0 (dull metal), the others metallic 0.42 and roughness 0.22 (shiny). None has an emissive part.
+- `blue_pawn.glb` was edited with gltfeditor.com: it holds a matrix with values around 1e-9 and the extension `KHR_node_visibility`, which it doesn't need.
+- The base of the pawn is 1.7 mm below the origin, at the scale used in AR.
 
-### 5.3 Tabellone
+### 5.3 Board
 
-- `board2.glb` corrisponde a `data/models/game/BoardConfig.kt` su tutte le 16 celle del percorso. Il controllo è stato fatto triangolo per triangolo, assegnando ogni tassello alla sua cella della griglia 7×7.
-- L'origine è al centro e l'asse verticale è Y. Ogni cella misura 1 unità e la superficie dei tasselli sta a 0,217 unità, cioè 6,2 mm in AR.
-- Esteticamente è una lastra piatta. La base grigio chiaro (`Material.001`) non ha texture. L'anello nero del percorso porta le stesse icone eterogenee del 2D. Il centro 3×3 e il bordo esterno sono vuoti. Mancano smussi, parti luminose e qualsiasi elemento del marchio.
-- Le texture sono 512×512 per tassello. Un tassello di 2,9 cm visto da 30–50 cm occupa circa 100–150 px sullo schermo, quindi 256×256 bastano. Riunire le texture in un unico atlante ridurrebbe a uno solo gli 11 materiali con texture.
-- `board.glb` è una versione precedente, con 15 materiali fra cui Twitch, Telegram, Discord e Instagram, e non viene usata.
+- `board2.glb` matches `data/models/game/BoardConfig.kt` on all 16 cells of the path. The check was made triangle by triangle, assigning every tile to its cell of the 7×7 grid.
+- The origin is in the middle and the vertical axis is Y. Each cell measures 1 unit and the top of the tiles is at 0.217 units, that is 6.2 mm in AR.
+- It looks like a flat slab. The light gray base (`Material.001`) has no texture. The black ring of the path carries the same mixed icons as the 2D board. The 3×3 center and the outer edge are empty. There are no bevels, no lights and nothing of the brand.
+- The textures are 512×512 per tile. A 2.9 cm tile seen from 30–50 cm takes about 100–150 px on the screen, so 256×256 is enough. Putting the textures in a single atlas would turn the 11 textured materials into one.
+- `board.glb` is an earlier version, with 15 materials including Twitch, Telegram, Discord and Instagram, and it isn't used.
 
-### 5.4 Posizionamento in AR (`util/ARHelper.kt`)
+### 5.4 Placement in AR (`util/ARHelper.kt`)
 
-`ARBox` scala il tabellone a 0,2 m. Nel sorgente di SceneView 4.79.0, `scaleToUnitCube` usa la dimensione massima (7 unità), quindi la scala è 0,2/7 per unità, e `centerOrigin` vale `null`, quindi il modello non viene ricentrato. Le pedine sono posizionate agli offset di `ARHelper.kt`, con scala 0,02 e `y = 0`. Da questi dati il centro della cella (riga r, colonna c) si trova a x = (c − 3) · 28,57 mm e z = (r − 3) · 28,57 mm. Gli offset scritti nella tabella sono spostati rispetto a questi centri:
+`ARBox` scales the board to 0.2 m. In the source of SceneView 4.79.0, `scaleToUnitCube` uses the largest dimension (7 units), so the scale is 0.2/7 per unit, and `centerOrigin` is `null`, so the model isn't centered again. The pawns are placed at the offsets of `ARHelper.kt`, with scale 0.02 and `y = 0`. From these data the center of the cell (row r, column c) is at x = (c − 3) · 28.57 mm and z = (r − 3) · 28.57 mm. The offsets written in the table are shifted from these centers:
 
-| Cella | (riga, col) | Centro dal modello (mm) | `ARHelper.kt` (mm) | Errore x, z (mm) | Errore totale (mm) |
+| Cell | (row, col) | Center from the model (mm) | `ARHelper.kt` (mm) | Error x, z (mm) | Total error (mm) |
 | --- | --- | --- | --- | --- | --- |
-| 8 | (1,1) | −57,1, −57,1 | −66,0, −65,2 | −8,9, −8,1 | 12,0 |
-| 9 | (1,2) | −28,6, −57,1 | −36,8, −65,2 | −8,2, −8,1 | 11,5 |
-| 10 | (1,3) | 0,0, −57,1 | −7,5, −65,2 | −7,5, −8,1 | 11,0 |
-| 11 | (1,4) | +28,6, −57,1 | +21,7, −65,2 | −6,8, −8,1 | 10,6 |
-| 12 | (1,5) | +57,1, −57,1 | +51,0, −65,2 | −6,2, −8,1 | 10,1 |
-| 15 | (2,1) | −57,1, −28,6 | −66,0, −36,0 | −8,9, −7,4 | 11,5 |
-| 19 | (2,5) | +57,1, −28,6 | +51,0, −36,0 | −6,2, −7,4 | 9,6 |
-| 22 | (3,1) | −57,1, 0,0 | −66,0, −3,0 | −8,9, −3,0 | 9,4 |
-| 26 | (3,5) | +57,1, 0,0 | +51,0, −3,0 | −6,2, −3,0 | 6,9 |
-| 29 | (4,1) | −57,1, +28,6 | −66,0, +24,0 | −8,9, −4,6 | 10,0 |
-| 33 | (4,5) | +57,1, +28,6 | +51,0, +24,0 | −6,2, −4,6 | 7,7 |
-| 36 | (5,1) | −57,1, +57,1 | −66,0, +51,0 | −8,9, −6,2 | 10,8 |
-| 37 | (5,2) | −28,6, +57,1 | −36,8, +51,0 | −8,2, −6,2 | 10,2 |
-| 38 | (5,3) | 0,0, +57,1 | −7,5, +51,0 | −7,5, −6,2 | 9,7 |
-| 39 | (5,4) | +28,6, +57,1 | +21,7, +51,0 | −6,8, −6,2 | 9,2 |
-| 40 | (5,5) | +57,1, +57,1 | +51,0, +51,0 | −6,2, −6,2 | 8,7 |
+| 8 | (1,1) | −57.1, −57.1 | −66.0, −65.2 | −8.9, −8.1 | 12.0 |
+| 9 | (1,2) | −28.6, −57.1 | −36.8, −65.2 | −8.2, −8.1 | 11.5 |
+| 10 | (1,3) | 0.0, −57.1 | −7.5, −65.2 | −7.5, −8.1 | 11.0 |
+| 11 | (1,4) | +28.6, −57.1 | +21.7, −65.2 | −6.8, −8.1 | 10.6 |
+| 12 | (1,5) | +57.1, −57.1 | +51.0, −65.2 | −6.2, −8.1 | 10.1 |
+| 15 | (2,1) | −57.1, −28.6 | −66.0, −36.0 | −8.9, −7.4 | 11.5 |
+| 19 | (2,5) | +57.1, −28.6 | +51.0, −36.0 | −6.2, −7.4 | 9.6 |
+| 22 | (3,1) | −57.1, 0.0 | −66.0, −3.0 | −8.9, −3.0 | 9.4 |
+| 26 | (3,5) | +57.1, 0.0 | +51.0, −3.0 | −6.2, −3.0 | 6.9 |
+| 29 | (4,1) | −57.1, +28.6 | −66.0, +24.0 | −8.9, −4.6 | 10.0 |
+| 33 | (4,5) | +57.1, +28.6 | +51.0, +24.0 | −6.2, −4.6 | 7.7 |
+| 36 | (5,1) | −57.1, +57.1 | −66.0, +51.0 | −8.9, −6.2 | 10.8 |
+| 37 | (5,2) | −28.6, +57.1 | −36.8, +51.0 | −8.2, −6.2 | 10.2 |
+| 38 | (5,3) | 0.0, +57.1 | −7.5, +51.0 | −7.5, −6.2 | 9.7 |
+| 39 | (5,4) | +28.6, +57.1 | +21.7, +51.0 | −6.8, −6.2 | 9.2 |
+| 40 | (5,5) | +57.1, +57.1 | +51.0, +51.0 | −6.2, −6.2 | 8.7 |
 
-- Lo spostamento va da 6,9 a 12,0 mm, cioè dal 24 al 42% di una cella, ed è sempre verso −x e −z. Anche il passo è sbagliato: 29,25 mm in x invece di 28,57.
-- Le pedine affondano nel tabellone. La superficie del tabellone sta a 6,2 mm e la base della pedina a −1,7 mm, quindi 7,9 mm della pedina (un quarto dei suoi 31,6 mm) restano dentro la lastra.
-- Questi numeri vengono dal modello e dal codice, non da una misura su telefono. Per vederli ho ricostruito la scena in Blender con le stesse scale e gli stessi offset. I pallini bianchi segnano i centri calcolati:
+- The shift goes from 6.9 to 12.0 mm, that is from 24 to 42% of a cell, and it is always towards −x and −z. The step is wrong too: 29.25 mm in x instead of 28.57.
+- The pawns sink into the board. The top of the board is at 6.2 mm and the base of the pawn at −1.7 mm, so 7.9 mm of the pawn (a quarter of its 31.6 mm) stay inside the slab.
+- These numbers come from the model and the code, not from a measure on a phone. To see them, the scene was rebuilt in Blender with the same scales and the same offsets. The white dots mark the computed centers:
 
-![Vista dall'alto: le pedine stanno verso l'angolo in alto a sinistra rispetto al centro delle celle (pallini bianchi)](audit/ar-replica-top.webp)
+![From above: the pawns stand towards the top left corner from the center of the cells (white dots)](audit/ar-replica-top.webp)
 
-![Vista radente: le basi delle pedine finiscono dentro la lastra del tabellone](audit/ar-replica-low.webp)
+![From a low angle: the bases of the pawns end up inside the slab of the board](audit/ar-replica-low.webp)
 
-### 5.5 File `.blend` in `assets/models/`
+### 5.5 `.blend` files in `assets/models/`
 
-- `board.blend` (1,18 MB, salvato con Blender 5.1) è il sorgente di `board2.glb`: contiene una sola mesh `Plane` da 252 triangoli e 15 slot di materiale, di cui 12 usati. Prende le texture dalla cartella relativa `//cells_img/`, ed è per questo che `cells_img/` sta negli assets. Altre sei immagini puntano a una cartella Download personale e risultano mancanti.
-- `board.blend1` è la copia di backup che Blender crea in automatico, relativa a un salvataggio precedente.
-- Per le pedine non esiste nessun sorgente `.blend`.
-- Entrambi i `.blend` e `cells_img/` finiscono nell'APK senza essere letti a runtime.
+- `board.blend` (1.18 MB, saved with Blender 5.1) is the source of `board2.glb`: it holds a single `Plane` mesh of 252 triangles and 15 material slots, 12 of them used. It takes the textures from the relative folder `//cells_img/`, which is why `cells_img/` is in the assets. Six more images point to a personal Download folder and are missing.
+- `board.blend1` is the backup copy that Blender makes by itself, from an earlier save.
+- The pawns have no `.blend` source.
+- Both `.blend` files and `cells_img/` end up in the APK without being read at runtime.
 
-## 6. File inutilizzati e peso
+## 6. Unused files and size
 
-| File | Peso su disco | Peso nell'APK | Stato |
+| File | Size on disk | Size in the APK | State |
 | --- | --- | --- | --- |
-| `assets/models/board.glb` | 436 KB | 380 KB | non usato |
-| `assets/models/chess_pawn.glb` | 771 KB | 360 KB | non usato |
-| `assets/models/board.blend` | 1,18 MB | 210 KB | sorgente, non letto a runtime |
-| `assets/models/board.blend1` | 1,18 MB | 210 KB | backup di Blender |
-| `assets/models/cells_img/` (11 PNG) | 151 KB | ≈150 KB | texture del `.blend`, non lette a runtime |
+| `assets/models/board.glb` | 436 KB | 380 KB | not used |
+| `assets/models/chess_pawn.glb` | 771 KB | 360 KB | not used |
+| `assets/models/board.blend` | 1.18 MB | 210 KB | source, not read at runtime |
+| `assets/models/board.blend1` | 1.18 MB | 210 KB | Blender backup |
+| `assets/models/cells_img/` (11 PNG) | 151 KB | ≈150 KB | textures of the `.blend`, not read at runtime |
 
-Togliendoli dagli assets si risparmiano circa 1,3 MB compressi. Le pedine nuove previste in M5 (al massimo 300 KB l'una, senza copie duplicate) tolgono altri 2 MB circa.
+Taking them out of the assets saves about 1.3 MB compressed. The new pawns planned for M5 (300 KB each at most, without duplicated copies) take away another 2 MB or so.
 
-- **Avatar.** Sono sei PNG da 2000×2000 px, 6,7 MB in tutto nell'APK, mostrati al massimo a 80 dp (circa 210 px a 420 dpi). Da Android 9 in poi ognuno occupa in memoria 2000×2000×4 byte ≈ 15 MiB, e in Classifica, dove possono comparire tutti e sei, si arriva a circa 92 MiB. Su Android 8.0–8.1, versioni che rientrano nel `minSdk 26`, le immagini in `drawable/` senza densità vengono ingrandite già in decodifica: a 420 dpi diventano 5250 px, cioè 105 MiB. È oltre i 100 MiB che Android accetta di disegnare, quindi c'è rischio di crash. È da verificare. La soluzione è salvarli in `drawable-nodpi/` come WebP da 512 px. Lint lo segnala già con `IconLocation`.
-- **Logo.** `logo.png` (500×500) sta anch'esso in `drawable/` e viene mostrato ingrandito a 250 dp.
-- **Risorse inutilizzate segnalate da lint:** 47 stringhe, i due drawable XML del template dell'icona (`ic_launcher_background`, `ic_launcher_foreground`) e la mipmap `ic_launcher_round`.
+- **Avatars.** They are six 2000×2000 px PNG, 6.7 MB in all in the APK, shown at 80 dp at most (about 210 px at 420 dpi). From Android 9 on, each takes 2000×2000×4 bytes ≈ 15 MiB in memory, and the Ranking, where all six can appear, reaches about 92 MiB. On Android 8.0–8.1, which `minSdk 26` includes, images in `drawable/` without a density are enlarged while decoding: at 420 dpi they become 5250 px, that is 105 MiB. That is over the 100 MiB that Android agrees to draw, so it may crash. To be checked. The solution is to save them in `drawable-nodpi/` as 512 px WebP. Lint already reports it with `IconLocation`.
+- **Logo.** `logo.png` (500×500) is in `drawable/` too, and is shown enlarged at 250 dp.
+- **Unused resources reported by lint:** 47 strings, the two XML drawables of the icon template (`ic_launcher_background`, `ic_launcher_foreground`) and the mipmap `ic_launcher_round`.
 
-## 7. Cosa funziona già
+## 7. What already works
 
-- Build e controlli sono verdi, e le stringhe EN/IT sono allineate.
-- La base è Material 3: `MaterialTheme` con schemi chiaro e scuro completi e scelta Chiaro/Scuro/Sistema nelle impostazioni. Il colore dinamico è spento, quindi i colori del marchio restano.
-- L'edge-to-edge è attivo e tutte le schermate usano `Scaffold`.
-- Le righe del tema nelle impostazioni hanno la semantica corretta e possono fare da modello.
-- `board2.glb` ha la disposizione giusta, è leggero, centrato e Y-up.
-- `PlayerColorUtils` assegna gli stessi colori su tutti i dispositivi, perché ordina i giocatori per id.
-- Non ci sono animazioni personalizzate da correggere: quando si aggiungeranno, si possono fare subito nel modo giusto.
+- Build and checks are green, and the EN/IT strings are aligned.
+- The base is Material 3: `MaterialTheme` with complete light and dark schemes and a Light/Dark/System choice in the settings. Dynamic color is off, so the colors of the brand stay.
+- Edge-to-edge is on and every screen uses `Scaffold`.
+- The theme rows of the settings have the right semantics and can be a model.
+- `board2.glb` has the right layout, is light, centered and Y-up.
+- `PlayerColorUtils` gives the same colors on every device, because it sorts the players by id.
+- There are no custom animations to correct: when they come, they can be made the right way from the start.
 
-## 8. Priorità per la roadmap
+## 8. Priorities for the roadmap
 
-Questa è una proposta: la divisione definitiva si decide nella Fase 4.
+This is a proposal: the final split is decided in Phase 4.
 
-| Problema | Milestone suggerita |
+| Problem | Suggested milestone |
 | --- | --- |
-| Tema vero: tipografia completa, forme, scala di spaziature, ruoli fissi per gli accenti, contrasti AA, correzione di `inverseOnSurface`, decisione sugli schemi a contrasto, sfondo della finestra e splash | M1 |
-| Componenti: un solo set di bottoni (principale, secondario, distruttivo) al posto di `AuthButton` e `ProfileButton`, card senza ombre, dialog di gioco con gerarchia fra le opzioni e icona dell'evento, barra delle azioni di gioco al posto della `NavigationBar`, titoli tradotti nella barra in alto | M2 |
-| Schermate: login (logotipo e bottone principale), home, lobby (codice in evidenza, colore dei giocatori), classifica (lista lazy, podio), profilo, impostazioni, scan, caricamento. Avatar e logo ottimizzati e testi non tradotti, man mano che si tocca ogni schermata | M3 |
-| Tabellone 2D: dado visibile, turno corrente, pedine riconoscibili anche senza colore, spostamenti animati, icone coerenti. Interfaccia AR: guida al tracciamento, mirino, bottoni | M4 |
-| Modelli: pedine nuove (≤5k triangoli, ≤300 KB, forme diverse per colore, colori lineari corretti, accento emissivo), tabellone con identità, offset calcolati dalla griglia, `.blend` e file inutilizzati fuori dagli assets | M5 |
-| Icona adattiva con strato monocromatico, rifiniture, README EN/IT | M6 |
+| A real theme: complete typography, shapes, spacing scale, fixed roles for the accents, AA contrast, fix of `inverseOnSurface`, decision on the contrast schemes, window background and splash | M1 |
+| Components: a single set of buttons (main, secondary, destructive) in place of `AuthButton` and `ProfileButton`, cards without shadows, game dialogs with a hierarchy between the options and the icon of the event, a bar for the game actions in place of `NavigationBar`, translated titles in the top bar | M2 |
+| Screens: login (wordmark and main button), home, lobby (prominent code, player colors), ranking (lazy list, podium), profile, settings, scan, loading. Optimized avatars and logo and untranslated texts, screen by screen | M3 |
+| 2D board: visible die, current turn, pawns recognizable without color too, animated moves, consistent icons. AR interface: tracking guidance, reticle, buttons | M4 |
+| Models: new pawns (≤5k triangles, ≤300 KB, a different shape for each color, correct linear colors, an emissive accent), a board with an identity, offsets computed from the grid, `.blend` and unused files out of the assets | M5 |
+| Adaptive icon with a monochrome layer, polish, README EN/IT | M6 |
 
-## Metodo e limiti
+## Method and limits
 
-- **Codice:** letti tutti i file di `ui/` e `util/`, più `MainActivity.kt`, le risorse e il manifest.
-- **Screenshot:** quelli del README, che coprono il percorso da ospite. Home, Profilo e Classifica richiedono un account registrato e sono stati valutati solo dal codice. L'AR è stata valutata dal codice e dai modelli, perché l'emulatore non ha ARCore.
-- **Modelli:**
-  - `gltf-transform inspect` per le statistiche;
-  - JSON e buffer dei GLB letti direttamente per struttura, colori e disposizione delle celle;
-  - render fatti con Blender 5.3 in background, importando i GLB con le stesse scale e gli stessi offset di `ARBox.kt` e `ARHelper.kt`;
-  - comportamento di SceneView verificato sul sorgente del tag `v4.79.0` (`ModelNode.scaleToUnitCube`, `centerOrigin`).
-- **Contrasto:** formula WCAG 2.x. Il daltonismo è stato simulato con Machado et al. 2009 a severità piena, considerando difficili da distinguere le coppie con ΔE76 < 25.
-- **Da verificare su un telefono:** la posizione delle pedine in AR e lo sfarfallio delle copie sovrapposte, il rischio di crash degli avatar su Android 8.0–8.1 e il comportamento con il testo di sistema ingrandito.
+- **Code:** every file of `ui/` and `util/` was read, plus `MainActivity.kt`, the resources and the manifest.
+- **Screenshots:** the ones of the README, which cover what a guest sees. Home, Profile and Ranking need a registered account and were judged from the code alone. AR was judged from the code and the models, because the emulator doesn't have ARCore.
+- **Models:**
+  - `gltf-transform inspect` for the statistics;
+  - JSON and buffers of the GLB files read directly for structure, colors and layout of the cells;
+  - renders made with Blender 5.3 in the background, importing the GLB files with the same scales and offsets as `ARBox.kt` and `ARHelper.kt`;
+  - behavior of SceneView checked on the source of the tag `v4.79.0` (`ModelNode.scaleToUnitCube`, `centerOrigin`).
+- **Contrast:** WCAG 2.x formula. Color blindness was simulated with Machado et al. 2009 at full severity, taking pairs with ΔE76 < 25 as hard to tell apart.
+- **To be checked on a phone:** the position of the pawns in AR and the flicker of the overlapping copies, the crash risk of the avatars on Android 8.0–8.1 and the behavior with a larger system text.
