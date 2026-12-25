@@ -1,12 +1,17 @@
 package com.unibo.cyberopoli.testing
 
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.annotations.SupabaseInternal
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.MemoryCodeVerifierCache
 import io.github.jan.supabase.auth.MemorySessionManager
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.realtime.Realtime
+import io.github.jan.supabase.realtime.RealtimeMessage
+import io.github.jan.supabase.realtime.RealtimeProtocolVersion
+import io.github.jan.supabase.realtime.websocket.RealtimeWebsocket
+import io.github.jan.supabase.realtime.websocket.RealtimeWebsocketFactory
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
@@ -16,14 +21,19 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.Parameters
 import io.ktor.http.headersOf
+import io.ktor.websocket.Frame
+import kotlinx.coroutines.awaitCancellation
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Supabase backed by canned answers; records every request it receives.
  * PostgREST requests are keyed by table (or `rpc/<function>`), auth requests by their path (`/auth/v1/...`).
+ * Live lists bring their first rows only [withRealtime]; no change ever arrives after those.
  */
+@OptIn(SupabaseInternal::class)
 class FakeSupabase(
     withAuth: Boolean = false,
+    withRealtime: Boolean = false,
 ) {
     data class Request(
         val method: HttpMethod,
@@ -64,7 +74,9 @@ class FakeSupabase(
                 }
             install(Postgrest)
             // Needed to build the realtime flows; their connection fails harmlessly without a server.
-            install(Realtime)
+            install(Realtime) {
+                if (withRealtime) websocketFactory = SilentWebsocketFactory
+            }
             if (withAuth) {
                 // In memory, without Android storage or lifecycle callbacks, so it runs on the JVM.
                 install(Auth) {
@@ -75,5 +87,29 @@ class FakeSupabase(
                     alwaysAutoRefresh = false
                 }
             }
+        }
+}
+
+/** Connects at once and never receives anything. */
+@OptIn(SupabaseInternal::class)
+private object SilentWebsocketFactory : RealtimeWebsocketFactory {
+    override suspend fun create(url: String) =
+        object : RealtimeWebsocket {
+            override val hasIncomingMessages = true
+
+            override fun makeRef() = "1"
+
+            override suspend fun receive(): Frame = awaitCancellation()
+
+            override suspend fun send(
+                message: RealtimeMessage,
+                vsn: RealtimeProtocolVersion,
+            ) = Unit
+
+            override suspend fun send(data: ByteArray) = Unit
+
+            override suspend fun blockUntilDisconnect(): Unit = awaitCancellation()
+
+            override fun disconnect() = Unit
         }
 }

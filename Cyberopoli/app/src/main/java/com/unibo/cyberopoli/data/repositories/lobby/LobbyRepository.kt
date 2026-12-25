@@ -49,8 +49,6 @@ class LobbyRepository(
     private val _currentLobbyMembers = MutableStateFlow<List<LobbyMember>>(emptyList())
     override val currentLobbyMembers: StateFlow<List<LobbyMember>> = _currentLobbyMembers
 
-    private val userCache = mutableMapOf<String, User>()
-
     override suspend fun createOrGetLobby(
         lobbyId: String,
         host: User,
@@ -131,42 +129,9 @@ class LobbyRepository(
             )
         observerJobs +=
             scope.launch {
-                var lastValid: List<LobbyMember> = emptyList()
-
-                lobbyMembersFlow.collect { rawMembers ->
-
-                    if (rawMembers.isNotEmpty()) {
-                        lastValid = rawMembers
-                    }
-
-                    val allIds = lastValid.map { it.userId }.distinct()
-                    val missingIds = allIds.filterNot { userCache.containsKey(it) }
-                    if (missingIds.isNotEmpty()) {
-                        val fetchedUsers: List<User> =
-                            supabase
-                                .from("users")
-                                .select {
-                                    filter { isIn("id", missingIds) }
-                                }.decodeList<User>()
-
-                        fetchedUsers.forEach { user ->
-                            userCache[user.id] = user
-                        }
-                    }
-
-                    val members =
-                        lastValid.map { raw ->
-                            LobbyMember(
-                                lobbyId = raw.lobbyId,
-                                lobbyCreatedAt = raw.lobbyCreatedAt,
-                                userId = raw.userId,
-                                isReady = raw.isReady,
-                                joinedAt = raw.joinedAt,
-                                user = userCache[raw.userId]!!,
-                            )
-                        }
-                    _currentLobbyMembers.value = members
-                }
+                // The live list only tells that something changed: it goes by code, and a code can be used again.
+                // An empty one is skipped, so the members stay on screen while the lobby closes.
+                lobbyMembersFlow.collect { if (it.isNotEmpty()) fetchMembers() }
             }
     }
 
