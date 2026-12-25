@@ -800,28 +800,20 @@ class GameRepository(
     }
 
     override suspend fun getGamesHistory(): List<GameHistory> {
-        try {
-            val userId =
-                supabase.auth
-                    .currentSessionOrNull()
-                    ?.user
-                    ?.id ?: error("No user found")
+        val userId =
+            supabase.auth
+                .currentSessionOrNull()
+                ?.user
+                ?.id ?: error("No user found")
 
-            val historyItems: List<GameHistory> =
-                supabase
-                    .from("v_games_history")
-                    .select {
-                        filter {
-                            eq("user_id", userId)
-                        }
-                        order("lobby_created_at", Order.ASCENDING)
-                    }.decodeList<GameHistory>()
-
-            return historyItems
-        } catch (e: Exception) {
-            Log.e("GameRepository", "Query failed", e)
-            return emptyList()
-        }
+        return supabase
+            .from("v_games_history")
+            .select {
+                filter {
+                    eq("user_id", userId)
+                }
+                order("lobby_created_at", Order.ASCENDING)
+            }.decodeList<GameHistory>()
     }
 
     override suspend fun gameOver() {
@@ -845,30 +837,29 @@ class GameRepository(
                 Log.w("GameRepository", "saveUserProgress: no player in state, skipping")
                 return
             }
+        // The phone that ends the match may have cleared the players already: its own row then has the outcome.
+        val won = player.winner || _currentPlayers.value.maxByOrNull { it.score }?.userId == player.userId
 
         try {
             Log.d("GameRepository", "Saving user progress for player: ${player.userId}")
 
+            // Read again: the copy that comes with the player can be older than the last match saved.
             val user =
-                player.user
-                    ?: _currentPlayers.value.find { it.userId == player.userId }?.user
-                    ?: supabase
-                        .from(USERS_TABLE)
-                        .select {
-                            filter { eq("id", player.userId) }
-                        }.decodeSingleOrNull<User>()
+                supabase
+                    .from(USERS_TABLE)
+                    .select {
+                        filter { eq("id", player.userId) }
+                    }.decodeSingleOrNull<User>()
                     ?: run {
-                        Log.e("GameRepository", "saveUserProgress: user not found anywhere, skipping")
+                        Log.e("GameRepository", "saveUserProgress: user not found, skipping")
                         return
                     }
-
-            val winner = _currentPlayers.value.maxByOrNull { it.score }
 
             val updatedUser =
                 user.copy(
                     totalScore = user.totalScore + player.score,
                     totalGames = user.totalGames + 1,
-                    totalWins = if (winner?.userId == user.id) user.totalWins + 1 else user.totalWins,
+                    totalWins = if (won) user.totalWins + 1 else user.totalWins,
                 )
             supabase.from(USERS_TABLE).update(updatedUser) {
                 filter { eq("id", user.id) }

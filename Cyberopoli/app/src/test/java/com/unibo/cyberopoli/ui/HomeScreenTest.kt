@@ -10,6 +10,7 @@ import com.unibo.cyberopoli.screenshots.homeParams
 import com.unibo.cyberopoli.ui.screens.home.view.HomeScreen
 import com.unibo.cyberopoli.ui.screens.home.view.composables.MostUsedAppsCard
 import com.unibo.cyberopoli.ui.theme.CyberopoliTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,6 +27,16 @@ class HomeScreenTest {
         compose.onNodeWithText("Welcome back, Ada!").assertIsDisplayed()
         compose.onNodeWithText("120").assertIsDisplayed()
         compose.onNodeWithText("New game").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun openingTheHomeLoadsTheMatches() {
+        var loads = 0
+        compose.setContent {
+            CyberopoliTheme { HomeScreen(rememberNavController(), homeParams().copy(refreshGameHistory = { loads++ })) }
+        }
+
+        compose.runOnIdle { assertEquals(1, loads) }
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.unibo.cyberopoli.ui.screens.game.view
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,7 +69,7 @@ fun GameScreen(
 
     if (!isPlaying) {
         if (gameParams.gameOver.value) {
-            gameParams.refreshUserData()
+            LaunchedEffect(Unit) { gameParams.refreshUserData() }
             val hasWon = player?.winner ?: false
             val dialogTitle =
                 if (hasWon) stringResource(R.string.you_win) else stringResource(R.string.you_lose)

@@ -106,6 +106,7 @@ fun homeParams() =
                 match("2026-11-28T17:45:00", score = 60, won = true),
             ).toMutableStateList(),
         refreshTopApps = {},
+        refreshGameHistory = {},
         hasUsageStatsPermission = { true },
     )
 
