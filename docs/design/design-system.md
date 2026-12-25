@@ -1,43 +1,43 @@
-# Design system di Cyberopoli
+# Cyberopoli design system
 
-Questo documento fissa le regole visive del restyling. Parte dalla direzione Sala giochi, scelta l'8 dicembre 2026 fra le tre di [direzioni.md](direzioni.md), con i pittogrammi al posto dei loghi delle app. Le milestone della roadmap prendono i valori da qui: se un valore deve cambiare, si aggiorna prima questo documento. La logica di gioco non cambia.
+This document sets the visual rules of the app. It starts from the Arcade direction, chosen on 8 December 2026 among the three of [visual-directions.md](visual-directions.md), with pictograms in place of the logos of the apps. The code takes its values from here: if a value has to change, this document is updated first. The game logic is not part of it.
 
-- **Riferimenti:** l'[audit](audit.md) per i problemi di partenza e i mockup della direzione `SalaGiochi` per l'aspetto, che restano [nella storia di git](https://github.com/FrancescoPazz/Cyberopoli/tree/01004da/Cyberopoli/app/src/debug/java/com/unibo/cyberopoli/design).
-- **Percorsi:** i file Kotlin sono indicati a partire da `Cyberopoli/app/src/main/java/com/unibo/cyberopoli/`, risorse e modelli a partire da `Cyberopoli/app/src/main/`.
-- **Ambito:** l'app è solo verticale e pensata per il telefono.
+- **References:** the [audit](audit.md) for the starting problems, and the mockups of the Arcade direction (`SalaGiochi`) for the look, which remain [in the git history](https://github.com/FrancescoPazz/Cyberopoli/tree/01004da/Cyberopoli/app/src/debug/java/com/unibo/cyberopoli/design). The milestones M0–M6 named here are those of the [roadmap](roadmap.md).
+- **Paths:** Kotlin files start from `Cyberopoli/app/src/main/java/com/unibo/cyberopoli/`, resources and models from `Cyberopoli/app/src/main/`.
+- **Scope:** the app is portrait only and designed for phones.
 
-![Sala giochi: Home e Partita, tema scuro e chiaro](direzioni/sala-giochi-schermate.webp)
+![Arcade: Home and Match, dark and light theme (mockups, in Italian)](directions/arcade-screens.webp)
 
-## Principi
+## Principles
 
-1. **Il tabellone è il cabinato.** Lampadine, aloni, zoccoli e dado inclinato stanno solo sulle superfici di gioco: tabellone, dado, pulsante principale e riquadro iniziale della Home. Liste, classifica, profilo e impostazioni usano i componenti Material 3 normali, con i colori e i font di questo documento.
-2. **Al massimo un pulsante arcade per schermata**, per l'azione principale del momento.
-3. **Mai solo il colore.** Ogni giocatore ha un colore e una forma. Vittoria, sconfitta, risposta giusta e risposta sbagliata hanno icona e testo.
-4. **Due temi alla pari.** In tema scuro il neon si accende con gli aloni; in tema chiaro diventa bordi colorati e inchiostro scuro. Ogni elemento esiste in entrambi i temi.
-5. **Il movimento racconta il gioco.** Rimbalzi e luci accompagnano quello che succede in partita: il dado, le pedine, il turno. Niente gira solo per decorazione, tranne le lampadine mentre è il tuo turno.
+1. **The board is the cabinet.** Bulbs, glows, bases and the tilted die stay only on the game surfaces: board, die, main button and opening panel of the Home. Lists, ranking, profile and settings use the normal Material 3 components, with the colors and the fonts of this document.
+2. **One arcade button per screen at most**, for the main action of the moment.
+3. **Never color alone.** Every player has a color and a shape. Win, loss, right answer and wrong answer have an icon and a text.
+4. **Two equal themes.** In the dark theme the neon lights up with glows; in the light theme it becomes colored borders and dark ink. Every element exists in both themes.
+5. **Motion tells the game.** Bounces and lights go with what happens in the match: the die, the pawns, the turn. Nothing spins just for decoration, except the bulbs while it is your turn.
 
-## Colore
+## Color
 
-### Palette
+### Palettes
 
-Le palette tonali partono da quattro colori seme e da due neutri. Ogni tono ha la luminosità esatta del tono Material 3 (L\* di CIELAB) e la tinta e la saturazione del seme in OKLCH; la saturazione scende solo dove il colore uscirebbe da sRGB.
+The tonal palettes start from four seed colors and two neutrals. Each tone has the exact lightness of the Material 3 tone (L\* of CIELAB) and the hue and chroma of the seed in OKLCH; the chroma goes down only where the color would leave sRGB.
 
-| Palette | Seme | Ruolo nel gioco |
+| Palette | Seed | Role in the game |
 | --- | --- | --- |
-| primary | `#FF3EA5`, rosa neon | azione principale, il giocatore stesso, logotipo |
-| secondary | `#1FE5FF`, ciano | punti e dati, caselle social |
-| tertiary | `#B4FF39`, lime | caselle imprevisto, esiti positivi |
-| error | `#FF6A3D`, arancio | errori, caselle pericolo, esiti negativi |
-| neutral | OKLCH, tinta 305°, croma 0,03 | superfici e testi |
-| neutral variant | OKLCH, tinta 305°, croma 0,05 | contorni e testi secondari |
+| primary | `#FF3EA5`, neon pink | main action, the player themselves, wordmark |
+| secondary | `#1FE5FF`, cyan | points and data, social cells |
+| tertiary | `#B4FF39`, lime | chance cells, positive outcomes |
+| error | `#FF6A3D`, orange | errors, danger cells, negative outcomes |
+| neutral | OKLCH, hue 305°, chroma 0.03 | surfaces and texts |
+| neutral variant | OKLCH, hue 305°, chroma 0.05 | outlines and secondary texts |
 
-I ruoli seguono la mappa dei toni standard di Material 3, con tre eccezioni nel tema scuro per tenere acceso il neon: primary al tono 68 invece di 80 (onPrimary 10), secondary all'85 (onSecondary 15) e tertiary al 90 (onTertiary 15).
+The roles follow the standard tone map of Material 3, with three exceptions in the dark theme to keep the neon lit: primary at tone 68 instead of 80 (onPrimary 10), secondary at 85 (onSecondary 15) and tertiary at 90 (onTertiary 15).
 
-### Schema colori
+### Color scheme
 
-Sono i 48 ruoli di `ColorScheme`. I ruoli `*Fixed` sono uguali nei due temi, come prevede Material 3.
+These are the 48 roles of `ColorScheme`. The `*Fixed` roles are the same in both themes, as Material 3 requires.
 
-| Ruolo | Chiaro | Scuro |
+| Role | Light | Dark |
 | --- | --- | --- |
 | primary | `#B70070` | `#FF78B6` |
 | onPrimary | `#FFFFFF` | `#3E0022` |
@@ -88,120 +88,120 @@ Sono i 48 ruoli di `ColorScheme`. I ruoli `*Fixed` sono uguali nei due temi, com
 | outlineVariant | `#CFC0E3` | `#4E415E` |
 | scrim | `#000000` | `#000000` |
 
-### Colori di gioco
+### Game colors
 
-Questi colori non fanno parte di `ColorScheme`. Vanno in una classe `GameColors`, fornita con una `CompositionLocal` accanto al tema. Fanno eccezione i colori dei giocatori, uguali nei due temi: stanno in `util/PlayerColorUtils.kt`, insieme alla forma e al modello 3D di ogni giocatore.
+These colors are not part of `ColorScheme`. They live in a `GameColors` class, provided with a `CompositionLocal` next to the theme. The colors of the players are the exception, the same in both themes: they are in `util/PlayerColorUtils.kt`, together with the shape and the 3D model of each player.
 
-| Token | Chiaro | Scuro | Uso |
+| Color | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `playerPurple` | `#6D00C0` | uguale | pedina a esagono |
-| `playerRed` | `#E50019` | uguale | pedina a triangolo |
-| `playerGreen` | `#00D865` | uguale | pedina a cerchio |
-| `playerYellow` | `#FDD400` | uguale | pedina a rombo |
-| `playerBlue` | `#008CDC` | uguale | pedina a quadrato |
-| `ink` | `#14091F` | non usato, al suo posto primary | bordi del cabinato in tema chiaro: cornice del tabellone, dado, riquadro della Home, caselle del percorso |
-| `bulbOn` | `#E0A100` | `#FFE08A` | lampadine accese |
-| `bulbOff` | onSurface al 14% | onSurface al 14% | lampadine spente |
-| `dieFace` | `#FFFFFF` | `#FFFFFF` | faccia del dado |
+| Purple player | `#6D00C0` | same | hexagon pawn |
+| Red player | `#E50019` | same | triangle pawn |
+| Green player | `#00D865` | same | circle pawn |
+| Yellow player | `#FDD400` | same | diamond pawn |
+| Blue player | `#008CDC` | same | square pawn |
+| `ink` | `#14091F` | not used, primary takes its place | borders of the cabinet in the light theme: frame of the board, die, Home panel, cells of the path |
+| `bulbOn` | `#E0A100` | `#FFE08A` | lit bulbs |
+| `bulbOff` | onSurface at 14% | onSurface at 14% | unlit bulbs |
+| `dieFace` | `#FFFFFF` | `#FFFFFF` | face of the die |
 
-Gli zoccoli non hanno un token: sono il colore della faccia mescolato al nero (`lerp(colore, Color.Black, f)`), con f = 0,45 per il pulsante arcade e 0,5 per caselle e dado. I colori dei giocatori si assegnano in `util/PlayerColorUtils.kt` in base all'ordine degli id utente e non sono salvati, quindi cambiarli è sicuro.
+The bases have no token: they are the color of the face mixed with black (`lerp(color, Color.Black, f)`), with f = 0.45 for the arcade button and 0.5 for cells and die. The colors of the players are assigned in `util/PlayerColorUtils.kt` from the order of the user ids and are not saved, so changing them is safe.
 
-### Categorie di casella
+### Cell categories
 
-| Categoria | `GameTypeCell` | Colore |
+| Category | `GameTypeCell` | Color |
 | --- | --- | --- |
-| Partenza | `START` | primary |
+| Start | `START` | primary |
 | Social | `YOUTUBE`, `TIKTOK`, `WHATSAPP`, `INSTAGRAM`, `FACEBOOK`, `TELEGRAM`, `DISCORD`, `TWITCH` | secondary |
-| Contenuto pubblicato | `OCCUPIED` | secondary |
-| Imprevisto | `CHANCE` | tertiary |
-| Pericolo | `HACKER`, `BLOCK_CONTENT`, `BLOCK_PLAYER`, `BROKEN_ROUTER` | error |
-| Protezione | `VPN` | primary |
-| Vuota | `COMMON` | non disegnata |
+| Published content | `OCCUPIED` | secondary |
+| Chance | `CHANCE` | tertiary |
+| Danger | `HACKER`, `BLOCK_CONTENT`, `BLOCK_PLAYER`, `BROKEN_ROUTER` | error |
+| Protection | `VPN` | primary |
+| Empty | `COMMON` | not drawn |
 
-Ogni categoria usa i quattro ruoli del suo colore: per esempio secondary, onSecondary, secondaryContainer e onSecondaryContainer.
+Each category uses the four roles of its color: for example secondary, onSecondary, secondaryContainer and onSecondaryContainer.
 
-### Contrasto
+### Contrast
 
-Per ogni tema sono verificate 26 coppie di testo, tutte almeno a 4,5:1, e 3 coppie grafiche, tutte almeno a 3:1. Sono verificate anche le coppie introdotte da questo documento: testi neon, icone delle caselle in tema scuro ed etichette della navigazione, tutte sopra 5,5:1.
+For each theme 26 text pairs are checked, all at 4.5:1 or more, and 3 graphic pairs, all at 3:1 or more. The pairs introduced by this document are checked too: neon texts, icons of the cells in the dark theme and labels of the navigation, all above 5.5:1.
 
-- Il testo neon (logotipo, punti, scritta del turno) in tema scuro è primary o secondary schiarito con il bianco (55% per primary, 25–30% per secondary), con un'ombra colorata. L'ombra è decorazione: il colore del testo da solo supera 4,5:1.
-- `outlineVariant` sta a circa 1,5:1 sulle superfici e serve solo per i bordi decorativi. I bordi che servono a riconoscere un controllo, come quelli dei campi di testo e dei bottoni outlined, usano `outline` o secondary.
-- I colori dei giocatori non si usano mai per il testo. Le pedine hanno un contorno `onSurface` da 2,5 dp, che garantisce il 3:1 anche al giallo su bianco (da solo 1,4:1).
-- Lampadine e aloni sono decorazione e non portano informazioni.
+- In the dark theme the neon text (wordmark, points, turn message) is primary or secondary lightened with white (55% for primary, 25–30% for secondary), with a colored shadow. The shadow is decoration: the color of the text alone is above 4.5:1.
+- `outlineVariant` is at about 1.5:1 on the surfaces and is only for decorative borders. The borders needed to recognize a control, such as those of text fields and outlined buttons, use `outline` or secondary.
+- The colors of the players are never used for text. The pawns have a 2.5 dp `onSurface` outline, which guarantees 3:1 even to yellow on white (1.4:1 on its own).
+- Bulbs and glows are decoration and carry no information.
 
-## Tipografia
+## Typography
 
-Le famiglie sono due, entrambe con licenza OFL, in `Cyberopoli/app/src/main/res/font/` come sottoinsieme latino con pesi statici (188 KB in tutto). Le licenze sono in `Cyberopoli/app/src/main/assets/licenses/`.
+There are two families, both with the OFL license, in `Cyberopoli/app/src/main/res/font/` as a Latin subset with static weights (188 KB in all). The licenses are in `Cyberopoli/app/src/main/assets/licenses/`.
 
-- **Bungee** (`bungee_regular.ttf`) è un carattere da insegna tutto maiuscolo. Si usa solo per testi brevi, fino a tre parole: logotipo, numeri grandi, codice della lobby, scritta del turno al centro del tabellone. Mai in bottoni, liste, dialog o paragrafi. Un `AlertDialog` di Material prende il titolo da headlineSmall, che qui è Bungee: il titolo va quindi in titleLarge in modo esplicito. Un codice con lettere minuscole resta in Rubik Bold, perché Bungee le disegna maiuscole e la lobby le distingue.
-- **Rubik** (`rubik_regular.ttf`, `rubik_medium.ttf`, `rubik_semibold.ttf`, `rubik_bold.ttf`) si usa per tutto il resto.
+- **Bungee** (`bungee_regular.ttf`) is an all-capitals sign typeface. It is only for short texts, up to three words: wordmark, large numbers, lobby code, turn message in the center of the board. Never in buttons, lists, dialogs or paragraphs. A Material `AlertDialog` takes its title from headlineSmall, which here is Bungee, so the title has to be set to titleLarge explicitly. A code with lowercase letters stays in Rubik Bold, because Bungee draws them as capitals and the lobby tells them apart.
+- **Rubik** (`rubik_regular.ttf`, `rubik_medium.ttf`, `rubik_semibold.ttf`, `rubik_bold.ttf`) is for everything else.
 
-| Stile | Font | Peso | Dimensione / interlinea (sp) | Spaziatura |
+| Style | Font | Weight | Size / line height (sp) | Letter spacing |
 | --- | --- | --- | --- | --- |
-| displayLarge | Bungee | Regular | 46 / 51 | 0,02 em |
-| displayMedium | Bungee | Regular | 36 / 42 | 0,02 em |
-| displaySmall | Bungee | Regular | 29 / 35 | 0,02 em |
-| headlineLarge | Bungee | Regular | 26 / 32 | 0,02 em |
-| headlineMedium | Bungee | Regular | 22 / 29 | 0,02 em |
-| headlineSmall | Bungee | Regular | 19 / 26 | 0,02 em |
+| displayLarge | Bungee | Regular | 46 / 51 | 0.02 em |
+| displayMedium | Bungee | Regular | 36 / 42 | 0.02 em |
+| displaySmall | Bungee | Regular | 29 / 35 | 0.02 em |
+| headlineLarge | Bungee | Regular | 26 / 32 | 0.02 em |
+| headlineMedium | Bungee | Regular | 22 / 29 | 0.02 em |
+| headlineSmall | Bungee | Regular | 19 / 26 | 0.02 em |
 | titleLarge | Rubik | SemiBold | 22 / 28 | 0 |
-| titleMedium | Rubik | SemiBold | 16 / 24 | 0,15 sp |
-| titleSmall | Rubik | SemiBold | 14 / 20 | 0,1 sp |
-| bodyLarge | Rubik | Regular | 16 / 24 | 0,5 sp |
-| bodyMedium | Rubik | Regular | 14 / 20 | 0,25 sp |
-| bodySmall | Rubik | Regular | 12 / 16 | 0,4 sp |
-| labelLarge | Rubik | Bold | 14 / 20 | 0,1 sp |
-| labelMedium | Rubik | Medium | 12 / 16 | 0,5 sp |
-| labelSmall | Rubik | Medium | 11 / 16 | 0,5 sp |
+| titleMedium | Rubik | SemiBold | 16 / 24 | 0.15 sp |
+| titleSmall | Rubik | SemiBold | 14 / 20 | 0.1 sp |
+| bodyLarge | Rubik | Regular | 16 / 24 | 0.5 sp |
+| bodyMedium | Rubik | Regular | 14 / 20 | 0.25 sp |
+| bodySmall | Rubik | Regular | 12 / 16 | 0.4 sp |
+| labelLarge | Rubik | Bold | 14 / 20 | 0.1 sp |
+| labelMedium | Rubik | Medium | 12 / 16 | 0.5 sp |
+| labelSmall | Rubik | Medium | 11 / 16 | 0.5 sp |
 
-Gli stili in Bungee sono all'80% delle dimensioni di Material 3, arrotondati, perché le sue maiuscole sembrano più grandi di un testo misto alla stessa dimensione. Rubik usa le dimensioni di Material 3. Il pulsante arcade ha un suo stile: Rubik Bold 17/24.
+The Bungee styles are at 80% of the Material 3 sizes, rounded, because its capitals look larger than mixed text of the same size. Rubik uses the Material 3 sizes. The arcade button has its own style: Rubik Bold 17/24.
 
-- Le stringhe si scrivono con la sola iniziale maiuscola (“Tocca a te”), anche quando Bungee le mostra in maiuscolo.
-- Punteggi, classifiche e tempi usano le cifre tabellari di Rubik (`fontFeatureSettings = "tnum"`), così i numeri restano allineati.
-- Con il testo ingrandito fino al 200% nulla viene tagliato: i titoli in Bungee vanno a capo e i componenti hanno un'altezza minima, non fissa.
+- Strings are written with only the first letter in capitals (“Your turn”), even when Bungee shows them all in capitals.
+- Scores, rankings and times use the tabular figures of Rubik (`fontFeatureSettings = "tnum"`), so the numbers stay aligned.
+- With the text enlarged up to 200% nothing is cut: Bungee titles wrap, and components have a minimum height, not a fixed one.
 
-## Forme, spazi e profondità
+## Shapes, spacing and depth
 
-### Forme
+### Shapes
 
-| Token | Raggio | Dove |
+| Token | Radius | Where |
 | --- | --- | --- |
-| extraSmall | 10 dp | badge e piccoli elementi |
-| small | 16 dp | campi di testo, menu, righe delle risposte |
-| medium | 22 dp | chip dei giocatori |
-| large | 28 dp | sezioni |
-| extraLarge | 36 dp | riquadro iniziale della Home, dialog |
-| pillola (`CircleShape`) | 50% | bottoni, chip di esito, indicatore della navigazione, barre |
+| extraSmall | 10 dp | badges and small elements |
+| small | 16 dp | text fields, menus, answer rows |
+| medium | 22 dp | player chips |
+| large | 28 dp | sections |
+| extraLarge | 36 dp | opening panel of the Home, dialogs |
+| pill (`CircleShape`) | 50% | buttons, result chips, navigation indicator, bars |
 
-Il gioco ha forme proprie: il tabellone ha angoli da 30 dp, le caselle da 12 dp e il dado al 22% del lato; avatar e lampadine sono tondi. Lo spessore normale dei bordi è 2 dp; la cornice del tabellone e le caselle del percorso hanno 3 dp, pedine e dado 2,5 dp.
+The game has shapes of its own: the board has 30 dp corners, the cells 12 dp and the die 22% of its side; avatars and bulbs are round. The normal thickness of the borders is 2 dp; the frame of the board and the cells of the path have 3 dp, pawns and die 2.5 dp.
 
-### Spazi
+### Spacing
 
-La griglia è di 4 dp e si usano i valori 4, 8, 12, 16, 20, 24 e 32 dp.
+The grid is 4 dp, and the values in use are 4, 8, 12, 16, 20, 24 and 32 dp.
 
-- Il margine dello schermo e lo spazio fra le sezioni sono di 16 dp.
-- Le sezioni hanno 16 dp di padding interno (20 dp il riquadro iniziale della Home) e 12 dp fra una riga e l'altra.
-- Ogni elemento toccabile misura almeno 48 × 48 dp.
+- The margin of the screen and the space between sections are 16 dp.
+- Sections have 16 dp of inner padding (20 dp for the opening panel of the Home) and 12 dp between one row and the next.
+- Every element that can be tapped is at least 48 × 48 dp.
 
-### Profondità
+### Depth
 
-Niente ombre di Material 2. La profondità viene da tre elementi:
+No Material 2 shadows. Depth comes from three elements:
 
-1. **Superfici tonali:** i livelli `surfaceContainer*`, come in Material 3.
-2. **Zoccolo:** una copia della forma sotto l'elemento, spostata in basso di 6 dp per il pulsante arcade e di 4 dp per caselle e dado. Serve solo agli elementi del cabinato.
-3. **Alone:** solo in tema scuro e solo sugli elementi accesi: cornice del tabellone, pulsante arcade, testo neon.
-   - Per le forme si usa `Modifier.shadow` con `ambientColor` e `spotColor` uguali a primary. L'ombra colorata funziona da Android 9 (API 28): sotto quella versione l'alone si omette e resta il bordo.
-   - Per il testo si usa `TextStyle.shadow` con blur 22–26, che funziona su tutte le versioni.
+1. **Tonal surfaces:** the `surfaceContainer*` levels, as in Material 3.
+2. **Base:** a copy of the shape under the element, moved down by 6 dp for the arcade button and by 4 dp for cells and die. Only the elements of the cabinet have it.
+3. **Glow:** only in the dark theme and only on lit elements: frame of the board, arcade button, neon text.
+   - Shapes use `Modifier.shadow` with `ambientColor` and `spotColor` set to primary. The colored shadow works from Android 9 (API 28): below that version the glow is left out and the border remains.
+   - Text uses `TextStyle.shadow` with blur 22–26, which works on every version.
 
-Home e Partita hanno sullo sfondo un alone primary radiale in alto, al 22% in tema scuro e al 10% in chiaro. Le altre schermate usano `surface` pieno.
+Home and Match have a radial primary glow at the top of the background, at 22% in the dark theme and at 10% in the light one. The other screens use plain `surface`.
 
-## Icone, mascotte e logotipo
+## Icons, mascot and wordmark
 
-### Icone e pittogrammi
+### Icons and pictograms
 
-L'app usa una sola variante: Material Icons Filled, da `material-icons-core` e `material-icons-extended`, che sono già dipendenze. Le dimensioni sono 24 dp di norma, 20–22 dp nei bottoni, 16 dp nei chip di esito e il 44% del lato nelle caselle.
+The app uses a single variant: Material Icons Filled, from `material-icons-core` and `material-icons-extended`, which were already dependencies. The normal size is 24 dp, 20–22 dp in the buttons, 16 dp in the result chips and 44% of the side in the cells.
 
-| `GameTypeCell` | Pittogramma | | `GameTypeCell` | Pittogramma |
+| `GameTypeCell` | Pictogram | | `GameTypeCell` | Pictogram |
 | --- | --- | --- | --- | --- |
 | `START` | `Flag` | | `TWITCH` | `LiveTv` |
 | `YOUTUBE` | `SmartDisplay` | | `OCCUPIED` | `Campaign` |
@@ -212,7 +212,7 @@ L'app usa una sola variante: Material Icons Filled, da `material-icons-core` e `
 | `TELEGRAM` | `AutoMirrored.Filled.Send` | | `BROKEN_ROUTER` | `WifiOff` |
 | `DISCORD` | `Headset` | | `VPN` | `VpnLock` |
 
-| Azione (`GameAction.id`) | Risorsa | Pittogramma |
+| Action (`GameAction.id`) | Resource | Pictogram |
 | --- | --- | --- |
 | `roll_dice` | `ic_dice` | `Casino` |
 | `move_on` | `ic_move_on` | `AutoMirrored.Filled.ArrowForward` |
@@ -221,254 +221,253 @@ L'app usa una sola variante: Material Icons Filled, da `material-icons-core` e `
 | `turn_pass` | `ic_skip` | `SkipNext` |
 | `wait_your_turn` | `ic_stop_hand` | `HourglassTop` |
 
-Le altre icone sono:
-- **Navigazione:** `Home`, `Leaderboard`, `QrCodeScanner`, `Person`, `Settings`.
-- **Barra in alto:** `AutoMirrored.Filled.ArrowBack` e `ViewInAr` per l'AR.
-- **Dialog e risultati:** `AutoMirrored.Filled.HelpOutline` per l'aiuto, `Check` e `Close` per gli esiti, `PlayArrow` per la nuova partita.
+The other icons are:
+- **Navigation:** `Home`, `Leaderboard`, `QrCodeScanner`, `Person`, `Settings`.
+- **Top bar:** `AutoMirrored.Filled.ArrowBack`, and `ViewInAr` for the AR.
+- **Dialogs and results:** `AutoMirrored.Filled.HelpOutline` for the help, `Check` and `Close` for the outcomes, `PlayArrow` for the new game.
 
-Le risorse di caselle e azioni mantengono il nome (`res/drawable/ic_youtube.xml`, `ic_dice.xml` e così via). Cambia solo il contenuto, che diventa il tracciato Material, importato da Android Studio con Vector Asset e Clip Art. Così `GameTypeCell.kt` e `GameViewModel.kt` puntano alle stesse risorse e non cambiano. Si disegnano con `Icon` e il colore della categoria, mai con `Image` e `ContentScale.Crop`. Ogni pittogramma ha una descrizione per TalkBack in italiano e in inglese: il nome dell'app per le caselle social e il nome della categoria per le altre (“Imprevisto”, “Hacker”).
+The resources of cells and actions kept their names (`res/drawable/ic_youtube.xml`, `ic_dice.xml` and so on). Only the content changed: it is the Material path, imported from Android Studio with Vector Asset and Clip Art. This way `GameTypeCell.kt` and `GameViewModel.kt` point to the same resources and didn't change. They are drawn with `Icon` and the color of the category, never with `Image` and `ContentScale.Crop`. Every pictogram has a description for TalkBack in Italian and in English: the name of the app for the social cells and the name of the category for the others (“Chance”, “Hacker”).
 
-### Mascotte
+### Mascot
 
-La mascotte è `res/drawable/logo.png` e diventa un adesivo:
-- **Aspetto:** resta a colori, con un contorno primary da 2,5 dp in entrambi i temi. In tema scuro ha anche un alone primary al 10% largo 7,5 dp. L'immagine non si ricolora e non si ritaglia.
-- **Dimensioni:** 132 dp nel riquadro della Home, 160 dp nel caricamento e nell'accesso, 96 dp negli stati vuoti.
-- **Disegno:** il contorno si disegna una volta e si tiene in cache con `drawWithCache`, non a ogni frame.
+The mascot is `res/drawable-nodpi/logo.png`, shown as a sticker:
+- **Look:** it stays in color, with a 2.5 dp primary outline in both themes. In the dark theme it also has a primary glow at 10%, 7.5 dp wide. The image is neither recolored nor cropped.
+- **Sizes:** 132 dp in the Home panel, 160 dp in the loading and sign-in screens, 96 dp in the empty states.
+- **Drawing:** the outline is drawn once and cached with `drawWithCache`, not at every frame.
 
-### Logotipo
+### Wordmark
 
-“Cyberopoli” è testo, non un'immagine: Bungee headlineSmall, che lo mostra in maiuscolo. In tema chiaro è primary con un'ombra primary al 35% (blur 8); in scuro è primary schiarito al 55% con un'ombra primary al 95% (blur 26). Compare nella barra della Home, nell'accesso e nel caricamento.
+“Cyberopoli” is text, not an image: Bungee headlineSmall, which shows it in capitals. In the light theme it is primary with a primary shadow at 35% (blur 8); in the dark one it is primary lightened by 55% with a primary shadow at 95% (blur 26). It appears in the bar of the Home, in the sign-in and in the loading screen.
 
-### Icona dell'app
+### App icon
 
-![L'icona di prima, quella nuova e la sua versione a tema](icona.webp)
+![The old icon, the new one and its themed version](icon.webp)
 
-È l'unico posto in cui la mascotte si ritaglia: a 48 dp la figura intera diventa una macchia.
+It is the only place where the mascot is cropped: at 48 dp the whole figure becomes a blot.
 
-- **Icona:** il busto della mascotte sul primaryContainer del tema scuro (`#8C0055`). Il fondo non segue il tema dell'app, come tutte le icone. Sta in `res/mipmap-anydpi/ic_launcher.xml`, e il primo piano è una sola immagine, `res/drawable-nodpi/ic_launcher_foreground.webp`.
-- **Icona a tema** (Android 13): cilindro, maschera e papillon in un colore solo, scelto dal sistema. È il vettore `res/drawable/ic_launcher_monochrome.xml`.
+- **Icon:** the bust of the mascot on the primaryContainer of the dark theme (`#8C0055`). The background doesn't follow the theme of the app, like every icon. It is in `res/mipmap-anydpi/ic_launcher.xml`, and the foreground is a single image, `res/drawable-nodpi/ic_launcher_foreground.webp`.
+- **Themed icon** (Android 13): top hat, mask and bow tie in a single color, chosen by the system. It is the vector `res/drawable/ic_launcher_monochrome.xml`.
 
-## Movimento
+## Motion
 
-`MaterialTheme` riceve `MotionScheme.expressive()`, disponibile in Material3 1.5.0. Queste sono le molle dello schema:
+`MaterialTheme` receives `MotionScheme.expressive()`, available in Material3 1.5.0. These are the springs of the scheme:
 
-| Specifica | Smorzamento | Rigidità | Uso |
+| Spec | Damping | Stiffness | Use |
 | --- | --- | --- | --- |
-| `fastSpatialSpec` | 0,6 | 800 | pressione del pulsante, balzo della pedina |
-| `defaultSpatialSpec` | 0,8 | 380 | dado che atterra, dialog, chip |
-| `slowSpatialSpec` | 0,8 | 200 | elementi grandi: tabellone, schermate |
-| `fastEffectsSpec`, `defaultEffectsSpec`, `slowEffectsSpec` | 1,0 | 3800, 1600, 800 | colori e opacità, senza rimbalzo |
+| `fastSpatialSpec` | 0.6 | 800 | press of the button, hop of the pawn |
+| `defaultSpatialSpec` | 0.8 | 380 | landing die, dialogs, chips |
+| `slowSpatialSpec` | 0.8 | 200 | large elements: board, screens |
+| `fastEffectsSpec`, `defaultEffectsSpec`, `slowEffectsSpec` | 1.0 | 3800, 1600, 800 | colors and opacity, without bounce |
 
-| Momento | Cosa si vede | Come |
+| Moment | What you see | How |
 | --- | --- | --- |
-| Lancio del dado | il dado gira al centro del tabellone, atterra con un rimbalzo e mostra il numero | rotazione di circa 600 ms, atterraggio con `defaultSpatialSpec` |
-| Movimento | la pedina avanza casella per casella con un piccolo balzo, e le caselle del percorso si accendono al passaggio | un balzo per casella, l'ultimo con `fastSpatialSpec`; al massimo 1,5 s in tutto |
-| Arrivo | la casella di destinazione si riempie del suo colore | `defaultEffectsSpec` |
-| Pulsante arcade | la faccia scende di 4 dp nello zoccolo quando la premi | `fastSpatialSpec` |
-| Il tuo turno | le lampadine si rincorrono a coppie finché non lanci il dado | `rememberInfiniteTransition`, un passo ogni 120 ms: ogni lampadina lampeggia circa due volte al secondo, sotto il limite di tre delle WCAG |
-| Cambio turno | il chip del giocatore di turno si accende | `defaultEffectsSpec` |
-| Dialog | entra ingrandendosi da 0,9 con una dissolvenza | `defaultSpatialSpec` e `defaultEffectsSpec` |
+| Roll of the die | the die spins in the center of the board, lands with a bounce and shows the number | rotation of about 600 ms, landing with `defaultSpatialSpec` |
+| Movement | the pawn goes forward cell by cell with a small hop, and the cells of the path light up as it passes | one hop per cell, the last with `fastSpatialSpec`; 1.5 s in all at most |
+| Arrival | the destination cell fills with its color | `defaultEffectsSpec` |
+| Arcade button | the face goes down 4 dp into the base when you press it | `fastSpatialSpec` |
+| Your turn | the bulbs chase each other in pairs until you roll the die | `rememberInfiniteTransition`, one step every 120 ms: each bulb flashes about two times a second, under the WCAG limit of three |
+| Change of turn | the chip of the player whose turn it is lights up | `defaultEffectsSpec` |
+| Dialog | it comes in growing from 0.9 with a fade | `defaultSpatialSpec` and `defaultEffectsSpec` |
 
-Con l'impostazione di sistema “Rimuovi animazioni” (scala animazioni a 0) le animazioni passano subito allo stato finale. Vale per tutte le API di animazione di Compose: `animate*AsState`, `Animatable`, `updateTransition`, `AnimatedContent` e `rememberInfiniteTransition` (verificato nel codice di animation-core 1.13.1). Ne seguono tre regole:
+With the system setting “Remove animations” (animation scale at 0) the animations go straight to the final state. This holds for all the Compose animation APIs: `animate*AsState`, `Animatable`, `updateTransition`, `AnimatedContent` and `rememberInfiniteTransition` (checked in the code of animation-core 1.13.1). Three rules follow:
 
-- Niente cicli scritti con `delay`.
-- Ogni stato finale deve bastare da solo: il dado mostra il numero, la pedina è sulla destinazione, le lampadine sono accese a una sì e una no.
-- Nessuna informazione passa solo dal movimento: il turno è anche scritto.
+- No loops written with `delay`.
+- Every final state has to be enough on its own: the die shows the number, the pawn is on the destination, every other bulb is lit.
+- No information goes through motion alone: the turn is written too.
 
-## Componenti
+## Components
 
-### Pulsante arcade
+### Arcade button
 
-- **Forma:** faccia a pillola primary con un bordo da 2 dp di primary schiarito al 35%. Sotto c'è uno zoccolo a pillola di primary scurito al 45%, spostato in basso di 6 dp. Altezza minima 64 dp, larghezza piena dentro i margini.
-- **Contenuto:** testo Rubik Bold 17/24 in onPrimary; icona da 22 dp a sinistra, a 10 dp dal testo.
-- **Stati:**
-  - premuto: la faccia scende di 4 dp;
-  - disabilitato: faccia surfaceContainerHighest, testo e icona onSurface al 38%, niente zoccolo né alone;
-  - focus da tastiera: anello da 3 dp in secondary attorno alla faccia;
-  - tema scuro: alone da 18 dp.
-- **In Partita:**
-  - con una sola azione permessa (`actionsPermitted`), il pulsante mostra quella;
-  - quando non è il tuo turno, resta disabilitato con “Aspetta il tuo turno”;
-  - quando le azioni sono due (un'offerta come “Iscriviti” o “Pubblica un contenuto”, più “Passa il turno”), al posto del pulsante arcade ci sono due bottoni tonali affiancati e dello stesso peso. Il gioco parla di scelte consapevoli, e l'interfaccia non deve spingere verso nessuna delle due.
+- **Shape:** primary pill face with a 2 dp border of primary lightened by 35%. Under it there is a pill base of primary darkened by 45%, moved down by 6 dp. Minimum height 64 dp, full width inside the margins.
+- **Content:** Rubik Bold 17/24 text in onPrimary; 22 dp icon on the left, 10 dp from the text.
+- **States:**
+  - pressed: the face goes down 4 dp;
+  - disabled: surfaceContainerHighest face, text and icon onSurface at 38%, no base and no glow;
+  - keyboard focus: 3 dp ring in secondary around the face;
+  - dark theme: 18 dp glow.
+- **In the Match:**
+  - with a single allowed action (`actionsPermitted`), the button shows that one;
+  - when it isn't your turn, it stays disabled with “Wait for your turn”;
+  - when there are two actions (an offer such as “Subscribe” or “Post content”, plus “End turn”), two tonal buttons of the same weight stand side by side in place of the arcade button. The game is about conscious choices, and the interface must not push towards either of the two.
 
-### Altri bottoni
+### Other buttons
 
-| Tipo | Componente | Colori | Quando |
+| Type | Component | Colors | When |
 | --- | --- | --- | --- |
-| Pieno | `Button` | primary, onPrimary | conferma nei dialog |
-| Tonale | `FilledTonalButton` | secondaryContainer, onSecondaryContainer | azioni alternative, risposte alle domande |
-| Outlined | `OutlinedButton` | bordo 2 dp secondary, testo secondary | rifiuta, annulla |
-| Distruttivo | `Button` | error, onError | esci dalla partita, elimina l'account |
-| Testo | `TextButton` | primary | azioni minori |
+| Filled | `Button` | primary, onPrimary | confirm in the dialogs |
+| Tonal | `FilledTonalButton` | secondaryContainer, onSecondaryContainer | alternative actions, answers to the questions |
+| Outlined | `OutlinedButton` | 2 dp secondary border, secondary text | decline, cancel |
+| Destructive | `Button` | error, onError | leave the match, delete the account |
+| Text | `TextButton` | primary | minor actions |
 
-Tutti a pillola, alti almeno 48 dp, con 24 dp di padding orizzontale: 16 dp se hanno un'icona o se stanno in due su una riga.
+All of them are pills, at least 48 dp tall, with 24 dp of horizontal padding: 16 dp if they have an icon or if two of them share a row.
 
-### Barra in alto e icon button
+### Top bar and icon buttons
 
-- Gli icon button misurano 48 dp, con l'icona da 24 dp. Il bottone AR è un `FilledTonalIconButton` secondaryContainer a destra nella barra, con la descrizione “Modalità AR” e il suo stato.
-- La barra in alto è trasparente sullo sfondo:
-  - **Home:** logotipo e avatar;
-  - **Partita:** indietro, il nome dell'app in titleLarge con il codice della lobby sotto in labelMedium onSurfaceVariant, e il bottone AR;
-  - **altre schermate:** titolo in titleLarge.
+- Icon buttons are 48 dp, with a 24 dp icon. The AR button is a secondaryContainer `FilledTonalIconButton` on the right of the bar, with the description “AR Mode” and its state.
+- The top bar is transparent over the background:
+  - **Home:** wordmark and avatar;
+  - **Match:** back, the name of the app in titleLarge with the lobby code below in labelMedium onSurfaceVariant, and the AR button;
+  - **other screens:** title in titleLarge.
 
-### Barra di navigazione
+### Navigation bar
 
-- **Aspetto:** contenitore surfaceContainer senza elevazione, indicatore a pillola primary con l'icona in onPrimary. L'etichetta della voce selezionata è primary, le altre onSurfaceVariant (labelMedium).
-- **Voci:** sono cinque: Home, Classifica, Scansiona, Profilo, Opzioni. In italiano “Impostazioni” non sta negli 82 dp di una voce e diventa “Opzioni”, anche come titolo della schermata. In inglese resta “Settings”.
-- **Testo grande:** dal 130% in su le cinque etichette non stanno nella barra. Si vede solo quella della voce attiva, che può finire con un'ellissi; le altre restano nella semantica, così TalkBack legge ancora il nome di ogni voce.
+- **Look:** surfaceContainer container without elevation, primary pill indicator with the icon in onPrimary. The label of the selected item is primary, the others onSurfaceVariant (labelMedium).
+- **Items:** there are five: Home, Ranking, Scan, Profile, Settings. In Italian “Impostazioni” doesn't fit in the 82 dp of an item and becomes “Opzioni”, also as the title of the screen. In English it stays “Settings”.
+- **Large text:** from 130% up the five labels don't fit in the bar. Only that of the active item is shown, and it may end with an ellipsis; the others stay in the semantics, so TalkBack still reads the name of every item.
 
-### Sezioni e riquadro iniziale
+### Sections and opening panel
 
-- **Sezione:**
-  - forma large, surfaceContainer, bordo 2 dp outlineVariant;
-  - padding 16 dp, titolo in titleMedium, righe distanziate di 12 dp.
-- **Riquadro iniziale della Home:**
-  - forma extraLarge, surfaceContainer;
-  - bordo 2 dp, primary in tema scuro e `ink` in chiaro, padding 20 dp;
-  - contiene la mascotte da 132 dp a sinistra, il saluto in titleLarge, “Punti Internet” in labelMedium onSurfaceVariant e i punti in displaySmall secondary (neon in tema scuro, cifre tabellari);
-  - sotto, il pulsante arcade “Nuova partita” a tutta larghezza.
-- **Righe:** testo principale in bodyLarge onSurface, secondario in bodyMedium onSurfaceVariant, chip o valore a destra.
-- `CyberopoliCard` e `CyberopoliGradientCard` (`ui/components/`) vengono sostituite dalla sezione: i gradienti non fanno parte del sistema.
+- **Section:**
+  - large shape, surfaceContainer, 2 dp outlineVariant border;
+  - 16 dp padding, title in titleMedium, rows 12 dp apart.
+- **Opening panel of the Home:**
+  - extraLarge shape, surfaceContainer;
+  - 2 dp border, primary in the dark theme and `ink` in the light one, 20 dp padding;
+  - it holds the 132 dp mascot on the left, the greeting in titleLarge, “Internet points” in labelMedium onSurfaceVariant and the points in displaySmall secondary (neon in the dark theme, tabular figures);
+  - below, the arcade button “New game” at full width.
+- **Rows:** main text in bodyLarge onSurface, secondary text in bodyMedium onSurfaceVariant, chip or value on the right.
+- The section took the place of `CyberopoliCard` and `CyberopoliGradientCard` (`ui/components/`): gradients are not part of the system.
 
-### Chip di esito e app più usate
+### Result chips and most used apps
 
-- **Chip di esito:** pillola con icona da 16 dp e testo in labelLarge, padding 8 dp a sinistra, 12 dp a destra e 4 dp in alto e in basso. “Vinta” è su tertiaryContainer con `Check`; “Persa” è su errorContainer con `Close`.
-- **App più usate:** sono le app del telefono, quindi niente pittogrammi. Ogni riga ha il nome in bodyLarge e le ore in labelLarge con cifre tabellari. Sotto c'è una barra a pillola alta 14 dp, con la traccia surfaceContainerHighest e il riempimento secondary.
+- **Result chip:** a pill with a 16 dp icon and text in labelLarge, padding 8 dp on the left, 12 dp on the right and 4 dp above and below. “Win” is on tertiaryContainer with `Check`; “Loss” is on errorContainer with `Close`.
+- **Most used apps:** these are the apps of the phone, so no pictograms. Every row has the name in bodyLarge and the hours in labelLarge with tabular figures. Below there is a 14 dp tall pill bar, with a surfaceContainerHighest track and a secondary fill.
 
-### Fila dei giocatori
+### Player row
 
-- **Chip:** uno per giocatore, fino a cinque in una fila sola, tutti della stessa larghezza. Forma medium, surfaceContainerHigh, bordo 2 dp outlineVariant. Il giocatore di turno ha primaryContainer e un bordo 2 dp primary.
-- **Contenuto:** avatar tondo da 40 dp con la pedina da 20 dp in basso a destra; nome in labelLarge, punti in labelMedium con cifre tabellari.
-- **Testo ingrandito:** dal 130% i chip sono due per riga, con l'avatar accanto al nome e ai punti.
-- **TalkBack:** una sola descrizione per chip, per esempio “Ada, punti: 120, è il suo turno”.
+- **Chips:** one per player, up to five in a single row, all of the same width. Medium shape, surfaceContainerHigh, 2 dp outlineVariant border. The player whose turn it is has primaryContainer and a 2 dp primary border.
+- **Content:** round 40 dp avatar with the 20 dp pawn at the bottom right; name in labelLarge, points in labelMedium with tabular figures.
+- **Enlarged text:** from 130% the chips are two per row, with the avatar next to the name and the points.
+- **TalkBack:** a single description per chip, for example “Ada, points: 120, their turn”.
 
-### Pedina 2D
+### 2D pawn
 
-- **Aspetto:** la forma del giocatore (esagono, triangolo, cerchio, rombo, quadrato), con un contorno onSurface da 2,5 dp e un riflesso bianco al 60% in alto a sinistra.
-- **Dimensioni:** il 40% del lato della casella per il giocatore di turno, il 34% per gli altri.
-- **Posizione:** negli angoli della casella, con 2 dp di margine, e al centro per il quinto giocatore. Ognuno tiene sempre lo stesso posto.
-- **Giocatore di turno:** in più ha un alone del suo colore al 30%.
+- **Look:** the shape of the player (hexagon, triangle, circle, diamond, square), with a 2.5 dp onSurface outline and a white highlight at 60% at the top left.
+- **Size:** 40% of the side of the cell for the player whose turn it is, 34% for the others.
+- **Position:** in the corners of the cell, with a 2 dp margin, and in the center for the fifth player. Everyone always keeps the same place.
+- **Player whose turn it is:** they also have a glow of their color at 30%.
 
-### Tabellone 2D
+### 2D board
 
-- **Contenitore:** quadrato con angoli da 30 dp e fondo surfaceContainerLowest. La cornice è da 3 dp: primary con alone in tema scuro, `ink` in chiaro.
-- **Lampadine:**
-  - 12 per lato, di raggio 3,5 dp, a metà dell'anello esterno di celle;
-  - accese a una sì e una no: le accese sono `bulbOn` e in tema scuro hanno un alone; le spente sono `bulbOff`;
-  - in chiaro le lampadine accese hanno un anello `ink` al 50%.
-- **Caselle:**
-  - piastrella con angoli da 12 dp, a 4 dp dal bordo della cella; la faccia è alta il 90% e sotto c'è uno zoccolo da 4 dp nel colore della categoria scurito al 50%;
-  - faccia normale: in tema scuro surfaceContainerHigh con bordo 2 dp e icona nel colore della categoria; in chiaro il container della categoria, con bordo 2 dp nel colore della categoria e icona nel suo onContainer;
-  - caselle del percorso: il bordo diventa da 3 dp, primary in tema scuro e `ink` in chiaro;
-  - destinazione: faccia piena nel colore della categoria e icona nel suo colore “on”.
-- **Centro (3 × 3 celle):**
-  - il dado, largo 1,25 celle;
-  - sotto, “Tocca a te” oppure “Turno di Bea”, in Bungee headlineSmall secondary (neon in tema scuro), su tre righe al massimo: il testo si rimpicciolisce per starci, così un nome lungo non si taglia;
-  - durante il tuo turno, quando il dado si ferma, “Hai fatto 4” in bodyMedium onSurfaceVariant;
-  - la scritta del turno è una live region, così TalkBack annuncia ogni cambio.
+- **Container:** a square with 30 dp corners on surfaceContainerLowest. The frame is 3 dp: primary with a glow in the dark theme, `ink` in the light one.
+- **Bulbs:**
+  - 12 per side, with a 3.5 dp radius, in the middle of the outer ring of cells;
+  - every other one is lit: the lit ones are `bulbOn` and have a glow in the dark theme; the unlit ones are `bulbOff`;
+  - in the light theme the lit bulbs have an `ink` ring at 50%.
+- **Cells:**
+  - a tile with 12 dp corners, 4 dp from the edge of the cell; the face takes 90% of the height, and under it there is a 4 dp base in the color of the category darkened by 50%;
+  - normal face: in the dark theme surfaceContainerHigh with a 2 dp border and the icon in the color of the category; in the light one the container of the category, with a 2 dp border in the color of the category and the icon in its onContainer;
+  - cells of the path: the border becomes 3 dp, primary in the dark theme and `ink` in the light one;
+  - destination: a face filled with the color of the category and the icon in its “on” color.
+- **Center (3 × 3 cells):**
+  - the die, 1.25 cells wide;
+  - below, “Your turn” or “Bea's turn”, in Bungee headlineSmall secondary (neon in the dark theme), on three lines at most: the text shrinks to fit, so a long name isn't cut;
+  - during your turn, when the die stops, “You rolled 4” in bodyMedium onSurfaceVariant;
+  - the turn message is a live region, so TalkBack announces every change.
 
-### Dado
+### Die
 
-- **Faccia:** bianca, con angoli al 22% del lato e bordo `ink` da 2,5 dp, inclinata di −8°.
-- **Zoccolo:** primary scurito al 50%.
-- **Punti:** primary in tema chiaro, primaryContainer in tema scuro.
+- **Face:** white, with corners at 22% of the side and a 2.5 dp `ink` border, tilted by −8°.
+- **Base:** primary darkened by 50%.
+- **Dots:** primary in the light theme, primaryContainer in the dark one.
 
-### Dialog di gioco
+### Game dialogs
 
-Le regole valgono per `ui/screens/game/view/composables/GameDialog.kt` e `QuestionResultDialog.kt`.
+The rules apply to `ui/screens/game/view/composables/GameDialog.kt` and `QuestionResultDialog.kt`.
 
-- **Superficie:** forma extraLarge, surfaceContainerHigh, padding 24 dp, larghezza massima 560 dp. Se il contenuto non sta nello schermo, per esempio con il testo al 200%, il dialog scorre invece di schiacciare le risposte.
-- **Intestazione:**
-  - se il dialog nasce da una casella, in alto c'è il suo pittogramma in una piastrella da 48 dp con il container della categoria;
-  - poi il titolo in titleLarge onSurface, centrato, e il testo in bodyMedium onSurfaceVariant.
-- **Aiuto:** icon button da 48 dp con `HelpOutline` in alto a destra e una descrizione tradotta. Oggi è da 24 dp e ha la descrizione fissa “Help”.
-- **Opzioni:**
-  - per una scelta (accetta o rifiuta), la prima opzione è un bottone pieno e la seconda un outlined, affiancati se stanno su una riga;
-  - per le risposte a una domanda, ogni risposta è un bottone tonale a tutta larghezza, con il testo a sinistra, alto almeno 56 dp e libero di andare a capo;
-  - il testo fisso “OK” diventa una stringa tradotta.
-- **Esito della domanda:**
-  - la risposta giusta sta su tertiaryContainer, con `Check` e la scritta “Risposta giusta”;
-  - la risposta scelta, se è sbagliata, sta su errorContainer, con `Close` e la scritta “La tua risposta”;
-  - le altre stanno su surfaceContainerHighest;
-  - le righe hanno forma small, e il dialog si chiude con un bottone pieno.
-  - Oggi giusto e sbagliato si distinguono solo per il colore, verde o rosso scritto nel codice.
+- **Surface:** extraLarge shape, surfaceContainerHigh, 24 dp padding, maximum width 560 dp. If the content doesn't fit on the screen, for example with the text at 200%, the dialog scrolls instead of squeezing the answers.
+- **Header:**
+  - if the dialog comes from a cell, its pictogram is at the top, in a 48 dp tile with the container of the category;
+  - then the title in titleLarge onSurface, centered, and the text in bodyMedium onSurfaceVariant.
+- **Help:** 48 dp icon button with `HelpOutline` at the top right and a translated description.
+- **Options:**
+  - for a choice (accept or decline), the first option is a filled button and the second an outlined one, side by side if they fit on a row;
+  - for the answers to a question, every answer is a tonal button at full width, with the text on the left, at least 56 dp tall and free to wrap;
+  - the closing button is a translated string, “OK”.
+- **Result of the question:**
+  - the right answer is on tertiaryContainer, with `Check` and the words “Right answer”;
+  - the chosen answer, if it is wrong, is on errorContainer, with `Close` and the words “Your answer”;
+  - the others are on surfaceContainerHighest;
+  - the rows have the small shape, and the dialog closes with a filled button.
 
-### Altri componenti
+### Other components
 
-- **Campi di testo:** `OutlinedTextField` con forma small, bordo 1 dp outline (2 dp primary con il focus), etichetta in bodyLarge, errori in error con un'icona. Sostituiscono lo stile di `CyberOutlinedTextField`. In M2 il campo ha preso forma e asterisco, in M3 gli errori con l'icona.
-- **Snackbar e indicatori:** la snackbar è su inverseSurface con forma small. Gli indicatori di progresso sono primary su una traccia surfaceContainerHighest.
-- **Caricamento:** mascotte adesivo da 160 dp, logotipo e indicatore lineare.
-- **Stati vuoti:** mascotte da 96 dp, una frase che dice cosa fare e un bottone per farlo.
+- **Text fields:** `OutlinedTextField` with the small shape, 1 dp outline border (2 dp primary with the focus), label in bodyLarge, errors in error with an icon. `CyberOutlinedTextField` applies this style.
+- **Snackbar and indicators:** the snackbar is on inverseSurface with the small shape. Progress indicators are primary on a surfaceContainerHighest track.
+- **Loading:** 160 dp mascot sticker, wordmark and linear indicator.
+- **Empty states:** 96 dp mascot, a sentence that says what to do and a button to do it.
 
-## Modelli 3D in AR
+## 3D models in AR
 
-In AR il tabellone è il cabinato di notte e non cambia con il tema dell'app.
+In AR the board is the cabinet at night, and it doesn't change with the theme of the app.
 
-### Misure e assi
+### Sizes and axes
 
-- I modelli sono glTF, con Y in alto e trasformazioni applicate.
-- **Tabellone:**
-  - misura 7 × 7 unità, una per cella, con l'origine al centro;
-  - `ArBoard.kt` lo scala a 0,2 m sulla dimensione più grande, quindi niente deve uscire dai 7 × 7 né superare 7 unità di altezza: cornice e lampadine stanno nell'anello esterno, cioè righe e colonne 0 e 6;
-  - la base appoggia a y = 0 e il piano delle caselle sta a 0,4 unità, cioè 11,4 mm. Le pedine si posano lì: prima stavano a y = 0 e affondavano di 8 mm.
-- **Centro delle celle:** il centro della cella in riga r e colonna c è a x = c − 3 e z = r − 3, in unità del tabellone. `util/ARHelper.kt` usa questa formula, e le pedine sono figlie del tabellone: lo seguono quando si sposta, si ruota o si ridimensiona.
-- **Pedine:**
-  - l'origine è al centro della base, e sul tabellone si scalano di 0,7, quindi 1 unità corrisponde a 20 mm;
-  - sono alte 1 unità (20 mm) e hanno la base di 0,6 unità (12 mm), così quattro pedine stanno in una casella da 28,6 mm.
+- The models are glTF, Y-up, with the transforms applied.
+- **Board:**
+  - it measures 7 × 7 units, one per cell, with the origin in the middle;
+  - `ArBoard.kt` scales it to 0.2 m on the largest dimension, so nothing may go outside the 7 × 7 or above 7 units of height: frame and bulbs are in the outer ring, that is rows and columns 0 and 6;
+  - the base stands at y = 0 and the top of the cells is at 0.4 units, that is 11.4 mm. The pawns stand there: before, they were at y = 0 and sank by 8 mm.
+- **Center of the cells:** the center of the cell at row r and column c is at x = c − 3 and z = r − 3, in units of the board. `util/ARHelper.kt` uses this formula, and the pawns are children of the board: they follow it when it is moved, turned or resized.
+- **Pawns:**
+  - the origin is in the center of the base, and on the board they are scaled by 0.7, so 1 unit is 20 mm;
+  - they are 1 unit tall (20 mm) and have a base of 0.6 units (12 mm), so four pawns fit in a 28.6 mm cell.
 
-### Materiali
+### Materials
 
-I materiali sono PBR di glTF, senza texture. I valori lineari vanno in `baseColorFactor`: prima i file contenevano valori sRGB in campi lineari, e le pedine risultavano più chiare del colore del giocatore.
+The materials are glTF PBR, without textures. `baseColorFactor` takes the linear values: before, the files had sRGB values in linear fields, and the pawns came out lighter than the color of the player.
 
-Le parti emissive hanno bisogno di due accorgimenti nei modelli, entrambi in `design/blender/scripts/kit.py`:
+The emissive parts need two measures in the models, both in `design/blender/scripts/kit.py`:
 
-- **L'emissione non è il colore della tabella.** In AR SceneView applica il tone mapping Filmic, un canale alla volta e nello spazio Rec. 2020. Con i valori della tabella e l'emissione a 2, il lime degli imprevisti diventa il giallo di un giocatore; a 1 i colori escono pastello. Lo script fa il conto al contrario, così sullo schermo arriva il colore della palette all'80% della luminosità. Quell'80% è `NEON_BRIGHTNESS`, verificato su un telefono alla luce di una lampada.
-- **Il colore base è un metallo nero e ruvido,** che non riflette nulla: altrimenti la luce della stanza si somma al neon e lo schiarisce.
+- **The emission is not the color of the table.** In AR, SceneView applies the Filmic tone mapping, one channel at a time and in the Rec. 2020 space. With the values of the table and the emission at 2, the lime of the chance cells becomes the yellow of a player; at 1 the colors come out pastel. The script does the calculation backwards, so the color of the palette reaches the screen at 80% of its brightness. That 80% is `NEON_BRIGHTNESS`, checked on a phone by the light of a lamp.
+- **The base color is a rough black metal,** which reflects nothing: otherwise the light of the room adds to the neon and washes it out.
 
-Serve anche un'impostazione in `ARBox.kt`, `emissiveFollowsLightEstimate = false`: di suo SceneView abbassa l'emissione insieme alla luce della stanza, fino a un quinto, e di sera il rosa del tabellone diventava bordeaux. Un'insegna al neon fa il contrario.
+`ARBox.kt` needs a setting too, `emissiveFollowsLightEstimate = false`: by default SceneView lowers the emission along with the light of the room, down to a fifth, and in the evening the pink of the board turned burgundy. A neon sign does the opposite.
 
-Per lo stesso motivo base e caselle sono quasi del tutto metalliche (metallic 0,8): come dielettrici, i riflessi della stanza le fanno diventare grigie.
+For the same reason base and cells are almost fully metallic (metallic 0.8): as dielectrics, the reflections of the room turn them gray.
 
-| Parte | Materiale | Colore sRGB | Lineare |
+| Part | Material | sRGB color | Linear |
 | --- | --- | --- | --- |
-| Base del tabellone | metallic 0,8, roughness 0,6 | `#120B19` | (0,006, 0,003, 0,010) |
-| Caselle e lampadine spente | metallic 0,8, roughness 0,5; le caselle hanno smusso e zoccolo | `#2E2737` | (0,027, 0,020, 0,038) |
-| Cornici di partenza e protezione, bordo del tabellone, logotipo | emissivo | `#FF3EA5` | (1,000, 0,048, 0,376) |
-| Cornici: social | emissivo | `#1FE5FF` | (0,014, 0,784, 1,000) |
-| Cornici: imprevisto | emissivo | `#B4FF39` | (0,456, 1,000, 0,041) |
-| Cornici: pericolo | emissivo | `#FF6A3D` | (1,000, 0,144, 0,047) |
-| Lampadine, una sì e una no | emissivo | `#FFE08A` | (1,000, 0,745, 0,254) |
-| Pittogrammi | emissivo | colore della categoria; sono geometria, presa dai tracciati di `res/drawable` | |
+| Base of the board | metallic 0.8, roughness 0.6 | `#120B19` | (0.006, 0.003, 0.010) |
+| Cells and unlit bulbs | metallic 0.8, roughness 0.5; the cells have a bevel and a base | `#2E2737` | (0.027, 0.020, 0.038) |
+| Frames of start and protection, edge of the board, wordmark | emissive | `#FF3EA5` | (1.000, 0.048, 0.376) |
+| Frames: social | emissive | `#1FE5FF` | (0.014, 0.784, 1.000) |
+| Frames: chance | emissive | `#B4FF39` | (0.456, 1.000, 0.041) |
+| Frames: danger | emissive | `#FF6A3D` | (1.000, 0.144, 0.047) |
+| Bulbs, every other one | emissive | `#FFE08A` | (1.000, 0.745, 0.254) |
+| Pictograms | emissive | color of the category; they are geometry, taken from the paths of `res/drawable` | |
 
-Le pedine sono di plastica lucida (metallic 0, roughness 0,25). Poggiano su un disco `ink` con un anello emissivo, che ha la tinta del giocatore alla massima luminosità.
+The pawns are glossy plastic (metallic 0, roughness 0.25). They stand on an `ink` disc with an emissive ring, which has the hue of the player at full brightness.
 
-| Giocatore | sRGB | Lineare | Testa |
+| Player | sRGB | Linear | Head |
 | --- | --- | --- | --- |
-| Viola | `#6D00C0` | (0,153, 0,000, 0,527) | prisma esagonale, basso e largo: di lato non deve sembrare il cubo |
-| Rosso | `#E50019` | (0,784, 0,000, 0,010) | cono a base triangolare |
-| Verde | `#00D865` | (0,000, 0,687, 0,130) | sfera |
-| Giallo | `#FDD400` | (0,982, 0,658, 0,000) | ottaedro allungato |
-| Blu | `#008CDC` | (0,000, 0,262, 0,716) | cubo smussato |
+| Purple | `#6D00C0` | (0.153, 0.000, 0.527) | hexagonal prism, low and wide: from the side it must not look like the cube |
+| Red | `#E50019` | (0.784, 0.000, 0.010) | cone with a triangular base |
+| Green | `#00D865` | (0.000, 0.687, 0.130) | sphere |
+| Yellow | `#FDD400` | (0.982, 0.658, 0.000) | stretched octahedron |
+| Blue | `#008CDC` | (0.000, 0.262, 0.716) | beveled cube |
 
-| Prima | Dopo |
+| Before | After |
 | --- | --- |
-| ![Il tabellone di prima: una lastra bianca, con le pedine fuori dalle caselle](modelli/tabellone-prima.webp) | ![Il tabellone nuovo: il cabinato di notte, con le pedine al centro delle caselle](modelli/tabellone-dopo.webp) |
-| ![Le pedine di prima, tutte uguali: quelle del rosso e del giallo si vedono viola](modelli/pedine-prima.webp) | ![Le pedine nuove, ognuna con la sua forma](modelli/pedine-dopo.webp) |
+| ![The old board: a white slab, with the pawns outside the cells](models/board-before.webp) | ![The new board: the cabinet at night, with the pawns in the center of the cells](models/board-after.webp) |
+| ![The old pawns, all the same: those of red and yellow look purple](models/pawns-before.webp) | ![The new pawns, each with its own shape](models/pawns-after.webp) |
 
-Le immagini vengono dall'emulatore, con il motore e il tone mapping che SceneView usa in AR.
+The images come from the emulator, with the engine and the tone mapping that SceneView uses in AR.
 
-### Limiti
+### Limits
 
-- Ogni pedina ha al massimo 5.000 triangoli e pesa al massimo 300 KB, con una sola mesh per file. Prima alcuni file contenevano anche le pedine degli altri colori, e il giallo si vedeva rosso o viola.
-- Il tabellone pesa al massimo 1,5 MB.
-- I file mantengono gli stessi nomi, `models/{purple,red,green,yellow,blue}_pawn.glb` e `models/board2.glb`, così i percorsi in `PlayerColorUtils.kt` e `ArBoard.kt` non cambiano.
+- Each pawn has 5,000 triangles at most and weighs 300 KB at most, with a single mesh per file. Before, some files also held the pawns of the other colors, and yellow looked red or purple.
+- The board weighs 1.5 MB at most.
+- The files keep the same names, `models/{purple,red,green,yellow,blue}_pawn.glb` and `models/board2.glb`, so the paths in `PlayerColorUtils.kt` and `ArBoard.kt` don't change.
 
-## Testi
+## Texts
 
-- Le frasi hanno solo l'iniziale maiuscola e ogni testo nuovo esiste in italiano e in inglese (`values/` e `values-it/`), comprese le descrizioni per TalkBack.
-- Un'azione ha lo stesso nome sul bottone, nel dialog e nella conferma. Le stringhe delle azioni hanno lo stesso nome dell'id (`GameBottomBar.kt` le cerca così) e in M3 diventano:
+- Sentences have only the first letter in capitals, and every new text exists in Italian and in English (`values/` and `values-it/`), including the descriptions for TalkBack.
+- An action has the same name on the button, in the dialog and in the confirmation. The strings of the actions have the same name as the id (`GameBottomBar.kt` looks them up this way):
 
-| Id | Italiano | Inglese |
+| Id | Italian | English |
 | --- | --- | --- |
 | `roll_dice` | Lancia il dado | Roll the dice |
 | `move_on` | Spostati | Move |
@@ -478,35 +477,35 @@ Le immagini vengono dall'emulatore, con il motore e il tone mapping che SceneVie
 | `wait_your_turn` | Aspetta il tuo turno | Wait for your turn |
 | `new_game_button` | Nuova partita | New game |
 
-- I messaggi di errore dicono cosa è successo e come rimediare, senza scuse.
+- Error messages say what happened and how to fix it, without apologies.
 
-## Accessibilità
+## Accessibility
 
-Ogni PR del restyling controlla questi punti:
+Every PR that touches the interface checks these points:
 
-- I testi stanno almeno a 4,5:1, il testo grande (da 24 sp, o 18,66 sp in grassetto) e gli elementi grafici necessari almeno a 3:1.
-- Ogni elemento toccabile misura almeno 48 × 48 dp.
-- Icone senza testo, caselle, pedine e dado hanno una descrizione in italiano e in inglese.
-- Il cambio di turno viene annunciato da TalkBack (live region).
-- Con il testo al 200% nulla è tagliato.
-- Con “Rimuovi animazioni” attivo ogni schermata arriva allo stato finale corretto.
-- Nessuna informazione è affidata solo al colore.
+- Texts are at 4.5:1 or more, large text (from 24 sp, or 18.66 sp in bold) and the graphic elements that are needed at 3:1 or more.
+- Every element that can be tapped is at least 48 × 48 dp.
+- Icons without text, cells, pawns and die have a description in Italian and in English.
+- The change of turn is announced by TalkBack (live region).
+- With the text at 200% nothing is cut.
+- With “Remove animations” on, every screen reaches the right final state.
+- No information is left to color alone.
 
-## Da dove parte il codice (M1)
+## How it entered the code (M1)
 
-- `ui/theme/Color.kt`: i 48 ruoli di questo documento al posto dei colori attuali. Si eliminano gli schemi a contrasto medio e alto e il parametro `dynamicColor`: esistono, ma `ui/navigation/Navigation.kt` non li usa.
-- `ui/theme/Type.kt`: le famiglie Bungee e Rubik e la scala tipografica.
-  - I font si spostano da `app/src/debug/res/font/` a `app/src/main/res/font/`, e `ic_font.ttf` e `ic_font_bold.ttf` (258 KB) si eliminano.
-  - Le licenze OFL vanno in `app/src/main/assets/licenses/`, così accompagnano i font nell'APK come chiede la licenza.
-- `ui/theme/Shape.kt`, file nuovo, con le forme.
-- `ui/theme/Theme.kt`: `MaterialTheme(colorScheme, motionScheme = MotionScheme.expressive(), shapes, typography)` e la `CompositionLocal` di `GameColors`.
-- `util/PlayerColorUtils.kt`: i nuovi colori dei giocatori.
-- I mockup di debug sono rimasti come riferimento fino alla rifinitura (M6), che li ha cancellati.
+- `ui/theme/Color.kt`: the 48 roles of this document in place of the old colors. The medium and high contrast schemes and the `dynamicColor` parameter were removed: they existed, but `ui/navigation/Navigation.kt` didn't use them.
+- `ui/theme/Type.kt`: the Bungee and Rubik families and the type scale.
+  - The fonts moved from `app/src/debug/res/font/` to `app/src/main/res/font/`, and `ic_font.ttf` and `ic_font_bold.ttf` (258 KB) were deleted.
+  - The OFL licenses are in `app/src/main/assets/licenses/`, so they go with the fonts in the APK, as the license asks.
+- `ui/theme/Shape.kt`, a new file, with the shapes.
+- `ui/theme/Theme.kt`: `MaterialTheme(colorScheme, motionScheme = MotionScheme.expressive(), shapes, typography)` and the `CompositionLocal` of `GameColors`.
+- `util/PlayerColorUtils.kt`: the new colors of the players.
+- The debug mockups stayed as a reference until the polish (M6), which deleted them.
 
-## Cosa cambia rispetto ai mockup
+## Differences from the mockups
 
-- “Vinta” usa tertiaryContainer (lime) invece di primaryContainer: gli esiti positivi sono lime e primary resta per le azioni.
-- Ogni app social ha il suo pittogramma, mentre nei mockup alcune lo condividevano.
-- Il pulsante arcade ha un'altezza minima e non fissa, per reggere il testo ingrandito.
-- Con due azioni possibili compaiono due bottoni tonali dello stesso peso.
-- In italiano “Impostazioni” diventa “Opzioni”.
+- “Win” uses tertiaryContainer (lime) instead of primaryContainer: positive outcomes are lime and primary stays for the actions.
+- Every social app has its own pictogram, while in the mockups some shared it.
+- The arcade button has a minimum height, not a fixed one, to hold enlarged text.
+- With two possible actions, two tonal buttons of the same weight appear.
+- In Italian “Impostazioni” becomes “Opzioni”.
