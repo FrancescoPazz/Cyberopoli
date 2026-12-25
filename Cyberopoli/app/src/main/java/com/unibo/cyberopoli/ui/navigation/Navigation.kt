@@ -140,6 +140,7 @@ fun CyberopoliNavGraph(navController: NavHostController) {
                             gameHistories = profileViewModel.gameHistories,
                             topAppsUsage = profileViewModel.topAppsUsage,
                             refreshTopApps = profileViewModel::refreshTopApps,
+                            refreshGameHistory = profileViewModel::refreshGameHistory,
                             hasUsageStatsPermission = profileViewModel::hasUsageStatsPermission,
                         ),
                     )
@@ -225,7 +226,7 @@ fun CyberopoliNavGraph(navController: NavHostController) {
                                 leaveLobby = lobbyViewModel::leaveLobby,
                                 currentTurnIndex = rememberUpdatedState(turnIndex),
                                 onResultDismiss = gameViewModel::onResultDismiss,
-                                refreshUserData = profileViewModel::refreshUserData,
+                                refreshUserData = profileViewModel::getUser,
                                 updatePlayerScore = gameViewModel::updatePlayerScore,
                                 onDialogOptionSelected = gameViewModel::onDialogOptionSelected,
                                 startAnimation = gameViewModel.startAnimation.collectAsStateWithLifecycle(),

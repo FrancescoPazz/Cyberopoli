@@ -1,11 +1,16 @@
 package com.unibo.cyberopoli.data
 
+import com.unibo.cyberopoli.data.models.auth.User
 import com.unibo.cyberopoli.data.repositories.game.GameRepository
 import com.unibo.cyberopoli.data.services.LLMService
 import com.unibo.cyberopoli.testing.FakeSupabase
 import com.unibo.cyberopoli.testing.FakeUsageStatsHelper
+import com.unibo.cyberopoli.testing.GUEST_ID
+import com.unibo.cyberopoli.testing.guestSession
 import com.unibo.cyberopoli.testing.lobby
 import com.unibo.cyberopoli.testing.member
+import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.auth
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpMethod
@@ -15,6 +20,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,13 +42,15 @@ class GameRepositoryTest {
         )
 
     // Realtime subscriptions cannot connect in tests: let them fail quietly in their own scope.
-    private fun TestScope.repository(llm: LLMService = llm()) =
-        GameRepository(
-            supabase.client,
-            llm,
-            usage,
-            CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher(testScheduler) + CoroutineExceptionHandler { _, _ -> }),
-        )
+    private fun TestScope.repository(
+        llm: LLMService = llm(),
+        client: SupabaseClient = supabase.client,
+    ) = GameRepository(
+        client,
+        llm,
+        usage,
+        CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher(testScheduler) + CoroutineExceptionHandler { _, _ -> }),
+    )
 
     private val gameRow = """[{"lobby_id":"lobby-1","lobby_created_at":"2026-12-03T10:00:00","id":"g1","turn":"me"}]"""
 
@@ -80,6 +88,67 @@ class GameRepositoryTest {
         runTest {
             llmAnswer = """{"response":"sorry, I cannot help with that"}"""
             assertTrue(repository().generateDigitalWellBeingStatements().isEmpty())
+        }
+
+    @Test
+    fun aHistoryThatCannotBeLoadedIsNotAnEmptyOne() =
+        runTest {
+            // Nobody is signed in: an empty list would tell the player they have never played.
+            val signedOut = FakeSupabase(withAuth = true).client
+
+            val result = runCatching { repository(client = signedOut).getGamesHistory() }
+
+            assertEquals("No user found", result.exceptionOrNull()?.message)
+        }
+
+    private fun playerRow(
+        winner: Boolean,
+        user: String = "",
+    ) = """{"lobby_id":"lobby-1","lobby_created_at":"2026-12-03T10:00:00","game_id":"g1","user_id":"$GUEST_ID",
+        "score":77,"cell_position":8,"round":5,"winner":$winner$user}"""
+
+    private fun userRow(
+        score: Int,
+        games: Int,
+        wins: Int,
+    ) = """{"id":"$GUEST_ID","username":"ada","total_score":$score,"total_games":$games,"total_wins":$wins}"""
+
+    /** The totals that [GameRepository.saveUserProgress] writes for the guest at the end of a match. */
+    private suspend fun FakeSupabase.savedTotals(repository: GameRepository): List<Int> {
+        answer(HttpMethod.Post, "/auth/v1/signup", guestSession)
+        client.auth.signInAnonymously()
+        repository.createOrGetGame(lobby(), listOf(member(GUEST_ID)))
+        repository.joinGame()
+
+        repository.saveUserProgress()
+
+        val saved = Json.decodeFromString<User>(requests(HttpMethod.Patch, "users").single().body)
+        return listOf(saved.totalScore, saved.totalGames, saved.totalWins)
+    }
+
+    @Test
+    fun aWinCountsAlsoOnThePhoneThatEndedTheMatch() =
+        runTest {
+            // That phone has already cleared the players: only the outcome written on its own row is left.
+            val signedIn = FakeSupabase(withAuth = true)
+            signedIn.answer(HttpMethod.Get, "games", gameRow)
+            signedIn.answer(HttpMethod.Get, "game_players", "[${playerRow(winner = true)}]")
+            signedIn.answer(HttpMethod.Get, "users", "[${userRow(score = 100, games = 2, wins = 1)}]")
+
+            assertEquals(listOf(177, 3, 2), signedIn.savedTotals(repository(client = signedIn.client)))
+        }
+
+    @Test
+    fun theTotalsAddUpFromWhatIsSavedNotFromTheCopyOfTheMatch() =
+        runTest {
+            // The copy that comes with the player is older than the match saved in the meantime.
+            val old = ",\"users\":${userRow(score = 0, games = 0, wins = 0)}"
+            val signedIn = FakeSupabase(withAuth = true)
+            signedIn.answer(HttpMethod.Get, "games", gameRow)
+            signedIn.answer(HttpMethod.Post, "game_players", "[${playerRow(winner = false, user = old)}]")
+            signedIn.answer(HttpMethod.Get, "users", "[${userRow(score = 100, games = 2, wins = 1)}]")
+
+            assertEquals(listOf(177, 3, 1), signedIn.savedTotals(repository(client = signedIn.client)))
         }
 
     @Test

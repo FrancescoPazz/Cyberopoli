@@ -10,5 +10,6 @@ data class HomeParams(
     val topAppsUsage: SnapshotStateList<Pair<String, Double>>,
     val gameHistories: SnapshotStateList<GameHistory>,
     val refreshTopApps: () -> Unit,
+    val refreshGameHistory: () -> Unit,
     val hasUsageStatsPermission: () -> Boolean,
 )
