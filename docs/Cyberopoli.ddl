@@ -221,7 +221,8 @@ BEGIN
     WHERE lobby_id = OLD.lobby_id
   ) THEN
     DELETE FROM public.lobbies
-    WHERE id = OLD.lobby_id;
+    WHERE id = OLD.lobby_id
+      AND status <> 'finished';
   END IF;
 
   RETURN NULL;
@@ -232,11 +233,14 @@ $function$;
 CREATE FUNCTION public.purge_stale_lobby_members() RETURNS void
 LANGUAGE plpgsql SET search_path TO 'public' AS $function$
 BEGIN
-  -- 1) from the match
+  -- 1) from the match, unless it is finished: its results stay
   DELETE FROM public.game_players gp
-  USING public.lobby_members lm
+  USING public.lobby_members lm, public.lobbies l
   WHERE gp.lobby_id = lm.lobby_id
     AND gp.user_id  = lm.user_id
+    AND l.id = gp.lobby_id
+    AND l.created_at = gp.lobby_created_at
+    AND l.status <> 'finished'
     AND lm.in_app = FALSE
     AND lm.last_seen < NOW() - INTERVAL '60 seconds';
 
@@ -253,6 +257,20 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $function$
 declare
   cutoff timestamptz := now() - interval_text::interval;
 begin
+  -- Finished matches they hosted go to another player, or they would be deleted with their host
+  update public.lobbies l
+     set host_id = heir.user_id
+    from (
+      select distinct on (f.id, f.created_at) f.id, f.created_at, gp.user_id
+        from public.lobbies f
+        join public.users host on host.id = f.host_id and host.is_guest and host.created_at <= cutoff
+        join public.game_players gp on gp.lobby_id = f.id and gp.lobby_created_at = f.created_at
+        join public.users pu on pu.id = gp.user_id and not (pu.is_guest and pu.created_at <= cutoff)
+       where f.status = 'finished'
+       order by f.id, f.created_at, pu.is_guest
+    ) heir
+   where l.id = heir.id and l.created_at = heir.created_at;
+
   -- Auth accounts of expired guests
   delete from auth.users u
    using public.users pu
@@ -316,7 +334,7 @@ CREATE POLICY "lobbies: members update" ON public.lobbies
     FOR UPDATE TO authenticated
     USING (public.is_lobby_member(id, created_at)) WITH CHECK (public.is_lobby_member(id, created_at));
 CREATE POLICY "lobbies: host deletes" ON public.lobbies
-    FOR DELETE TO authenticated USING (host_id = (SELECT auth.uid()));
+    FOR DELETE TO authenticated USING (host_id = (SELECT auth.uid()) AND status <> 'finished');
 
 CREATE POLICY "lobby_members: signed-in users read members" ON public.lobby_members
     FOR SELECT TO authenticated USING (true);
@@ -347,7 +365,9 @@ CREATE POLICY "game_players: members update" ON public.game_players
     USING (public.is_lobby_member(lobby_id, lobby_created_at))
     WITH CHECK (public.is_lobby_member(lobby_id, lobby_created_at));
 CREATE POLICY "game_players: leave" ON public.game_players
-    FOR DELETE TO authenticated USING (user_id = (SELECT auth.uid()));
+    FOR DELETE TO authenticated USING (user_id = (SELECT auth.uid()) AND NOT EXISTS (
+        SELECT 1 FROM public.lobbies l
+         WHERE l.id = game_players.lobby_id AND l.created_at = game_players.lobby_created_at AND l.status = 'finished'));
 
 CREATE POLICY "game_events: members read" ON public.game_events
     FOR SELECT TO authenticated USING (public.is_lobby_member(lobby_id, lobby_created_at));
