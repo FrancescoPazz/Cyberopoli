@@ -15,7 +15,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Android-8.0%2B-B70070?style=flat&labelColor=17101F" alt="Android 8.0 or later">
-  <img src="https://img.shields.io/badge/Kotlin-2.4-B70070?style=flat&labelColor=17101F" alt="Kotlin 2.4">
+  <img src="https://img.shields.io/badge/Kotlin-2.5-B70070?style=flat&labelColor=17101F" alt="Kotlin 2.5">
   <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-B70070?style=flat&labelColor=17101F" alt="Jetpack Compose with Material 3">
   <img src="https://img.shields.io/badge/backend-Supabase-B70070?style=flat&labelColor=17101F" alt="Supabase backend">
   <img src="https://img.shields.io/badge/AR-ARCore%20%C2%B7%20SceneView-B70070?style=flat&labelColor=17101F" alt="Augmented reality with ARCore and SceneView">
@@ -93,15 +93,15 @@ color alone: every player has a color and a shape, every result an icon and a wo
 
 | | |
 |---|---|
-| <img src="docs/design/modelli/tabellone-dopo.webp" alt="The AR board: a dark cabinet with neon cells, light bulbs and pawns" width="400"> | <img src="docs/design/modelli/pedine-dopo.webp" alt="Three AR pawns: a red one with a triangular head, a green one with a round head, a yellow one with a diamond head" width="400"> |
+| <img src="docs/design/models/board-after.webp" alt="The AR board: a dark cabinet with neon cells, light bulbs and pawns" width="400"> | <img src="docs/design/models/pawns-after.webp" alt="Three AR pawns: a red one with a triangular head, a green one with a round head, a yellow one with a diamond head" width="400"> |
 | *The board in AR* | *A shape for every player* |
 
-| Document (in Italian) | What is in it |
+| Document | What is in it |
 |---|---|
 | [Design system](docs/design/design-system.md) | Colors, type, spacing, motion, every component and the 3D models. |
-| [Visual directions](docs/design/direzioni.md) | The three looks that were compared, and why this one won. |
+| [Visual directions](docs/design/visual-directions.md) | The three looks that were compared, and why this one won. |
 | [Audit](docs/design/audit.md) | What was wrong with the old interface. |
-| [Roadmap](docs/design/roadmap-grafica.md) | How the work was split, from screenshot tests to the last polish. |
+| [Roadmap](docs/design/roadmap.md) | How the work was split, from screenshot tests to the last polish. |
 
 The fonts are [Bungee](https://fonts.google.com/specimen/Bungee) and [Rubik](https://fonts.google.com/specimen/Rubik),
 under the SIL Open Font License; their licenses ship with the app, in
@@ -206,7 +206,7 @@ when a library has a new version.
 | `Cyberopoli/config/detekt/` | detekt configuration and baseline |
 | `cyberopoli_model` | Ollama model file for the hacker events |
 | `design/blender/` | Scripts that generate the AR models with Blender |
-| `docs/` | Logo, screenshots, design documents, database schema (`Cyberopoli.ddl`), manual test checklist |
+| `docs/` | Logo, screenshots, design documents, manual test checklist, database schema (`Cyberopoli.ddl`) and the scripts that changed it over time (`db/`) |
 
 </details>
 
@@ -221,7 +221,7 @@ when a library has a new version.
 | The prompt sent to the LLM | `generateDigitalWellBeingStatements()` in `GameRepository.kt` |
 | Colors and theme | `ui/theme/`, after [`docs/design/design-system.md`](docs/design/design-system.md) |
 | The AR board and pawns | `design/blender/scripts/`, then run them with Blender 5.3 |
-| The Supabase project | `SupabaseModule.kt` |
+| The Supabase project | `SupabaseModule.kt`; [`docs/Cyberopoli.ddl`](docs/Cyberopoli.ddl) creates the database on a new one |
 
 </details>
 
