@@ -1,6 +1,7 @@
 package com.unibo.cyberopoli.data
 
 import com.unibo.cyberopoli.data.models.auth.AuthResponse
+import com.unibo.cyberopoli.data.models.auth.User
 import com.unibo.cyberopoli.data.repositories.auth.AuthRepository
 import com.unibo.cyberopoli.testing.FakeSupabase
 import com.unibo.cyberopoli.testing.guestSession
@@ -48,6 +49,16 @@ class AuthRepositoryTest {
             assertTrue(result is AuthResponse.Failure)
             assertEquals(1, supabase.requests(HttpMethod.Post, "/auth/v1/logout").size)
             assertNull(supabase.client.auth.currentSessionOrNull())
+        }
+
+    @Test
+    fun loggingInWithGoogleAgainLeavesTheProfileAsItIs() =
+        runTest {
+            repository.createProfileIfMissing(User(id = "ada", name = "Ada", surname = "Lovelace", username = "ada"))
+
+            val request = supabase.requests(HttpMethod.Post, "users").single()
+            val preferences = request.headers.getAll("Prefer").toString()
+            assertTrue(preferences, "resolution=ignore-duplicates" in preferences)
         }
 
     @Test

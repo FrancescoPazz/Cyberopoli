@@ -10,6 +10,7 @@ import io.github.jan.supabase.realtime.Realtime
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
+import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -29,6 +30,7 @@ class FakeSupabase(
         val table: String,
         val params: Parameters,
         val body: String,
+        val headers: Headers,
     )
 
     // The mock engine records requests on its own threads while the test reads them.
@@ -55,7 +57,8 @@ class FakeSupabase(
             httpEngine =
                 MockEngine { request ->
                     val table = request.url.encodedPath.removePrefix("/rest/v1/")
-                    requests += Request(request.method, table, request.url.parameters, request.body.toByteArray().decodeToString())
+                    val body = request.body.toByteArray().decodeToString()
+                    requests += Request(request.method, table, request.url.parameters, body, request.headers)
                     val (json, status) = answers[request.method to table]?.removeFirstOrNull() ?: ("[]" to HttpStatusCode.OK)
                     respond(json, status, headersOf(HttpHeaders.ContentType, "application/json"))
                 }
