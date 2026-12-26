@@ -1,12 +1,10 @@
 package com.unibo.cyberopoli.data.services
 
-import android.util.Log
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsChannel
@@ -28,15 +26,6 @@ class LLMService(
 ) {
     private val client =
         HttpClient(engine) {
-            install(Logging) {
-                logger =
-                    object : io.ktor.client.plugins.logging.Logger {
-                        override fun log(message: String) {
-                            Log.d("TEST Ktor-Logging", message)
-                        }
-                    }
-                level = io.ktor.client.plugins.logging.LogLevel.ALL
-            }
             install(ContentNegotiation) {
                 json(Json { ignoreUnknownKeys = true })
             }
