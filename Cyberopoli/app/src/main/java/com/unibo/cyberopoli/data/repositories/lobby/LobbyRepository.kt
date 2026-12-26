@@ -161,7 +161,10 @@ class LobbyRepository(
         }
     }
 
-    override suspend fun fetchMembers(): List<LobbyMember> {
+    override suspend fun fetchMembers(): List<LobbyMember> = readMembers().orEmpty()
+
+    /** The members of the current lobby, or null if they can't be read: that is not the same as nobody. */
+    private suspend fun readMembers(): List<LobbyMember>? {
         try {
             val lobbyId =
                 _currentLobby.value?.id ?: error("Lobby not found")
@@ -195,7 +198,7 @@ class LobbyRepository(
             return members
         } catch (e: Exception) {
             Log.e("LobbyRepository", "Query failed", e)
-            return emptyList()
+            return null
         }
     }
 
@@ -244,11 +247,12 @@ class LobbyRepository(
                     ?: error("Lobby created_at not found")
 
             if (isHost) {
-                val currentMembers = fetchMembers()
-                val remainingMembers = currentMembers.filter { it.userId != userId }
+                val currentMembers = readMembers()
+                // If they can't be read, one of those seen before can still take the lobby over.
+                val newHostId = (currentMembers ?: _currentLobbyMembers.value).firstOrNull { it.userId != userId }?.userId
 
-                if (remainingMembers.isEmpty()) {
-                    supabase.from(LOBBY_TABLE).delete {
+                if (newHostId != null) {
+                    supabase.from(LOBBY_TABLE).update(mapOf("host_id" to newHostId)) {
                         filter {
                             and {
                                 eq("id", lobbyId)
@@ -256,9 +260,9 @@ class LobbyRepository(
                             }
                         }
                     }
-                } else {
-                    val newHostId = remainingMembers.first().userId
-                    supabase.from(LOBBY_TABLE).update(mapOf("host_id" to newHostId)) {
+                } else if (currentMembers != null) {
+                    // Only when it is certain that nobody is left: deleting the lobby ends the match for everyone.
+                    supabase.from(LOBBY_TABLE).delete {
                         filter {
                             and {
                                 eq("id", lobbyId)

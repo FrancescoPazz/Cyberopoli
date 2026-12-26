@@ -9,6 +9,7 @@ import com.unibo.cyberopoli.testing.user
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -101,10 +102,14 @@ class LobbyRepositoryTest {
             assertTrue(filters, LOBBY_CREATED_AT in filters)
         }
 
-    /** A signed-in guest in the lobby ABCD with [members]; leaves it and returns what the server was asked. */
+    /**
+     * A signed-in guest in the lobby ABCD with [members]; leaves it and returns what the server was asked.
+     * With [readFails] the phone has seen the members, but it cannot read them again when it leaves.
+     */
     private suspend fun TestScope.leaveLobby(
         isHost: Boolean,
         vararg members: String,
+        readFails: Boolean = false,
     ): FakeSupabase {
         val signedIn = FakeSupabase(withAuth = true)
         signedIn.answer(HttpMethod.Post, "/auth/v1/signup", guestSession)
@@ -114,6 +119,11 @@ class LobbyRepositoryTest {
         signedIn.answer(HttpMethod.Get, "lobby_members", members.joinToString(",", "[", "]") { memberRow(it, LOBBY_CREATED_AT) })
         val repository = repository(signedIn.client)
         repository.createOrGetLobby("ABCD", user(GUEST_ID))
+        if (readFails) {
+            repository.fetchMembers()
+            // Not a 503: the library would try again by itself.
+            signedIn.answer(HttpMethod.Get, "lobby_members", "{}", HttpStatusCode.InternalServerError)
+        }
 
         repository.leaveLobby(isHost)
 
@@ -143,6 +153,25 @@ class LobbyRepositoryTest {
             val deleted = server.deletedFrom("lobbies")
             assertTrue(deleted, "id.eq.ABCD" in deleted && LOBBY_CREATED_AT in deleted)
             assertTrue(server.requests(HttpMethod.Patch, "lobbies").isEmpty())
+        }
+
+    @Test
+    fun aHostWhoCannotReadTheMembersHandsTheLobbyToOneSeenBefore() =
+        runTest {
+            val server = leaveLobby(isHost = true, GUEST_ID, "other", readFails = true)
+
+            assertTrue(server.requests(HttpMethod.Delete, "lobbies").isEmpty())
+            assertEquals("""{"host_id":"other"}""", server.requests(HttpMethod.Patch, "lobbies").single().body)
+        }
+
+    @Test
+    fun aHostWhoCannotReadTheMembersNeverDeletesTheLobby() =
+        runTest {
+            val server = leaveLobby(isHost = true, GUEST_ID, readFails = true)
+
+            // Somebody may have joined since: the server deletes the lobby if nobody is left.
+            assertTrue(server.requests(HttpMethod.Delete, "lobbies").isEmpty())
+            assertTrue(GUEST_ID in server.deletedFrom("lobby_members"))
         }
 
     @Test
