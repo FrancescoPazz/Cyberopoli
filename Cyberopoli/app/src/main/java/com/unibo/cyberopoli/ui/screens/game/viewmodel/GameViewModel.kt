@@ -197,7 +197,6 @@ class GameViewModel(
                 .filterNotNull()
                 .distinctUntilChanged()
                 .collect { events ->
-                    Log.d("GameViewModel", "GameEvents: $events")
                     val latestEvent = events.lastOrNull() ?: return@collect
                     if (latestEvent.eventType == GameTypeCell.BLOCK_PLAYER &&
                         latestEvent.recipientUserId == player.value?.userId &&
@@ -212,20 +211,14 @@ class GameViewModel(
             assets
                 .filterNotNull()
                 .distinctUntilChanged()
-                .collect { assets ->
-                    Log.d("GameViewModel", "GameAssets: $assets")
-                    syncBoardWithActiveAssets()
-                }
+                .collect { syncBoardWithActiveAssets() }
         }
 
         viewModelScope.launch(errors) {
             players
                 .filterNotNull()
                 .distinctUntilChanged()
-                .collect { currentPlayers ->
-                    Log.d("GameViewModel", "GamePlayers: $currentPlayers")
-                    syncBoardWithActiveAssets()
-                }
+                .collect { syncBoardWithActiveAssets() }
         }
     }
 
@@ -387,7 +380,7 @@ class GameViewModel(
             _actionsPermitted.value = listOf(passTurnAction)
 
             when (landing) {
-                Landing.Start -> Log.d("GameViewModel", "Landed on START cell.")
+                Landing.Start -> Unit
 
                 is Landing.Event -> {
                     if (landing.type == GameTypeCell.VPN) {
@@ -587,10 +580,8 @@ class GameViewModel(
             val remaining = GameRules.afterOwnerPasses(asset)
             if (remaining != null) {
                 gameRepository.updateGameAsset(remaining)
-                Log.d("GameViewModel", "Asset at cell $cellPosition has ${remaining.expiresAtRound} turns left")
             } else {
                 gameRepository.removeGameAsset(asset)
-                Log.d("GameViewModel", "Asset released at cell $cellPosition by owner $ownerId")
             }
             syncBoardWithActiveAssets()
         } catch (e: Exception) {

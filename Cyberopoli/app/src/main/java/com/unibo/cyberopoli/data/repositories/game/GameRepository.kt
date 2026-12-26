@@ -106,7 +106,6 @@ class GameRepository(
               "unlockCount": $unlockCount,
             }
             """.trimIndent()
-        Log.d("TEST", "Data JSON: $dataJson")
 
         val currentLanguage =
             if (Locale.getDefault().language == "it") {
@@ -169,11 +168,9 @@ class GameRepository(
             try {
                 jsonParser.decodeFromString(cleaned)
             } catch (e: Exception) {
-                Log.e("TEST", "Failed to decode questions JSON: ${e.message}")
+                Log.e("GameRepository", "Failed to decode questions JSON: ${e.message}")
                 emptyList()
             }
-
-        Log.d("TEST", "Decoded $payloads")
 
         return payloads.map {
             GameDialogData.HackerStatement(
@@ -472,7 +469,6 @@ class GameRepository(
             _currentPlayer.value!!.copy(
                 round = _currentPlayer.value!!.round + 1,
             )
-        Log.d("TESTEA", "Updating player: $updatedPlayer")
         supabase.from(GAME_PLAYERS_TABLE).update(updatedPlayer) {
             filter {
                 and {
@@ -841,8 +837,6 @@ class GameRepository(
         val won = player.winner || _currentPlayers.value.maxByOrNull { it.score }?.userId == player.userId
 
         try {
-            Log.d("GameRepository", "Saving user progress for player: ${player.userId}")
-
             // Read again: the copy that comes with the player can be older than the last match saved.
             val user =
                 supabase

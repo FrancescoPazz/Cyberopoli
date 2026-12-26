@@ -1,6 +1,5 @@
 package com.unibo.cyberopoli.ui.components
 
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -18,7 +17,6 @@ private const val TIME_OUT_SECONDS = 60
 
 @Composable
 fun AppLifecycleTracker(
-    context: AppLifecycleTrackerScreenContext,
     user: User,
     setInApp: (user: User, inApp: Boolean) -> Unit,
     onTimedOut: () -> Unit = {},
@@ -36,11 +34,6 @@ fun AppLifecycleTracker(
                     Lifecycle.Event.ON_STOP -> {
                         backgroundTimestamp = System.currentTimeMillis()
                         hasBeenInBackground = true
-                        if (context == AppLifecycleTrackerScreenContext.GAME) {
-                            Log.d("AppLifecycle IN-GAME", "App moved to BACKGROUND (ON_STOP)")
-                        } else if (context == AppLifecycleTrackerScreenContext.LOBBY) {
-                            Log.d("AppLifecycle IN-LOBBY", "App moved to BACKGROUND (ON_STOP)")
-                        }
                         setInApp(user, false)
                     }
 
@@ -48,19 +41,7 @@ fun AppLifecycleTracker(
                         if (hasBeenInBackground) {
                             val elapsed = TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis() - backgroundTimestamp)
                             if (elapsed > TIME_OUT_SECONDS) {
-                                Log.d("AppLifecycle", "App has been in background for $elapsed seconds")
                                 onTimedOut()
-                            }
-                            if (context == AppLifecycleTrackerScreenContext.GAME) {
-                                Log.d(
-                                    "AppLifecycle IN-GAME",
-                                    "App moved to FOREGROUND (ON_START), spent $elapsed s in bg",
-                                )
-                            } else if (context == AppLifecycleTrackerScreenContext.LOBBY) {
-                                Log.d(
-                                    "AppLifecycle IN-LOBBY",
-                                    "App moved to FOREGROUND (ON_START), spent $elapsed s in bg",
-                                )
                             }
                             setInApp(user, true)
                         }

@@ -138,7 +138,6 @@ dependencies {
 
     // Ktor Client
     implementation(libs.ktor.client.okhttp)
-    implementation(libs.ktor.client.logging)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
