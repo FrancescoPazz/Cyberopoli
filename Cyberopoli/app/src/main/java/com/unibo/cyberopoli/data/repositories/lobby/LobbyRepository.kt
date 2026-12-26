@@ -247,9 +247,6 @@ class LobbyRepository(
                 val currentMembers = fetchMembers()
                 val remainingMembers = currentMembers.filter { it.userId != userId }
 
-                Log.d("LobbyRepoImpl", "leaveLobby: Remaining members: ${remainingMembers.size}")
-                Log.d("Lobby", "leasdawadaveLobby: ${_currentLobby.value}")
-
                 if (remainingMembers.isEmpty()) {
                     supabase.from(LOBBY_TABLE).delete {
                         filter {

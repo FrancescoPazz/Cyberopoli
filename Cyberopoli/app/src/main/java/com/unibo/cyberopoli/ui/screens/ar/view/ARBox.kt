@@ -1,7 +1,5 @@
 package com.unibo.cyberopoli.ui.screens.ar.view
 
-import android.util.Log
-import android.view.MotionEvent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -27,11 +25,9 @@ import com.unibo.cyberopoli.ui.screens.ar.view.composables.Reticle
 import io.github.sceneview.ar.ARSceneView
 import io.github.sceneview.ar.arcore.createAnchorOrNull
 import io.github.sceneview.ar.arcore.isValid
-import io.github.sceneview.node.Node
 import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
-import io.github.sceneview.rememberOnGestureListener
 
 @Composable
 fun ARBox(players: List<GamePlayer>?) {
@@ -72,11 +68,6 @@ fun ARBox(players: List<GamePlayer>?) {
         if (boardAnchor == null && !players.isNullOrEmpty()) placeBoardAtCenter()
     }
 
-    val gestureListener =
-        rememberOnGestureListener(onSingleTapConfirmed = { _: MotionEvent, node: Node? ->
-            Log.d("ARBox", "Single tap detected on node: $node")
-        })
-
     Box(modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it }) {
         ARSceneView(
             modifier = Modifier.fillMaxSize(),
@@ -89,7 +80,6 @@ fun ARBox(players: List<GamePlayer>?) {
             onTrackingFailureChanged = { trackingFailure = it },
             onSessionUpdated = { _, frame -> currentFrame = frame },
             sessionConfiguration = sessionConfig,
-            onGestureListener = gestureListener,
         ) {
             boardAnchor?.let { anchor ->
                 // A new anchor is a new node, which takes the board of the old one away with it: build the board again.

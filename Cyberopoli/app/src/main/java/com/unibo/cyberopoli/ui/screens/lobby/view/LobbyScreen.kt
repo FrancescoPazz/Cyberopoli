@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.ui.components.AppLifecycleTracker
-import com.unibo.cyberopoli.ui.components.AppLifecycleTrackerScreenContext
 import com.unibo.cyberopoli.ui.components.BottomBar
 import com.unibo.cyberopoli.ui.components.TopBar
 import com.unibo.cyberopoli.ui.navigation.CyberopoliRoute
@@ -41,7 +40,6 @@ fun LobbyScreen(
     }
 
     AppLifecycleTracker(
-        AppLifecycleTrackerScreenContext.LOBBY,
         user,
         lobbyParams.setInApp,
     ) {
