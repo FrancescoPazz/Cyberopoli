@@ -13,7 +13,6 @@ import com.unibo.cyberopoli.R
 import com.unibo.cyberopoli.data.models.game.GameDialogData
 import com.unibo.cyberopoli.data.models.game.GameTypeCell
 import com.unibo.cyberopoli.ui.components.AppLifecycleTracker
-import com.unibo.cyberopoli.ui.components.AppLifecycleTrackerScreenContext
 import com.unibo.cyberopoli.ui.navigation.CyberopoliRoute
 import com.unibo.cyberopoli.ui.screens.game.view.composables.DialogStyle
 import com.unibo.cyberopoli.ui.screens.game.view.composables.GameContent
@@ -39,7 +38,6 @@ fun GameScreen(
     val motion = rememberBoardMotion(gameParams)
 
     AppLifecycleTracker(
-        context = AppLifecycleTrackerScreenContext.GAME,
         setInApp = gameParams.setInApp,
         user = user ?: player?.user!!,
     ) {
