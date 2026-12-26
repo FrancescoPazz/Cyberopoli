@@ -219,9 +219,11 @@ BEGIN
     SELECT 1
     FROM public.lobby_members
     WHERE lobby_id = OLD.lobby_id
+      AND lobby_created_at = OLD.lobby_created_at
   ) THEN
     DELETE FROM public.lobbies
     WHERE id = OLD.lobby_id
+      AND created_at = OLD.lobby_created_at
       AND status <> 'finished';
   END IF;
 
@@ -237,6 +239,7 @@ BEGIN
   DELETE FROM public.game_players gp
   USING public.lobby_members lm, public.lobbies l
   WHERE gp.lobby_id = lm.lobby_id
+    AND gp.lobby_created_at = lm.lobby_created_at
     AND gp.user_id  = lm.user_id
     AND l.id = gp.lobby_id
     AND l.created_at = gp.lobby_created_at
@@ -424,6 +427,9 @@ ALTER PUBLICATION supabase_realtime ADD TABLE
 SELECT cron.schedule('purge_stale_lobby_members', '*/1 * * * *', 'SELECT public.purge_stale_lobby_members();');
 SELECT cron.schedule('cleanup_guests_every_10min', '*/10 * * * *',
     $job$ select delete_expired_guests('5 hours'); $job$);
+-- Matches cut short would stay in progress for good, and their code could not be used again.
+SELECT cron.schedule('delete_abandoned_lobbies', '5 * * * *',
+    $job$delete from public.lobbies where status <> 'finished' and created_at < now() - interval '5 hours'$job$);
 -- pg_cron never cleans its own log, which once filled the database.
 SELECT cron.schedule('trim_cron_history', '0 3 * * *',
     $job$delete from cron.job_run_details where end_time < now() - interval '7 days'$job$);
